@@ -992,11 +992,12 @@ public class MainActivity extends Activity {
 
     // v4.54: the photo picker returns here. Request 1001 is the profile
     // picture (long-press the picture); the picked photo becomes the
-    // current profile's picture (Family or Kids).
+    // current profile's picture (Family or Kids). v4.55: 1002 is the
+    // in-app picker (AvatarPickerActivity); 1001 is the old system one.
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         try {
-            if (requestCode == 1001 && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            if ((requestCode == 1001 || requestCode == 1002) && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
                 saveAvatarPhoto(data.getData());
             }
         } catch (Exception e) { /* ignore */ }
@@ -3929,6 +3930,10 @@ public class MainActivity extends Activity {
             // it updates Cemba Home itself, it is not a box setting.
             settingsRow(settingsContentCol, "Check for updates", "Version " + appVersionName() + " - tap to check GitHub for a newer Cemba Home",
                 new Runnable() { @Override public void run() { checkForUpdates(true); } });
+            // v4.55: Read me -- the in-app help page (widgets, background
+            // music, tabs, Live TV, profiles, themes, Kids, Settings).
+            settingsRow(settingsContentCol, "Read me", "What everything in Cemba Home does, in plain words",
+                new Runnable() { @Override public void run() { try { startActivity(new Intent(MainActivity.this, ReadmeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { toast("Could not open the Read me"); } } });
         } else if (settingsCat == 1) {
             // Kids
             settingsRow(settingsContentCol, "Kids apps",
@@ -4987,14 +4992,16 @@ public class MainActivity extends Activity {
     }
 
     // v4.54: open the box's photo picker for the current profile's picture.
+    // v4.55: the box has no system photo picker (ACTION_OPEN_DOCUMENT
+    // finds nothing to open), so this now opens Cemba's own picker
+    // (AvatarPickerActivity, the box's photos from MediaStore). Request
+    // 1002 is the in-app picker's result; 1001 is the old system picker.
     void pickAvatarPhoto() {
         try {
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            i.addCategory(Intent.CATEGORY_OPENABLE);
-            i.setType("image/*");
-            startActivityForResult(i, 1001);
+            Intent i = new Intent(this, AvatarPickerActivity.class);
+            startActivityForResult(i, 1002);
         } catch (Exception e) {
-            toast("No photo picker on this box");
+            toast("Could not open the photo picker");
         }
     }
 
@@ -6697,7 +6704,10 @@ public class MainActivity extends Activity {
     // Kids: in Kids mode the Bridge is off and the YouTube app is signed
     // into Jannah's Kids profile, so the search opens in normal YouTube
     // there. Tries the YouTube TV app first (Xiaomi), then the phone
-    // YouTube app (N5 Max), then a plain intent as a fallback.
+    // YouTube app (N5 Max).
+    // v4.55: NO plain-intent fallback -- a raw ACTION_VIEW for a
+    // youtube.com URL falls through to the browser (Google) when the
+    // YouTube app rejects it. If the YouTube app cannot open it, say so.
     void openYouTubeSearch(String query) {
         try {
             String url = "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(query, "UTF-8");
@@ -6711,9 +6721,7 @@ public class MainActivity extends Activity {
                     return;
                 } catch (Exception e) { /* try next */ }
             }
-            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
+            toast("YouTube is not installed on this box");
         } catch (Exception e) {
             toast("YouTube is not installed on this box");
         }
@@ -6749,11 +6757,10 @@ public class MainActivity extends Activity {
                 return;
             } catch (Exception e) { /* try next */ }
         }
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception e) { toast("YouTube is not installed on this box"); }
+        // v4.55: NO raw (no-package) fallback. A plain ACTION_VIEW for a
+        // youtube.com URL falls through to the browser (Google) when the
+        // YouTube app rejects it -- that is the "opens Google" bug.
+        toast("YouTube is not installed on this box");
     }
 
     // v4.39: Kids-aware search -- normal YouTube app in Kids mode,

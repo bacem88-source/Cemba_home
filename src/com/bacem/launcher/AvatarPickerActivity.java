@@ -1,0 +1,176 @@
+package com.bacem.launcher;
+
+import android.app.Activity;
+import android.content.ContentUris;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Size;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.BaseAdapter;
+import android.widget.GridView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** v4.55: Cemba's own photo picker. The box has no system photo picker
+ *  (ACTION_OPEN_DOCUMENT finds nothing to open, so long-pressing the
+ *  profile picture just said "No photo picker on this box"), so the
+ *  picker lives here: the box's own photos from MediaStore, newest
+ *  first, remote-navigable. OK picks one and it becomes the current
+ *  profile's picture. Needs READ_MEDIA_IMAGES (asked once, on first
+ *  open). Thumbnails load lazily in the background so the grid never
+ *  blocks the remote. Back cancels. */
+public class AvatarPickerActivity extends Activity {
+    static final int REQ_PHOTOS = 2001;
+    static final int MAX_PHOTOS = 60;
+    List<Uri> photos = new ArrayList<Uri>();
+    Map<Integer, Bitmap> thumbs = new HashMap<Integer, Bitmap>();
+    Set<Integer> loading = new HashSet<Integer>();
+    GridView grid;
+    TextView emptyTv;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF141414);
+        root.setPadding(48, 32, 48, 32);
+        TextView title = new TextView(this);
+        title.setText("Choose a photo");
+        title.setTextColor(0xFFFFFFFF);
+        title.setTextSize(26);
+        root.addView(title);
+        TextView hint = new TextView(this);
+        hint.setText("Pick a photo from this box for the profile picture. Back cancels.");
+        hint.setTextColor(0xFFBBBBBB);
+        hint.setTextSize(16);
+        root.addView(hint);
+        emptyTv = new TextView(this);
+        emptyTv.setText("No photos found on this box.");
+        emptyTv.setTextColor(0xFFFFFFFF);
+        emptyTv.setTextSize(18);
+        emptyTv.setGravity(Gravity.CENTER);
+        emptyTv.setVisibility(View.GONE);
+        grid = new GridView(this);
+        grid.setNumColumns(4);
+        grid.setHorizontalSpacing(16);
+        grid.setVerticalSpacing(16);
+        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -1);
+        gp.topMargin = 24;
+        root.addView(grid, gp);
+        root.addView(emptyTv, new LinearLayout.LayoutParams(-1, -2));
+        setContentView(root);
+        grid.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                if (position < 0 || position >= photos.size()) return;
+                Intent r = new Intent();
+                r.setData(photos.get(position));
+                setResult(RESULT_OK, r);
+                finish();
+            }
+        });
+        if (checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED) {
+            loadPhotos();
+        } else {
+            requestPermissions(new String[]{ android.Manifest.permission.READ_MEDIA_IMAGES }, REQ_PHOTOS);
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_PHOTOS && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            loadPhotos();
+        } else {
+            Toast.makeText(this, "Allow photo access to pick a picture", Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    void loadPhotos() {
+        photos.clear();
+        try {
+            String[] proj = { MediaStore.Images.Media._ID };
+            Cursor c = getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, proj, null, null, MediaStore.Images.Media.DATE_ADDED + " DESC");
+            if (c != null) {
+                try {
+                    int idCol = c.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
+                    while (c.moveToNext() && photos.size() < MAX_PHOTOS) {
+                        long id = c.getLong(idCol);
+                        photos.add(ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id));
+                    }
+                } finally { c.close(); }
+            }
+        } catch (Exception e) { /* leave empty */ }
+        if (photos.isEmpty()) {
+            emptyTv.setVisibility(View.VISIBLE);
+            grid.setVisibility(View.GONE);
+        } else {
+            grid.setAdapter(new ThumbAdapter());
+        }
+    }
+
+    class ThumbAdapter extends BaseAdapter {
+        @Override public int getCount() { return photos.size(); }
+        @Override public Object getItem(int p) { return photos.get(p); }
+        @Override public long getItemId(int p) { return p; }
+        @Override public View getView(final int position, View convertView, ViewGroup parent) {
+            ImageView iv;
+            if (convertView instanceof ImageView) iv = (ImageView) convertView;
+            else {
+                iv = new ImageView(AvatarPickerActivity.this);
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                iv.setLayoutParams(new GridView.LayoutParams(320, 200));
+                iv.setFocusable(true);
+            }
+            iv.setTag(position);
+            Bitmap bm = thumbs.get(position);
+            if (bm != null) {
+                iv.setImageBitmap(bm);
+            } else {
+                iv.setImageResource(R.drawable.tile_default);
+                if (!loading.contains(position)) {
+                    loading.add(position);
+                    final Uri uri = photos.get(position);
+                    new Thread(new Runnable() {
+                        @Override public void run() {
+                            try {
+                                Bitmap t = getContentResolver().loadThumbnail(uri, new Size(320, 200), null);
+                                if (t == null) return;
+                                thumbs.put(position, t);
+                                runOnUiThread(new Runnable() {
+                                    @Override public void run() {
+                                        View v = grid.findViewWithTag(position);
+                                        if (v instanceof ImageView) ((ImageView) v).setImageBitmap(thumbs.get(position));
+                                    }
+                                });
+                            } catch (Exception e) { /* leave placeholder */ }
+                        }
+                    }).start();
+                }
+            }
+            iv.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override public void onFocusChange(View v, boolean has) {
+                    v.setBackgroundColor(has ? 0xFFFF9800 : 0x00000000);
+                    v.setPadding(has ? 6 : 0, has ? 6 : 0, has ? 6 : 0, has ? 6 : 0);
+                }
+            });
+            return iv;
+        }
+    }
+}

@@ -48,14 +48,18 @@ public class LiveTvActivity extends Activity {
     }
     static final String DESK_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     // Tunisian channels on YouTube (Watania 1/2 moved to direct HLS below).
+    // v4.55: direct /live links (verified 2026-11-29). Hiwar had a broken
+    // channel ID (missing the UC prefix, so /live was "unavailable");
+    // Attessia / Hannibal / Telvza were search URLs, which the YouTube
+    // app may not handle -- they fell through to the browser (Google).
     static final Ch[] YT = {
-        new Ch("El Hiwar Ettounsi", "Talk & news - live", "https://www.youtube.com/channel/XzmMkXaHxMVlutDBD8goHA/live", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 0),
-        new Ch("Attessia TV", "General - live", "https://www.youtube.com/results?search_query=Attessia%20TV%20live", 0xFFAD1457, R.drawable.lg_attessia, "9", 0),
+        new Ch("El Hiwar Ettounsi", "Talk & news - live", "https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 0),
+        new Ch("Attessia TV", "General - live", "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 0),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
-        new Ch("Hannibal TV", "General - live", "https://www.youtube.com/results?search_query=Hannibal%20TV%20Tunisie%20live", 0xFF1565C0, R.drawable.lg_hannibal, "H", 0),
+        new Ch("Hannibal TV", "General - live", "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live", 0xFF1565C0, R.drawable.lg_hannibal, "H", 0),
         new Ch("Zitouna TV", "News & faith - live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, 0, "Z", 0),
-        new Ch("Telvza TV", "General - live", "https://www.youtube.com/results?search_query=Telvza%20TV%20live", 0xFF5E35B1, 0, "T", 0),
+        new Ch("Telvza TV", "General - live", "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live", 0xFF5E35B1, 0, "T", 0),
     };
     // Direct HLS streams from the iptv-org public lists (official broadcaster
     // CDNs where possible). Baked in; refresh in a later build if a link dies.
@@ -798,8 +802,11 @@ public class LiveTvActivity extends Activity {
     }
 
     // v4.44: open a YouTube URL in the official YouTube app (Kids
-    // profile). TV build first, then the phone build; raw intent last --
-    // the Bridge is off in Kids mode, so it lands in the official app.
+    // profile). TV build first, then the phone build.
+    // v4.55: NO raw (no-package) fallback. A plain ACTION_VIEW for a
+    // youtube.com URL falls through to the browser (Google) when the
+    // YouTube app rejects it -- that is the "opens Google" bug. If the
+    // YouTube app cannot open it, report it instead of opening Google.
     boolean openYouTube(String url) {
         String[] pkgs = { "com.google.android.youtube.tv", "com.google.android.youtube" };
         for (String pk : pkgs) {
@@ -811,12 +818,7 @@ public class LiveTvActivity extends Activity {
                 return true;
             } catch (Exception e) { /* try next */ }
         }
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-            return true;
-        } catch (Exception e) { return false; }
+        return false;
     }
 
     // v4.44 Back fix: a YouTube watch URL opens in the YouTube TV
