@@ -830,7 +830,7 @@ public class MainActivity extends Activity {
         // v1.1: Games pill -- Family only (see applyKidsMode). Opens the
         // Retro Games panel (see fillGamesPanel): pick the HDMI port once,
         // it remembers it, and the panel shows the port to switch to.
-        navGames = navPill("Games", new Runnable() { @Override public void run() { if (!gamesPanelFilled) { gamesPanelFilled = true; fillGamesPanel(); } showPanel(gamesPanel); } });
+        navGames = navPill("Games", new Runnable() { @Override public void run() { openGamesHdmi(); } });
         // v3.82: Widgets pill removed from the header (his ask) -- it now
         // lives under Settings > Box as a plain row, so the header stays
         // short and the widgets are one tap away in Settings.
@@ -3185,6 +3185,152 @@ public class MainActivity extends Activity {
     // HDMI port (1 or 2) and remembers it in prefs ("games_hdmi"); after
     // that the panel shows the port to switch to, and "Change HDMI port"
     // clears the choice so he can pick again. Family only.
+    // v4.54 Games tab, restored 2026-11-29 (the 1.1 panel replaced it
+    // and the user reported it not working; this zip proved 4.54 had
+    // the fuller version). Tries a real HDMI switch on the box first
+    // (TvInputManager passthrough), then a saved games app. When the
+    // box has no HDMI inputs (Xiaomi -- the stick is on the TV, not
+    // the box), it falls through to the Games panel below, which is
+    // the 1.1 TV-port picker (HDMI 1 / HDMI 2, remembered).
+    String gamesTabSummary() {
+        SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+        String hdmi = p.getString("games_hdmi_id", "");
+        if (hdmi.length() > 0) return "HDMI input saved - tap to change or reset";
+        String pkg = p.getString("games_pkg", "");
+        if (pkg.length() > 0) return "Opens app: " + pkg + " - tap to change";
+        return "Auto-detect HDMI input or pick a games app";
+    }
+
+    void openGamesHdmi() {
+        SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+        String savedHdmi = p.getString("games_hdmi_id", "");
+        if (savedHdmi.length() > 0 && launchHdmiInput(savedHdmi)) return;
+        String savedPkg = p.getString("games_pkg", "");
+        if (savedPkg.length() > 0) {
+            try {
+                Intent li = getPackageManager().getLaunchIntentForPackage(savedPkg);
+                if (li != null) {
+                    li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(li);
+                    return;
+                }
+            } catch (Exception e) { /* fall through */ }
+        }
+        final java.util.List<android.media.tv.TvInputInfo> hdmiInputs = findHdmiInputs();
+        if (hdmiInputs.size() == 1) {
+            String id = hdmiInputs.get(0).getId();
+            p.edit().putString("games_hdmi_id", id).apply();
+            if (launchHdmiInput(id)) return;
+        } else if (hdmiInputs.size() > 1) {
+            pickHdmiDialog(hdmiInputs);
+            return;
+        }
+        // No HDMI input on this box: the stick is on the TV, so show
+        // the Games panel (TV-port picker, remembered) instead of a
+        // one-off dialog.
+        if (!gamesPanelFilled) { gamesPanelFilled = true; fillGamesPanel(); }
+        showPanel(gamesPanel);
+    }
+
+    java.util.List<android.media.tv.TvInputInfo> findHdmiInputs() {
+        java.util.List<android.media.tv.TvInputInfo> out = new ArrayList<android.media.tv.TvInputInfo>();
+        try {
+            android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE);
+            if (tim == null) return out;
+            for (android.media.tv.TvInputInfo info : tim.getTvInputList()) {
+                if (info.getType() == android.media.tv.TvInputInfo.TYPE_HDMI || info.isPassthroughInput()) {
+                    out.add(info);
+                }
+            }
+        } catch (Throwable t) { /* TV input service unavailable */ }
+        return out;
+    }
+
+    boolean launchHdmiInput(String inputId) {
+        try {
+            Uri uri = TvContract.buildChannelUriForPassthroughInput(inputId);
+            Intent i = new Intent(Intent.ACTION_VIEW, uri);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    void pickHdmiDialog(final java.util.List<android.media.tv.TvInputInfo> inputs) {
+        final String[] names = new String[inputs.size()];
+        for (int i = 0; i < inputs.size(); i++) {
+            // API 34: loadLabel takes a Context, not a PackageManager.
+            CharSequence lbl = inputs.get(i).loadLabel(MainActivity.this);
+            names[i] = (lbl != null && lbl.length() > 0) ? lbl.toString() : ("HDMI " + (i + 1));
+        }
+        new AlertDialog.Builder(this)
+            .setTitle("Select HDMI input")
+            .setItems(names, new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int which) {
+                    String id = inputs.get(which).getId();
+                    getSharedPreferences("ui", MODE_PRIVATE).edit()
+                        .putString("games_hdmi_id", id).remove("games_pkg").apply();
+                    if (!launchHdmiInput(id)) toast("Could not open " + names[which]);
+                }
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    void pickGamesAppDialog() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final List<AppItem> all = queryApps();
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (all.isEmpty()) { toast("No apps found"); return; }
+                        final String[] labels = new String[all.size()];
+                        for (int i = 0; i < all.size(); i++) labels[i] = all.get(i).label;
+                        new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("Choose app for Games tab")
+                            .setItems(labels, new DialogInterface.OnClickListener() {
+                                @Override public void onClick(DialogInterface d, int which) {
+                                    String pkg = all.get(which).comp.getPackageName();
+                                    getSharedPreferences("ui", MODE_PRIVATE).edit()
+                                        .putString("games_pkg", pkg).remove("games_hdmi_id").apply();
+                                    toast("Games tab set to " + labels[which]);
+                                    fillSettingsPanel();
+                                }
+                            })
+                            .setNegativeButton("Cancel", null)
+                            .show();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    void gamesConfigDialog() {
+        final java.util.List<android.media.tv.TvInputInfo> hdmiInputs = findHdmiInputs();
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+            .setTitle("Games tab (HDMI)")
+            .setMessage(gamesTabSummary())
+            .setPositiveButton("Choose app", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) { pickGamesAppDialog(); }
+            })
+            .setNegativeButton("Reset", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    getSharedPreferences("ui", MODE_PRIVATE).edit()
+                        .remove("games_hdmi_id").remove("games_pkg").apply();
+                    toast("Games tab reset");
+                    fillSettingsPanel();
+                }
+            });
+        if (!hdmiInputs.isEmpty()) {
+            b.setNeutralButton("Pick HDMI", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) { pickHdmiDialog(hdmiInputs); }
+            });
+        }
+        b.show();
+    }
+
     void fillGamesPanel() {
         if (gamesPanel == null) return;
         gamesPanel.removeAllViews();
@@ -3220,6 +3366,10 @@ public class MainActivity extends Activity {
                     prefs.edit().putString("games_hdmi", "HDMI 2").apply();
                     fillGamesPanel();
                 }
+            });
+            // v4.54: or open a games app installed on this box instead.
+            panelRow(gamesPanel, "Choose a games app on this box", "Open an installed games app from the Games tab", new Runnable() {
+                @Override public void run() { pickGamesAppDialog(); }
             });
         } else {
             TextView big = new TextView(this);
@@ -4018,6 +4168,10 @@ public class MainActivity extends Activity {
             // it updates Cemba Home itself, it is not a box setting.
             settingsRow(settingsContentCol, "Check for updates", "Version " + appVersionName() + " - tap to check GitHub for a newer Cemba Home",
                 new Runnable() { @Override public void run() { checkForUpdates(true); } });
+            // v4.54: Games tab (HDMI) -- restored 2026-11-29; config
+            // dialog to pick a games app, pick an HDMI input, or reset.
+            settingsRow(settingsContentCol, "Games tab (HDMI)", gamesTabSummary(),
+                new Runnable() { @Override public void run() { gamesConfigDialog(); } });
             // v4.55: Read me -- the in-app help page (widgets, background
             // music, tabs, Live TV, profiles, themes, Kids, Settings).
             settingsRow(settingsContentCol, "Read me", "What everything in Cemba Home does, in plain words",
