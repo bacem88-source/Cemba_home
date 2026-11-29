@@ -64,46 +64,47 @@ public class LiveTvActivity extends Activity {
     // Direct HLS streams from the iptv-org public lists (official broadcaster
     // CDNs where possible). Baked in; refresh in a later build if a link dies.
     static final Ch[] FREE = {
-        new Ch("Al Jazeera", "News - Arabic - free", "https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8", 0xFF0F2A44, 0, "AJ", 1),
-        new Ch("Al Jazeera English", "News - English - free", "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8", 0xFF0F2A44, 0, "AJ", 1),
-        new Ch("France 24 Arabic", "News - Arabic - free", "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8", 0xFF003DA5, 0, "24", 1),
-        new Ch("Al Arabiya English", "News - English - free", "https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8", 0xFFB71C1C, 0, "AA", 1),
-        new Ch("Sky News Arabia", "News - Arabic - free", "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8", 0xFF6A1B9A, 0, "SN", 1),
-        new Ch("Africanews English", "News - English - free", "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8", 0xFF00695C, 0, "AN", 1),
-        new Ch("ABC News", "News - English - free", "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8", 0xFF0D47A1, 0, "AB", 1),
-        new Ch("CNN International", "News - English - free", "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8", 0xFFB71C1C, 0, "CN", 1),
-        new Ch("DW English", "News - English - free", "https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8", 0xFF1565C0, 0, "DW", 1),
-        new Ch("NBC News NOW", "News - English - free", "https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001", 0xFF6A1B9A, 0, "NB", 1),
-        new Ch("Bloomberg TV", "Business - English - free", "http://23.237.104.106:8080/USA_BLOOMBERG/index.m3u8", 0xFF00897B, 0, "BB", 1),
-        new Ch("CNews", "News - French - free", "https://raw.githubusercontent.com/Paradise-91/ParaTV/main/streams/canalplus/cnews-dm.m3u8", 0xFF37474F, 0, "CN", 1),
-        new Ch("Euronews French", "News - French - free", "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8", 0xFF5D4037, 0, "EF", 1),
+        new Ch("Al Jazeera", "News - Arabic - free", "https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8", 0xFF0F2A44, R.drawable.lg_aljazeera, "AJ", 1),
+        new Ch("Al Jazeera English", "News - English - free", "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8", 0xFF0F2A44, R.drawable.lg_aljazeeraenglish, "AJ", 1),
+        new Ch("France 24 Arabic", "News - Arabic - free", "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8", 0xFF003DA5, R.drawable.lg_france24arabic, "24", 1),
+        new Ch("Al Arabiya English", "News - English - free", "https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8", 0xFFB71C1C, R.drawable.lg_alarabiyaenglish, "AA", 1),
+        new Ch("Sky News Arabia", "News - Arabic - free", "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8", 0xFF6A1B9A, R.drawable.lg_skynewsarabia, "SN", 1),
+        new Ch("Africanews English", "News - English - free", "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8", 0xFF00695C, R.drawable.lg_africanewsenglish, "AN", 1),
+        new Ch("ABC News", "News - English - free", "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8", 0xFF0D47A1, R.drawable.lg_abcnews, "AB", 1),
+        new Ch("CNN International", "News - English - free", "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8", 0xFFB71C1C, R.drawable.lg_cnninternational, "CN", 1),
+        new Ch("DW English", "News - English - free", "https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8", 0xFF1565C0, R.drawable.lg_dwenglish, "DW", 1),
+        new Ch("NBC News NOW", "News - English - free", "https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001", 0xFF6A1B9A, R.drawable.lg_nbcnewsnow, "NB", 1),
+        new Ch("Bloomberg TV", "Business - English - free", "http://23.237.104.106:8080/USA_BLOOMBERG/index.m3u8", 0xFF00897B, R.drawable.lg_bloombergtv, "BB", 1),
+        new Ch("CNews", "News - French - free", "https://raw.githubusercontent.com/Paradise-91/ParaTV/main/streams/canalplus/cnews-dm.m3u8", 0xFF37474F, R.drawable.lg_cnews, "CN", 1),
+        new Ch("Euronews French", "News - French - free", "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8", 0xFF5D4037, R.drawable.lg_euronewsfrench, "EF", 1),
     };
     // v3.66: free Arabic news (verified live 2026-11-13).
     static final Ch[] AR_NEWS = {
-        new Ch("Al Arabiya", "News - Arabic - free", "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8", 0xFFB71C1C, 0, "AA", 1),
-        new Ch("Al Hadath", "News - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8", 0xFF8E24AA, 0, "AH", 1),
-        new Ch("DW Arabic", "News - Arabic - free", "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8", 0xFF1565C0, 0, "DW", 1),
-        new Ch("TRT Arabi", "News - Arabic - free", "https://tv-trtarabi.medya.trt.com.tr/master.m3u8", 0xFFC62828, 0, "TA", 1),
-        new Ch("Medi1TV", "News - Morocco - free", "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-arabic_g90v4ec/playlist.m3u8", 0xFF2E7D32, 0, "M1", 1),
-        new Ch("Asharq News", "News - Arabic - free", "https://live-news.asharq.com/asharq.m3u8", 0xFF37474F, 0, "AN", 1),
-        new Ch("Al Jazeera 2", "News - Arabic - free", "https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8", 0xFF00897B, 0, "J2", 1),
-        new Ch("Al Jazeera Mubasher", "News - Arabic - free", "https://live-hls-apps-ajm-fa.getaj.net/AJM/index.m3u8", 0xFF0F2A44, 0, "JM", 1),
-        new Ch("Al Mayadeen TV", "News - Arabic - free", "https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8", 0xFFB71C1C, 0, "MY", 1),
-        new Ch("Al Arabiya Business", "Business - Arabic - free", "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8", 0xFF6A1B9A, 0, "AB", 1),
+        new Ch("Al Arabiya", "News - Arabic - free", "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8", 0xFFB71C1C, R.drawable.lg_alarabiya, "AA", 1),
+        new Ch("Al Hadath", "News - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8", 0xFF8E24AA, R.drawable.lg_alhadath, "AH", 1),
+        new Ch("DW Arabic", "News - Arabic - free", "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8", 0xFF1565C0, R.drawable.lg_dwarabic, "DW", 1),
+        new Ch("TRT Arabi", "News - Arabic - free", "https://tv-trtarabi.medya.trt.com.tr/master.m3u8", 0xFFC62828, R.drawable.lg_trtarabi, "TA", 1),
+        new Ch("Medi1TV", "News - Morocco - free", "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-arabic_g90v4ec/playlist.m3u8", 0xFF2E7D32, R.drawable.lg_medi1tv, "M1", 1),
+        new Ch("Asharq News", "News - Arabic - free", "https://live-news.asharq.com/asharq.m3u8", 0xFF37474F, R.drawable.lg_asharqnews, "AN", 1),
+        new Ch("Al Jazeera 2", "News - Arabic - free", "https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8", 0xFF00897B, R.drawable.lg_aljazeera2, "J2", 1),
+        new Ch("Al Jazeera Mubasher", "News - Arabic - free", "https://live-hls-apps-ajm-fa.getaj.net/AJM/index.m3u8", 0xFF0F2A44, R.drawable.lg_aljazeeramubasher, "JM", 1),
+        new Ch("Al Mayadeen TV", "News - Arabic - free", "https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8", 0xFFB71C1C, R.drawable.lg_almayadeen, "MY", 1),
+        new Ch("Al Arabiya Business", "Business - Arabic - free", "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_alarabiyabusiness, "AB", 1),
     };
     // v3.66: free Arabic general (Watania 1/2 are direct HLS now, no YouTube).
     static final Ch[] AR_GEN = {
         new Ch("Watania 1", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_watania1, "W1", 1),
         new Ch("Watania 2", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", 0xFF2E7D32, R.drawable.lg_watania2, "W2", 1),
-        new Ch("Elyssa TV", "Tunisia - general - free", "https://tv.elyssatv.com/live/master.m3u8", 0xFF6A1B9A, 0, "EL", 1),
-        new Ch("StoryChannel TV", "Tunisia - stories - free", "https://136044159.r.cdnsun.net/storychannel.m3u8", 0xFF1565C0, 0, "SC", 1),
-        new Ch("Sharjah TV", "UAE - general - free", "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8", 0xFF6A1B9A, 0, "SH", 1),
-        new Ch("Al Saudiya", "Saudi - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8", 0xFF00695C, 0, "SA", 1),
-        new Ch("KTV 1", "Kuwait - general - free", "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8", 0xFF5D4037, 0, "K1", 1),
-        new Ch("MBC Masr", "Egypt - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8", 0xFFAD1457, 0, "MM", 1),
-        new Ch("MBC 4", "Entertainment - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8", 0xFFAD1457, 0, "M4", 1),
-        new Ch("MTV Lebanon", "General - Lebanon - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8", 0xFF1565C0, 0, "ML", 1),
-        new Ch("Al Jadeed", "General - Lebanon - free", "http://185.9.2.18/chid_391/mono.m3u8", 0xFF2E7D32, 0, "JD", 1),
+        new Ch("Elyssa TV", "Tunisia - general - free", "https://tv.elyssatv.com/live/master.m3u8", 0xFF6A1B9A, R.drawable.lg_elyssatv, "EL", 1),
+        new Ch("StoryChannel TV", "Tunisia - stories - free", "https://136044159.r.cdnsun.net/storychannel.m3u8", 0xFF1565C0, R.drawable.lg_storychannel, "SC", 1),
+        new Ch("Mosaique FM", "Tunisia - radio studio TV - free", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
+        new Ch("Sharjah TV", "UAE - general - free", "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_sharjahtv, "SH", 1),
+        new Ch("Al Saudiya", "Saudi - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8", 0xFF00695C, R.drawable.lg_alsaudiya, "SA", 1),
+        new Ch("KTV 1", "Kuwait - general - free", "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8", 0xFF5D4037, R.drawable.lg_ktv1, "K1", 1),
+        new Ch("MBC Masr", "Egypt - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8", 0xFFAD1457, R.drawable.lg_mbcmasr, "MM", 1),
+        new Ch("MBC 4", "Entertainment - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8", 0xFFAD1457, R.drawable.lg_mbc4, "M4", 1),
+        new Ch("MTV Lebanon", "General - Lebanon - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8", 0xFF1565C0, R.drawable.lg_mtvlebanon, "ML", 1),
+        new Ch("Al Jadeed", "General - Lebanon - free", "http://185.9.2.18/chid_391/mono.m3u8", 0xFF2E7D32, R.drawable.lg_aljadeed, "JD", 1),
     };
     // v3.66: free sport (verified live 2026-11-13). beIN Sports 1 added
     // 2026-11-17 at his explicit request -- he showed it playing in Morph TV
@@ -113,61 +114,63 @@ public class LiveTvActivity extends Activity {
     // is bundled here otherwise.
     static final Ch[] SPORT = {
         // v4.37: beIN Sports 1 first in Sport (his ask).
-        new Ch("beIN Sports 1", "Sport - beIN - free restream", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, 0, "b1", 1),
-        new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, 0, "KS", 1),
-        new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, 0, "KP", 1),
-        new Ch("Jordan Sport", "Jordan - sport - free", "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8", 0xFF1565C0, 0, "JS", 1),
-        new Ch("Al Iraqia Sport", "Iraq - sport - free", "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8", 0xFF6A1B9A, 0, "IS", 1),
-        new Ch("Bahrain Sports 1", "Bahrain - sport - free", "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8", 0xFFEF6C00, 0, "B1", 1),
-        new Ch("Bahrain Sports 2", "Bahrain - sport - free", "https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8", 0xFF00897B, 0, "B2", 1),
-        new Ch("Red Bull TV", "Action sport - free", "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8", 0xFFC62828, 0, "RB", 1),
-        new Ch("FIFA+", "Football - 24/7 - free", "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8", 0xFF0D47A1, 0, "F+", 1),
-        new Ch("Sportitalia", "Italy - football - free", "https://edge-001.streamup.eu/sportitalia/sihd_abr/playlist.m3u8", 0xFF1B5E20, 0, "SI", 1),
-        new Ch("L'Equipe", "France - sport - free", "https://dq37unyetkpcz.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-m04j89j7k5gtp/LEquipe_FR.m3u8", 0xFFB71C1C, 0, "LE", 1, DESK_UA),
+        new Ch("beIN Sports 1", "Sport - beIN - free restream", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1),
+        new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1),
+        new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTSNews/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
+        new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_ktvsport, "KS", 1),
+        new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, R.drawable.lg_ktvsportplus, "KP", 1),
+        new Ch("Jordan Sport", "Jordan - sport - free", "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8", 0xFF1565C0, R.drawable.lg_jordansport, "JS", 1),
+        new Ch("Al Iraqia Sport", "Iraq - sport - free", "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8", 0xFF6A1B9A, R.drawable.lg_aliraqiasport, "IS", 1),
+        new Ch("Bahrain Sports 1", "Bahrain - sport - free", "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8", 0xFFEF6C00, R.drawable.lg_bahrainsports1, "B1", 1),
+        new Ch("Bahrain Sports 2", "Bahrain - sport - free", "https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8", 0xFF00897B, R.drawable.lg_bahrainsports2, "B2", 1),
+        new Ch("Red Bull TV", "Action sport - free", "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8", 0xFFC62828, R.drawable.lg_redbulltv, "RB", 1),
+        new Ch("FIFA+", "Football - 24/7 - free", "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8", 0xFF0D47A1, R.drawable.lg_fifaplus, "F+", 1),
+        new Ch("Sportitalia", "Italy - football - free", "https://edge-001.streamup.eu/sportitalia/sihd_abr/playlist.m3u8", 0xFF1B5E20, R.drawable.lg_sportitalia, "SI", 1),
+        new Ch("L'Equipe", "France - sport - free", "https://dq37unyetkpcz.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-m04j89j7k5gtp/LEquipe_FR.m3u8", 0xFFB71C1C, R.drawable.lg_lequipe, "LE", 1, DESK_UA),
     };
     // v4.32: free world channels (verified live 2026-11-17) -- French/English
     // general, not news, so they live here instead of the News row.
     static final Ch[] WORLD = {
-        new Ch("RMC Decouverte", "Documentary - French - free", "https://d16zzycxcd0m0r.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-hixvx5kymecr9/RMC_Decouverte_FR.m3u8", 0xFF1B5E20, 0, "RD", 1),
-        new Ch("RMC Story", "Entertainment - French - free", "https://d15aro46bnpfm8.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-fqkqiax1078up/RMC_Story_FR.m3u8", 0xFFEF6C00, 0, "RS", 1),
-        new Ch("TV5Monde", "General - French - free", "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tv5_monde_fbs/live.livx/playlist.m3u8", 0xFF0D47A1, 0, "T5", 1),
-        new Ch("PBS Kids", "Kids - English - free", "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8", 0xFF8E24AA, 0, "PK", 1),
+        new Ch("RMC Decouverte", "Documentary - French - free", "https://d16zzycxcd0m0r.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-hixvx5kymecr9/RMC_Decouverte_FR.m3u8", 0xFF1B5E20, R.drawable.lg_rmcdecouverte, "RD", 1),
+        new Ch("RMC Story", "Entertainment - French - free", "https://d15aro46bnpfm8.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-fqkqiax1078up/RMC_Story_FR.m3u8", 0xFFEF6C00, R.drawable.lg_rmcstory, "RS", 1),
+        new Ch("TV5Monde", "General - French - free", "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tv5_monde_fbs/live.livx/playlist.m3u8", 0xFF0D47A1, R.drawable.lg_tv5monde, "T5", 1),
+        new Ch("PBS Kids", "Kids - English - free", "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8", 0xFF8E24AA, R.drawable.lg_pbskids, "PK", 1),
     };
     // v4.37: free documentary channels (verified live 2026-11-17).
     // Asharq Documentary/Discovery + Al Arabiya Programs moved here out of
     // the Arabic arrays so they show once (in All and here). Histoire TV
     // and Science & Vie TV use the final n-5-1 host -- the r.eu host 302s.
     static final Ch[] DOC = {
-        new Ch("Asharq Documentary", "Documentary - Arabic - free", "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8", 0xFF5D4037, 0, "AD", 1),
-        new Ch("Asharq Discovery", "Documentary - Arabic - free", "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8", 0xFF6A1B9A, 0, "AS", 1),
-        new Ch("Al Arabiya Programs", "Documentary - Arabic - free", "https://live.alarabiya.net/alarabiapublish/aaprograms.smil/playlist.m3u8", 0xFF37474F, 0, "AP", 1),
-        new Ch("NatureTime France", "Nature - French - free", "https://bamusa-naturetime-emea-fra-rakuten.amagi.tv/playlist.m3u8", 0xFF2E7D32, 0, "NT", 1),
-        new Ch("Histoire TV", "History - French - free", "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/histoire/live.livx/playlist.m3u8", 0xFF6D4C41, 0, "HI", 1),
-        new Ch("Science & Vie TV", "Science - French - free", "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/science_et_vie/live.livx/playlist.m3u8", 0xFF1565C0, 0, "SV", 1),
+        new Ch("Asharq Documentary", "Documentary - Arabic - free", "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8", 0xFF5D4037, R.drawable.lg_asharqdocumentary, "AD", 1),
+        new Ch("Asharq Discovery", "Documentary - Arabic - free", "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8", 0xFF6A1B9A, R.drawable.lg_asharqdiscovery, "AS", 1),
+        new Ch("Al Arabiya Programs", "Documentary - Arabic - free", "https://live.alarabiya.net/alarabiapublish/aaprograms.smil/playlist.m3u8", 0xFF37474F, R.drawable.lg_alarabiyaprograms, "AP", 1),
+        new Ch("NatureTime France", "Nature - French - free", "https://bamusa-naturetime-emea-fra-rakuten.amagi.tv/playlist.m3u8", 0xFF2E7D32, R.drawable.lg_naturetimefrance, "NT", 1),
+        new Ch("Histoire TV", "History - French - free", "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/histoire/live.livx/playlist.m3u8", 0xFF6D4C41, R.drawable.lg_histoiretv, "HI", 1),
+        new Ch("Science & Vie TV", "Science - French - free", "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/science_et_vie/live.livx/playlist.m3u8", 0xFF1565C0, R.drawable.lg_sciencevie, "SV", 1),
     };
     // v4.37: free movie channels (verified live 2026-11-17, iptv-org lists).
     static final Ch[] MOVIES = {
-        new Ch("Aflam", "Movies - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8", 0xFFC62828, 0, "AF", 1),
-        new Ch("iFilm Arabic", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilmar.m3u8", 0xFFAD1457, 0, "IF", 1),
-        new Ch("Mix Hollywood", "Movies - Hollywood - free", "https://ml-pull-hwc.myco.io/MixTV/hls/index.m3u8", 0xFF6A1B9A, 0, "MH", 1),
+        new Ch("Aflam", "Movies - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8", 0xFFC62828, R.drawable.lg_aflam, "AF", 1),
+        new Ch("iFilm Arabic", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilmar.m3u8", 0xFFAD1457, R.drawable.lg_ifilmarabic, "IF", 1),
+        new Ch("Mix Hollywood", "Movies - Hollywood - free", "https://ml-pull-hwc.myco.io/MixTV/hls/index.m3u8", 0xFF6A1B9A, R.drawable.lg_mixhollywood, "MH", 1),
         new Ch("Movies Action", "Action movies - free", "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8", 0xFFEF6C00, 0, "MA", 1),
         new Ch("Movies Thriller", "Thriller movies - free", "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8", 0xFF37474F, 0, "MT", 1),
-        new Ch("MBC Bollywood", "Bollywood movies - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8", 0xFF8E24AA, 0, "MB", 1),
-        new Ch("Rotana Cinema", "Movies - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8", 0xFFC62828, 0, "RC", 1),
-        new Ch("iFilm 2", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilm2.m3u8", 0xFFAD1457, 0, "I2", 1),
-        new Ch("iFilm English", "Movies - English - free", "https://live.presstv.co.uk/hls/ifilmen.m3u8", 0xFF1565C0, 0, "IE", 1),
-        new Ch("MBC+ Drama", "Drama & movies - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8", 0xFFAD1457, 0, "MD", 1),
-        new Ch("Action", "Action movies - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8", 0xFFEF6C00, 0, "AC", 1),
-        new Ch("Cine Western", "Western movies - French - free", "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8", 0xFF6D4C41, 0, "CW", 1),
+        new Ch("MBC Bollywood", "Bollywood movies - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8", 0xFF8E24AA, R.drawable.lg_mbcbollywood, "MB", 1),
+        new Ch("Rotana Cinema", "Movies - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8", 0xFFC62828, R.drawable.lg_rotanacinema, "RC", 1),
+        new Ch("iFilm 2", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilm2.m3u8", 0xFFAD1457, R.drawable.lg_ifilm2, "I2", 1),
+        new Ch("iFilm English", "Movies - English - free", "https://live.presstv.co.uk/hls/ifilmen.m3u8", 0xFF1565C0, R.drawable.lg_ifilmenglish, "IE", 1),
+        new Ch("MBC+ Drama", "Drama & movies - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8", 0xFFAD1457, R.drawable.lg_mbcplusdrama, "MD", 1),
+        new Ch("Action", "Action movies - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8", 0xFFEF6C00, R.drawable.lg_action, "AC", 1),
+        new Ch("Cine Western", "Western movies - French - free", "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8", 0xFF6D4C41, R.drawable.lg_cinewestern, "CW", 1),
         new Ch("24 Hour Free Movies", "Movies 24/7 - English - free", "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8", 0xFF37474F, 0, "24", 1),
-        new Ch("30A Classic Movies", "Classic movies - English - free", "https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8", 0xFF5D4037, 0, "30", 1),
-        new Ch("AMC Thrillers", "Thriller movies - English - free", "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8", 0xFFB71C1C, 0, "AT", 1),
+        new Ch("30A Classic Movies", "Classic movies - English - free", "https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8", 0xFF5D4037, R.drawable.lg_30aclassicmovies, "30", 1),
+        new Ch("AMC Thrillers", "Thriller movies - English - free", "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8", 0xFFB71C1C, R.drawable.lg_amcthrillers, "AT", 1),
         new Ch("ARTFLIX Classics", "Classic movies - English - free", "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8", 0xFF4E342E, 0, "AX", 1),
-        new Ch("Grjngo Westerns", "Western movies - English - free", "https://amogonetworx-grjngo-3-dk.samsung.wurl.tv/playlist.m3u8", 0xFF6D4C41, 0, "GW", 1),
-        new Ch("70s Cinema", "70s movies - English - free", "https://jmp2.uk/plu-5f4d878d3d19b30007d2e782.m3u8", 0xFF00897B, 0, "70", 1),
-        new Ch("80s Rewind", "80s movies - English - free", "https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8", 0xFF7B1FA2, 0, "80", 1),
-        new Ch("90s Throwback", "90s movies - English - free", "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8", 0xFF5E35B1, 0, "90", 1),
-        new Ch("Classic Movies", "Classic movies - English - free", "https://jmp2.uk/plu-561c5b0dada51f8004c4d855.m3u8", 0xFF455A64, 0, "CM", 1),
+        new Ch("Grjngo Westerns", "Western movies - English - free", "https://amogonetworx-grjngo-3-dk.samsung.wurl.tv/playlist.m3u8", 0xFF6D4C41, R.drawable.lg_grjngowesterns, "GW", 1),
+        new Ch("70s Cinema", "70s movies - English - free", "https://jmp2.uk/plu-5f4d878d3d19b30007d2e782.m3u8", 0xFF00897B, R.drawable.lg_70scinema, "70", 1),
+        new Ch("80s Rewind", "80s movies - English - free", "https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8", 0xFF7B1FA2, R.drawable.lg_80srewind, "80", 1),
+        new Ch("90s Throwback", "90s movies - English - free", "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8", 0xFF5E35B1, R.drawable.lg_90sthrowback, "90", 1),
+        new Ch("Classic Movies", "Classic movies - English - free", "https://jmp2.uk/plu-561c5b0dada51f8004c4d855.m3u8", 0xFF455A64, R.drawable.lg_classicmovies, "CM", 1),
     };
     // v4.58: free music channels (his ask: music under Movies, Arabic /
     // French / English). All kind 1 direct HLS, verified live 2026-11-29.
@@ -175,21 +178,21 @@ public class LiveTvActivity extends Activity {
     // to a signed Pluto URL on each load -- store the jmp2.uk URL, not the
     // redirected one; they were flaky on first fetch, least reliable set.
     static final Ch[] MUSIC = {
-        new Ch("Rotana Music", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_music/live.livx/playlist.m3u8", 0xFFC62828, 0, "RM", 1),
-        new Ch("Melody", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/melody/live.livx/playlist.m3u8", 0xFFAD1457, 0, "ME", 1),
-        new Ch("Mazzika", "Music - Arabic - free", "http://149.100.11.235:8080/Mazzika/index.m3u8", 0xFF6A1B9A, 0, "MZ", 1),
-        new Ch("Arabica TV", "Music - Arabic - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF1565C0, 0, "AB", 1),
-        new Ch("M6 Music", "Music - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/m6_music_hits/live.livx/playlist.m3u8", 0xFFEF6C00, 0, "M6", 1),
-        new Ch("Trace Urban", "Music - French - free", "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8", 0xFF00897B, 0, "TU", 1),
-        new Ch("Trace Urban HD", "Music - French - free", "https://channels.trace.plus/Traceprod/URBAN_FR_hd/index.m3u8", 0xFF00695C, 0, "TH", 1),
-        new Ch("DBM TV", "Music - French - free", "https://dbmtv.vedge.infomaniak.com/livecast/dbmtv/playlist.m3u8", 0xFF37474F, 0, "DB", 1),
-        new Ch("Mezzo", "Classical music - French - free", "http://s7.merlive.am/Mezzo/index.m3u8", 0xFF5D4037, 0, "MZ", 1),
-        new Ch("Clubbing TV", "Dance music - English - free", "https://a-cdn.klowdtv.com/live3/clubbingtv_720p/playlist.m3u8", 0xFF7B1FA2, 0, "CT", 1),
-        new Ch("Vevo Hip Hop", "Hip hop - English - free", "https://d3vgs3ro3x6v8a.cloudfront.net/Vevo_Hip_Hop.m3u8", 0xFFB71C1C, 0, "VH", 1),
-        new Ch("Dance Television", "Dance music - English - free", "https://m1b2.worldcast.tv/dancetelevisionone/2/dancetelevisionone.m3u8", 0xFF5E35B1, 0, "DT", 1),
-        new Ch("Deluxe Dance", "Dance music - English - free", "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8", 0xFF455A64, 0, "DD", 1),
-        new Ch("Stingray 90s", "90s music - English - free", "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8", 0xFF00897B, 0, "S9", 1),
-        new Ch("Stingray 80s", "80s music - English - free", "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8", 0xFF7B1FA2, 0, "S8", 1),
+        new Ch("Rotana Music", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_music/live.livx/playlist.m3u8", 0xFFC62828, R.drawable.lg_rotanamusic, "RM", 1),
+        new Ch("Melody", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/melody/live.livx/playlist.m3u8", 0xFFAD1457, R.drawable.lg_melody, "ME", 1),
+        new Ch("Mazzika", "Music - Arabic - free", "http://149.100.11.235:8080/Mazzika/index.m3u8", 0xFF6A1B9A, R.drawable.lg_mazzika, "MZ", 1),
+        new Ch("Arabica TV", "Music - Arabic - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF1565C0, R.drawable.lg_arabicatv, "AB", 1),
+        new Ch("M6 Music", "Music - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/m6_music_hits/live.livx/playlist.m3u8", 0xFFEF6C00, R.drawable.lg_m6music, "M6", 1),
+        new Ch("Trace Urban", "Music - French - free", "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8", 0xFF00897B, R.drawable.lg_traceurban, "TU", 1),
+        new Ch("Trace Urban HD", "Music - French - free", "https://channels.trace.plus/Traceprod/URBAN_FR_hd/index.m3u8", 0xFF00695C, R.drawable.lg_traceurbanhd, "TH", 1),
+        new Ch("DBM TV", "Music - French - free", "https://dbmtv.vedge.infomaniak.com/livecast/dbmtv/playlist.m3u8", 0xFF37474F, R.drawable.lg_dbmtv, "DB", 1),
+        new Ch("Mezzo", "Classical music - French - free", "http://s7.merlive.am/Mezzo/index.m3u8", 0xFF5D4037, R.drawable.lg_mezzo, "MZ", 1),
+        new Ch("Clubbing TV", "Dance music - English - free", "https://a-cdn.klowdtv.com/live3/clubbingtv_720p/playlist.m3u8", 0xFF7B1FA2, R.drawable.lg_clubbingtv, "CT", 1),
+        new Ch("Vevo Hip Hop", "Hip hop - English - free", "https://d3vgs3ro3x6v8a.cloudfront.net/Vevo_Hip_Hop.m3u8", 0xFFB71C1C, R.drawable.lg_vevohiphop, "VH", 1),
+        new Ch("Dance Television", "Dance music - English - free", "https://m1b2.worldcast.tv/dancetelevisionone/2/dancetelevisionone.m3u8", 0xFF5E35B1, R.drawable.lg_dancetelevision, "DT", 1),
+        new Ch("Deluxe Dance", "Dance music - English - free", "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8", 0xFF455A64, R.drawable.lg_deluxedance, "DD", 1),
+        new Ch("Stingray 90s", "90s music - English - free", "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8", 0xFF00897B, R.drawable.lg_stingray90s, "S9", 1),
+        new Ch("Stingray 80s", "80s music - English - free", "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8", 0xFF7B1FA2, R.drawable.lg_stingray80s, "S8", 1),
     };
     // v4.39: Kids Movies -- Conan long movies (his ask, a section like
     // Series). Full-length movies on YouTube, kind 0 = opens in Cobalt.
@@ -203,7 +206,7 @@ public class LiveTvActivity extends Activity {
     // v4.41: renamed from CARTOON_MOVIES -- this is the Kids Movies
     // section now (his ask: kids movies and family movies, separate).
     static final Ch[] KIDS_MOVIES = {
-        new Ch("Conan Movies", "Detective Conan - 8 long movies, Arabic", "https://www.youtube.com/watch?v=7zjQ4kvHUKM", 0xFF7B1FA2, 0, "CM", 5, null, "conanmovies"),
+        new Ch("Conan Movies", "Detective Conan - 8 long movies, Arabic", "https://www.youtube.com/watch?v=7zjQ4kvHUKM", 0xFF7B1FA2, R.drawable.lg_conanmovies, "CM", 5, null, "conanmovies"),
     };
     // v4.39: Kids Live -- free kids live channels for the Kids profile
     // Live TV tab (his ask: Live TV in Kids is only kids channels --
@@ -214,31 +217,31 @@ public class LiveTvActivity extends Activity {
     // HLS (satellite + YouTube/app only). Pluto kids channels cannot play
     // in our HLS player (their links are too long, HTTP 414).
     static final Ch[] KIDS_LIVE = {
-        new Ch("Spacetoon Arabic", "Kids - Arabic - Spacetoon", "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8", 0xFF1565C0, 0, "SP", 1),
-        new Ch("MBC 3 USA", "Kids - Arabic - MBC 3", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8", 0xFF00695C, 0, "M3", 1),
-        new Ch("Amou Yazid TV", "Kids - Arabic - Algeria", "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8", 0xFF6A1B9A, 0, "AY", 1),
-        new Ch("Atfal & Mawaheb TV", "Kids - Arabic - Saudi", "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/playlist.m3u8", 0xFFAD1457, 0, "AM", 1),
-        new Ch("BabyFirst", "Preschool - Arabic/English", "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8", 0xFFEF6C00, 0, "BF", 1),
-        new Ch("Sat 7 Kids", "Kids - Arabic", "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8", 0xFF37474F, 0, "S7", 1),
-        new Ch("Koogi TV", "Kids - Arabic", "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8", 0xFF2E7D32, 0, "KO", 1),
-        new Ch("Taha TV", "Kids - Arabic - Islamic", "https://stream.starmenajo.com/hls/app/live/ts:fhd.m3u8", 0xFF00897B, 0, "TA", 1),
-        new Ch("Cartoon Network Arabic", "Kids - Arabic - restream", "http://149.100.11.252:8000/play/a056/index.m3u8", 0xFFC62828, 0, "CN", 1),
-        new Ch("Nickelodeon Arabia", "Kids - Arabic - restream", "http://85.237.89.159:3342/ar-s/Nickelodeon/index.m3u8", 0xFFEF6C00, 0, "NK", 1),
-        new Ch("PBS Kids", "Kids - English - PBS", "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8", 0xFF1565C0, 0, "PK", 1),
-        new Ch("Baby Shark TV", "Kids - English - Baby Shark", "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8", 0xFF00838F, 0, "BS", 1),
-        new Ch("HappyKids", "Kids - English - movies/shows", "https://dil9xdvretp0f.cloudfront.net/index.m3u8", 0xFF6A1B9A, 0, "HK", 1),
-        new Ch("Kartoon Channel", "Kids - English - cartoons", "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8", 0xFFAD1457, 0, "KC", 1),
-        new Ch("Moonbug Kids", "Kids - English - Cocomelon/Blippi", "https://moonbug-rokuus.amagi.tv/playlist.m3u8", 0xFF2E7D32, 0, "MB", 1),
-        new Ch("ducktv HD", "Preschool - English", "https://dash3.antik.sk/live/duck_tv/index.m3u8", 0xFFEF6C00, 0, "DK", 1),
-        new Ch("Boomerang US", "Kids - English - restream", "http://23.237.104.106:8080/USA_BOOMERANG/index.m3u8", 0xFF37474F, 0, "BU", 1),
-        new Ch("France 4", "Kids - French - Okoo", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_4/live.livx/playlist.m3u8", 0xFF1565C0, 0, "F4", 1),
-        new Ch("Nickelodeon France", "Kids - French - Nick", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8", 0xFFEF6C00, 0, "NF", 1),
-        new Ch("Nickelodeon Junior FR", "Preschool - French - Nick Jr", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8", 0xFF6A1B9A, 0, "NJ", 1),
-        new Ch("Nicktoons France", "Kids - French - Toons", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nicktoons/live.livx/playlist.m3u8", 0xFF00897B, 0, "NT", 1),
-        new Ch("Mr Bean Animated FR", "Kids - French - Mr Bean", "https://amg00627-amg00627c31-rakuten-fr-3991.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanfrcc-rakutenfr/playlist.m3u8", 0xFF37474F, 0, "MR", 1),
+        new Ch("Spacetoon Arabic", "Kids - Arabic - Spacetoon", "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8", 0xFF1565C0, R.drawable.lg_spacetoonarabic, "SP", 1),
+        new Ch("MBC 3 USA", "Kids - Arabic - MBC 3", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8", 0xFF00695C, R.drawable.lg_mbc3usa, "M3", 1),
+        new Ch("Amou Yazid TV", "Kids - Arabic - Algeria", "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_amouyazidtv, "AY", 1),
+        new Ch("Atfal & Mawaheb TV", "Kids - Arabic - Saudi", "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/playlist.m3u8", 0xFFAD1457, R.drawable.lg_atfalmawaheb, "AM", 1),
+        new Ch("BabyFirst", "Preschool - Arabic/English", "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8", 0xFFEF6C00, R.drawable.lg_babyfirst, "BF", 1),
+        new Ch("Sat 7 Kids", "Kids - Arabic", "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8", 0xFF37474F, R.drawable.lg_sat7kids, "S7", 1),
+        new Ch("Koogi TV", "Kids - Arabic", "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8", 0xFF2E7D32, R.drawable.lg_koogitv, "KO", 1),
+        new Ch("Taha TV", "Kids - Arabic - Islamic", "https://stream.starmenajo.com/hls/app/live/ts:fhd.m3u8", 0xFF00897B, R.drawable.lg_tahatv, "TA", 1),
+        new Ch("Cartoon Network Arabic", "Kids - Arabic - restream", "http://149.100.11.252:8000/play/a056/index.m3u8", 0xFFC62828, R.drawable.lg_cartoonnetworkarabic, "CN", 1),
+        new Ch("Nickelodeon Arabia", "Kids - Arabic - restream", "http://85.237.89.159:3342/ar-s/Nickelodeon/index.m3u8", 0xFFEF6C00, R.drawable.lg_nickelodeonarabia, "NK", 1),
+        new Ch("PBS Kids", "Kids - English - PBS", "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8", 0xFF1565C0, R.drawable.lg_pbskids, "PK", 1),
+        new Ch("Baby Shark TV", "Kids - English - Baby Shark", "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8", 0xFF00838F, R.drawable.lg_babysharktv, "BS", 1),
+        new Ch("HappyKids", "Kids - English - movies/shows", "https://dil9xdvretp0f.cloudfront.net/index.m3u8", 0xFF6A1B9A, R.drawable.lg_happykids, "HK", 1),
+        new Ch("Kartoon Channel", "Kids - English - cartoons", "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8", 0xFFAD1457, R.drawable.lg_kartoonchannel, "KC", 1),
+        new Ch("Moonbug Kids", "Kids - English - Cocomelon/Blippi", "https://moonbug-rokuus.amagi.tv/playlist.m3u8", 0xFF2E7D32, R.drawable.lg_moonbugkids, "MB", 1),
+        new Ch("ducktv HD", "Preschool - English", "https://dash3.antik.sk/live/duck_tv/index.m3u8", 0xFFEF6C00, R.drawable.lg_ducktv, "DK", 1),
+        new Ch("Boomerang US", "Kids - English - restream", "http://23.237.104.106:8080/USA_BOOMERANG/index.m3u8", 0xFF37474F, R.drawable.lg_boomerangus, "BU", 1),
+        new Ch("France 4", "Kids - French - Okoo", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_4/live.livx/playlist.m3u8", 0xFF1565C0, R.drawable.lg_france4, "F4", 1),
+        new Ch("Nickelodeon France", "Kids - French - Nick", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8", 0xFFEF6C00, R.drawable.lg_nickelodeonfrance, "NF", 1),
+        new Ch("Nickelodeon Junior FR", "Preschool - French - Nick Jr", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_nickelodeonjuniorfr, "NJ", 1),
+        new Ch("Nicktoons France", "Kids - French - Toons", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nicktoons/live.livx/playlist.m3u8", 0xFF00897B, R.drawable.lg_nicktoonsfrance, "NT", 1),
+        new Ch("Mr Bean Animated FR", "Kids - French - Mr Bean", "https://amg00627-amg00627c31-rakuten-fr-3991.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanfrcc-rakutenfr/playlist.m3u8", 0xFF37474F, R.drawable.lg_mrbeanfr, "MR", 1),
         new Ch("JapanimTV", "Kids - French - Anime", "https://foxkidstv.be:3369/stream/play.m3u8", 0xFFAD1457, 0, "JA", 1),
-        new Ch("Gulli", "Kids - French - restream", "http://99.27.51.147:8080/Gulli/index.m3u8", 0xFFC62828, 0, "GU", 1),
-        new Ch("Boomerang France HD", "Kids - French - restream", "http://41.205.93.154/BOOMERANG/index.m3u8", 0xFF2E7D32, 0, "BF", 1),
+        new Ch("Gulli", "Kids - French - restream", "http://99.27.51.147:8080/Gulli/index.m3u8", 0xFFC62828, R.drawable.lg_gulli, "GU", 1),
+        new Ch("Boomerang France HD", "Kids - French - restream", "http://41.205.93.154/BOOMERANG/index.m3u8", 0xFF2E7D32, R.drawable.lg_boomerangfrancehd, "BF", 1),
     };
     // v4.35: series on YouTube (VOD playlists, kind 0 = opens in Cobalt).
     // Choufli Hal: Tunisian sitcom, 6 seasons / 135 episodes, 2005-2009.
@@ -258,26 +261,26 @@ public class LiveTvActivity extends Activity {
         // series TV, alongside the season episode lists above.
         new Ch("Bab Al Hara", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8", 0xFF5D4037, 0, "BH", 1),
         new Ch("Maraya", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8", 0xFF6A1B9A, 0, "MR", 1),
-        new Ch("MBC Drama USA", "Series - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama-usa/ea2f5db904aff224b7066e59c7f585a2/index.m3u8", 0xFFAD1457, 0, "MD", 1),
-        new Ch("MBC Masr Drama", "Series - Egypt - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8", 0xFF00897B, 0, "ME", 1),
+        new Ch("MBC Drama USA", "Series - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama-usa/ea2f5db904aff224b7066e59c7f585a2/index.m3u8", 0xFFAD1457, R.drawable.lg_mbcdramausa, "MD", 1),
+        new Ch("MBC Masr Drama", "Series - Egypt - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8", 0xFF00897B, R.drawable.lg_mbcmasrdrama, "ME", 1),
     };
     // v4.41: Kids Series -- Pokemon + Conan (his ask: kids series and
     // family series, separate). Shown in Kids mode and in Family mode.
     static final Ch[] KIDS_SERIES = {
         // v4.39: Pokemon -- official Pokemon TV channel, S1 Indigo League
         // (50 eps) + S2 Orange Islands (40 eps), Arabic audio track.
-        new Ch("Pokemon", "Kids series - 2 seasons, 90 episodes, Arabic audio", "https://www.youtube.com/playlist?list=PLRcHmntfmJ8CnSmj4C284-a1euH518aQa", 0xFFF9A825, 0, "PK", 5, null, "pokemon"),
+        new Ch("Pokemon", "Kids series - 2 seasons, 90 episodes, Arabic audio", "https://www.youtube.com/playlist?list=PLRcHmntfmJ8CnSmj4C284-a1euH518aQa", 0xFFF9A825, R.drawable.lg_pokemon, "PK", 5, null, "pokemon"),
         // v4.40: Conan -- 17 verified full Arabic episodes (the max
         // found on YouTube after a full 1-100 sweep), same title-card
         // flow as Choufli Hal.
-        new Ch("Conan", "Kids series - Arabic dubbed, 16 episodes", "https://www.youtube.com/results?search_query=\u0627\u0644\u0645\u062d\u0642\u0642+\u0643\u0648\u0646\u0627\u0646+\u0645\u062f\u0628\u0644\u062c", 0xFFD32F2F, 0, "CN", 5, null, "conan"),
+        new Ch("Conan", "Kids series - Arabic dubbed, 16 episodes", "https://www.youtube.com/results?search_query=\u0627\u0644\u0645\u062d\u0642\u0642+\u0643\u0648\u0646\u0627\u0646+\u0645\u062f\u0628\u0644\u062c", 0xFFD32F2F, R.drawable.lg_conan, "CN", 5, null, "conan"),
         // v4.43: Smurfs -- official Smurfs Arabic channel, 11 verified
         // full remastered episodes, same title-card flow as Conan.
-        new Ch("Smurfs", "Kids series - Arabic dubbed, 11 episodes", "https://www.youtube.com/playlist?list=PL9gKglGE2NdF68U5Oaz6Ncv6qQJdVNwEU", 0xFF2196F3, 0, "SM", 5, null, "smurfs"),
+        new Ch("Smurfs", "Kids series - Arabic dubbed, 11 episodes", "https://www.youtube.com/playlist?list=PL9gKglGE2NdF68U5Oaz6Ncv6qQJdVNwEU", 0xFF2196F3, R.drawable.lg_smurfs, "SM", 5, null, "smurfs"),
         // v4.44: Cartoony -- the whole cartoony.net library (Conan parts
         // 1-7, ~352 episodes, plus many other cartoons) inside Cemba as
         // a full-screen web view; the site's own player plays the video.
-        new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, 0, "CT", 6),
+        new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, R.drawable.lg_cartoony, "CT", 6),
     };
     static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
@@ -474,7 +477,7 @@ public class LiveTvActivity extends Activity {
                 } else { for (Ch c : iptv) shown.add(c); }
             }
         }
-        else if (cat == 1) { shown.add(AR_GEN[0]); shown.add(AR_GEN[1]); shown.add(AR_GEN[2]); shown.add(AR_GEN[3]); addAll(YT); }
+        else if (cat == 1) { shown.add(AR_GEN[0]); shown.add(AR_GEN[1]); shown.add(AR_GEN[2]); shown.add(AR_GEN[3]); shown.add(AR_GEN[4]); addAll(YT); }
         else if (cat == 2) { addAll(FREE); addAll(AR_NEWS); }
         else if (cat == 3) { addAll(AR_NEWS); addAll(AR_GEN); }
         else if (cat == 4) { addAll(SPORT); }
