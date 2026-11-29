@@ -6805,6 +6805,12 @@ public class MainActivity extends Activity {
         return "https://www.youtube.com/tv#/watch?v=" + id;
     }
 
+    // v4.55: every Cobalt open starts fresh (CLEAR_TASK), not just watch
+    // URLs. The /live and search links used to open on top of Cobalt's
+    // old history, so Back walked back through YouTube instead of
+    // returning to Cemba -- from Live TV and from Continue watching
+    // (his report). With a fresh Cobalt the opened page is the first
+    // one, so one Back exits to Cemba.
     boolean tryCobalt(String url) {
         String[] pkgs = { "io.gh.reisxd.tizentube.cobalt", "io.gh.reisxd.tizentube.cobalt.ab" };
         String tv = cobaltTvUrl(url);
@@ -6816,11 +6822,7 @@ public class MainActivity extends Activity {
                 i.putExtra("url", open);
                 // bringCobaltToFront is untouched -- it must keep the
                 // playing video.
-                if (tv != null) {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                } else {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }

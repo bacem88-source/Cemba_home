@@ -32,12 +32,21 @@ import java.util.Set;
  *  profile picture just said "No photo picker on this box"), so the
  *  picker lives here: the box's own photos from MediaStore, newest
  *  first, remote-navigable. OK picks one and it becomes the current
- *  profile's picture. Needs READ_MEDIA_IMAGES (asked once, on first
- *  open). Thumbnails load lazily in the background so the grid never
- *  blocks the remote. Back cancels. */
+ *  profile's picture. v4.56: the photo permission is READ_MEDIA_IMAGES
+ *  on Android 13+ but READ_EXTERNAL_STORAGE on older boxes (N5 Max /
+ *  X96mini) -- READ_MEDIA_IMAGES does not exist there, so no popup
+ *  ever appears and Settings shows no "Photos and videos" entry.
+ *  photoPerm() picks the right one for the box. Thumbnails load lazily
+ *  in the background so the grid never blocks the remote. Back cancels. */
 public class AvatarPickerActivity extends Activity {
     static final int REQ_PHOTOS = 2001;
     static final int MAX_PHOTOS = 60;
+
+    static String photoPerm() {
+        return android.os.Build.VERSION.SDK_INT >= 33
+            ? android.Manifest.permission.READ_MEDIA_IMAGES
+            : android.Manifest.permission.READ_EXTERNAL_STORAGE;
+    }
     List<Uri> photos = new ArrayList<Uri>();
     Map<Integer, Bitmap> thumbs = new HashMap<Integer, Bitmap>();
     Set<Integer> loading = new HashSet<Integer>();
@@ -85,10 +94,10 @@ public class AvatarPickerActivity extends Activity {
                 finish();
             }
         });
-        if (checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED) {
+        if (checkSelfPermission(photoPerm()) == PackageManager.PERMISSION_GRANTED) {
             loadPhotos();
         } else {
-            requestPermissions(new String[]{ android.Manifest.permission.READ_MEDIA_IMAGES }, REQ_PHOTOS);
+            requestPermissions(new String[]{ photoPerm() }, REQ_PHOTOS);
         }
     }
 

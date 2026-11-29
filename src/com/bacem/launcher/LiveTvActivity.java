@@ -835,6 +835,12 @@ public class LiveTvActivity extends Activity {
         return "https://www.youtube.com/tv#/watch?v=" + id;
     }
 
+    // v4.55: every Live TV channel opens in a fresh Cobalt (CLEAR_TASK),
+    // not just watch URLs. The /live channel links have no "v=" so they
+    // used to open on top of Cobalt's old history -- Back then walked
+    // back through YouTube instead of returning to the Live TV list
+    // (his report). With a fresh Cobalt the channel is the first page,
+    // so one Back exits to the list.
     boolean tryCobalt(String url) {
         String[] pkgs = { "io.gh.reisxd.tizentube.cobalt", "io.gh.reisxd.tizentube.cobalt.ab" };
         String tv = cobaltTvUrl(url);
@@ -844,11 +850,7 @@ public class LiveTvActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(open));
                 i.setComponent(new ComponentName(pk, "dev.cobalt.app.MainActivity"));
                 i.putExtra("url", open);
-                if (tv != null) {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                } else {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }
