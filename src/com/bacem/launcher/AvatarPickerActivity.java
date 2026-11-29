@@ -148,6 +148,22 @@ public class AvatarPickerActivity extends Activity {
                 iv.setFocusable(true);
             }
             iv.setTag(position);
+            // v1.1: the photo is focused (orange border) but OK does nothing
+            // on the Xiaomi -- the GridView's OnItemClickListener never
+            // fires when the item views themselves are focusable (the
+            // focused ImageView eats the DPAD_CENTER key). Fix: give each
+            // photo its own OnClickListener -- a focusable view with a
+            // click listener fires on OK on Android TV. The GridView's
+            // OnItemClickListener stays as a fallback.
+            iv.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (position < 0 || position >= photos.size()) return;
+                    Intent r = new Intent();
+                    r.setData(photos.get(position));
+                    setResult(RESULT_OK, r);
+                    finish();
+                }
+            });
             Bitmap bm = thumbs.get(position);
             if (bm != null) {
                 iv.setImageBitmap(bm);

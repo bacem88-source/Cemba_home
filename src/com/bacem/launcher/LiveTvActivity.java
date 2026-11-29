@@ -572,15 +572,20 @@ public class LiveTvActivity extends Activity {
                 TextView n = new TextView(this);
                 n.setText(ch.name);
                 n.setTextColor(Color.WHITE);
-                n.setTextSize(24);
+                // v1.1: 24sp clipped long names to a stub ("Al" for
+                // "Al Jazeera") -- 21sp fits more, and ellipsize degrades
+                // gracefully to "..." instead of a hard cut.
+                n.setTextSize(21);
                 n.setTypeface(n.getTypeface(), android.graphics.Typeface.BOLD);
                 n.setMaxLines(1);
+                n.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 nrow.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
                 TextView s = new TextView(this);
                 s.setText(ch.sub);
                 s.setTextColor(Color.rgb(175, 180, 200));
                 s.setTextSize(18);
                 s.setMaxLines(1);
+                s.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 card.addView(s);
             }
         }
@@ -603,9 +608,18 @@ public class LiveTvActivity extends Activity {
         }
         for (int i = 0; i < cardViews.size(); i++) {
             View card = cardViews.get(i);
-            GradientDrawable g = rounded(Color.rgb(38, 44, 78), 16);
-            if (i == chSel && col == 1) g.setStroke(dp(3), 0xFFFFD200);
-            else g.setStroke(dp(2), Color.rgb(70, 80, 130));
+            GradientDrawable g;
+            if (i == chSel && col == 1) {
+                // v1.1: the focused card must be unmistakable from the
+                // couch -- the old 3dp yellow stroke was too thin to spot
+                // (his report: "the yellow one gets lost"). Thicker
+                // 5dp yellow border + a much brighter card background.
+                g = rounded(Color.rgb(96, 106, 170), 16);
+                g.setStroke(dp(5), 0xFFFFD200);
+            } else {
+                g = rounded(Color.rgb(38, 44, 78), 16);
+                g.setStroke(dp(2), Color.rgb(70, 80, 130));
+            }
             card.setBackground(g);
         }
         topTitle.setText(CATS[cat]);
@@ -613,9 +627,22 @@ public class LiveTvActivity extends Activity {
             + ((searchQuery != null && searchQuery.length() > 0) ? ("  \u2022  searching: " + searchQuery) : ""));
         footCount.setText(shown.size() + " channels \u2022 free");
         if (searchPill != null) searchPill.setText((searchQuery != null && searchQuery.length() > 0) ? ("X  " + searchQuery) : "Search");
-        final int row = chSel / GRID_COLS;
+        // v1.1: scroll to the ACTUAL selected row, not a hardcoded 270dp
+        // per row. The real row is ~253dp (card ~233dp + 20dp margin),
+        // so the old 270dp drifted ~17dp per row -- after a few rows down
+        // the focused card scrolled off the top and the yellow highlight
+        // "got lost" (his report). The row's own getTop() is exact.
         gridScroll.post(new Runnable() {
-            @Override public void run() { gridScroll.scrollTo(0, row * dp(270)); }
+            @Override public void run() {
+                if (cardViews.isEmpty() || chSel < 0 || chSel >= cardViews.size()) return;
+                View selCard = cardViews.get(chSel);
+                View rowV = selCard.getParent() instanceof View ? (View) selCard.getParent() : null;
+                if (rowV == null) return;
+                int y = rowV.getTop();
+                // Keep the row at the top, but never scroll past the end.
+                int maxY = Math.max(0, gridCol.getHeight() - gridScroll.getHeight());
+                gridScroll.scrollTo(0, Math.min(y, maxY));
+            }
         });
         // v3.69: no sidebar auto-scroll -- all six categories now fit, so
         // the selected one never hides. (The v3.67 auto-scroll made the
@@ -900,9 +927,10 @@ public class LiveTvActivity extends Activity {
     // Cobalt open to its home page (random videos) instead of the
     // /live channel -- the v4.44 note warned exactly this ("if a video
     // opens to Cobalt home, revert the flag", same failure as v4.37).
-    // So Live TV /live links go back to a plain launch (they open
-    // right, Back walks YouTube as before). CLEAR_TASK stays only for
-    // watch URLs, where the TV-format link opens right.
+    // v1.1: CLEAR_TASK is gone for watch URLs too. It now breaks
+    // episodes the same way (his report: Conan / Kids Series opens
+    // YouTube home instead of the episode). Plain launch opens the
+    // video right; Back walks YouTube as before.
     boolean tryCobalt(String url) {
         String[] pkgs = { "io.gh.reisxd.tizentube.cobalt", "io.gh.reisxd.tizentube.cobalt.ab" };
         String tv = cobaltTvUrl(url);
@@ -912,11 +940,7 @@ public class LiveTvActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(open));
                 i.setComponent(new ComponentName(pk, "dev.cobalt.app.MainActivity"));
                 i.putExtra("url", open);
-                if (tv != null) {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                } else {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }

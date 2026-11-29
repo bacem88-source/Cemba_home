@@ -6897,8 +6897,10 @@ public class MainActivity extends Activity {
 
     // v4.57: REVERTED the v4.56 always-CLEAR_TASK (see LiveTvActivity).
     // CLEAR_TASK makes Cobalt open to its home page instead of the
-    // requested link. CLEAR_TASK stays only for watch URLs, where the
-    // TV-format link opens right and one Back exits to Cemba.
+    // requested link. v1.1: CLEAR_TASK is gone for watch URLs too --
+    // it now breaks episodes the same way (his report: Conan / Kids
+    // Series opens YouTube home instead of the episode). Plain launch
+    // opens the video right; Back walks YouTube as before.
     boolean tryCobalt(String url) {
         String[] pkgs = { "io.gh.reisxd.tizentube.cobalt", "io.gh.reisxd.tizentube.cobalt.ab" };
         String tv = cobaltTvUrl(url);
@@ -6910,11 +6912,7 @@ public class MainActivity extends Activity {
                 i.putExtra("url", open);
                 // bringCobaltToFront is untouched -- it must keep the
                 // playing video.
-                if (tv != null) {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                } else {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }

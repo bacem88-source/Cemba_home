@@ -154,12 +154,14 @@ public class EpisodeListActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(open));
                 i.setComponent(new ComponentName(pk, "dev.cobalt.app.MainActivity"));
                 i.putExtra("url", open);
-                if (tv != null) {
-                    // Video: fresh Cobalt straight to the video page.
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                } else {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
+                // v1.1: NO CLEAR_TASK, even for watch URLs. CLEAR_TASK
+                // made Cobalt open to its YouTube home page instead of
+                // the episode (his report: Conan / Kids Series opens
+                // YouTube home). Same failure as the v4.56 /live one
+                // (v4.57 reverted it there). Plain launch opens the
+                // video right; Back walks YouTube instead of exiting
+                // straight to Cemba -- that trade-off is accepted.
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }
