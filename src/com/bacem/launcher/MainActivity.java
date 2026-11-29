@@ -94,6 +94,13 @@ public class MainActivity extends Activity {
     // like the theme panel -- see fillCalendarPanel().
     LinearLayout calendarPanel;
     boolean calendarPanelFilled = false;
+    // v1.1: Retro Games panel (Family only). The game stick is on the TV's
+    // HDMI port, not on the box, so Cemba cannot switch the TV input itself
+    // and cannot auto-detect which port the stick is on. The first open asks
+    // which HDMI port (1 or 2) and remembers it; after that the panel shows
+    // the port to switch to. Built lazily on first open, like the calendar.
+    LinearLayout gamesPanel;
+    boolean gamesPanelFilled = false;
     // v3.57: the theme picker's split layout -- the preview column is fixed,
     // the theme cards live in this scrollable column (themeCardsCol) so the
     // preview never scrolls away while browsing the themes.
@@ -124,7 +131,7 @@ public class MainActivity extends Activity {
     // YouTube) would fail, so showTimeUp pulls her home first and onResume
     // shows the dialog once the home is back.
     boolean resumed = false;
-    TextView navHome, navLive, navWatch, navTheme, navWidgets, navApps, navSettings, navCalendar;
+    TextView navHome, navLive, navWatch, navTheme, navWidgets, navApps, navSettings, navCalendar, navGames;
     LinearLayout widgetsPanel, widgetsRow, homeCol;
     View nowPlayingBar, homeNowPlayingBar;
     TextView nowPlayingTitleTv, themePreviewTv;
@@ -664,6 +671,9 @@ public class MainActivity extends Activity {
         // v4.53: Jannah's calendar panel (Kids only) -- content is built
         // lazily on first open by fillCalendarPanel(), so startup stays fast.
         calendarPanel = makePanel(t("calendar"));
+        // v1.1: Retro Games panel (Family only) -- content built lazily on
+        // first open by fillGamesPanel(), like the calendar panel.
+        gamesPanel = makePanel("Games");
 
         // v3.50: the content rows live in the Watching tab, one section at a
         // time (chips switch it) -- home is one screen, no scrolling down.
@@ -817,11 +827,15 @@ public class MainActivity extends Activity {
         // v4.53: Calendar pill -- Kids only (see applyKidsMode). Opens
         // Jannah's week with today highlighted; Family never sees it.
         navCalendar = navPill(t("calendar"), new Runnable() { @Override public void run() { if (!calendarPanelFilled) { calendarPanelFilled = true; fillCalendarPanel(); } showPanel(calendarPanel); } });
+        // v1.1: Games pill -- Family only (see applyKidsMode). Opens the
+        // Retro Games panel (see fillGamesPanel): pick the HDMI port once,
+        // it remembers it, and the panel shows the port to switch to.
+        navGames = navPill("Games", new Runnable() { @Override public void run() { if (!gamesPanelFilled) { gamesPanelFilled = true; fillGamesPanel(); } showPanel(gamesPanel); } });
         // v3.82: Widgets pill removed from the header (his ask) -- it now
         // lives under Settings > Box as a plain row, so the header stays
         // short and the widgets are one tap away in Settings.
         navApps = navPill(t("apps"), new Runnable() { @Override public void run() { openAppsPanel(); } });
-        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navApps, 5);
+        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navGames, 5); pills.addView(navApps, 6);
         applyTheme(getSharedPreferences("ui", MODE_PRIVATE).getString("theme", "gold"), false);
         refreshNav();
         // v3.50: the pills stay in the home column (photo layout) -- they are
@@ -1308,6 +1322,7 @@ public class MainActivity extends Activity {
         setNavState(navWatch, "watching".equals(navMode));
         setNavState(navTheme, "theme".equals(navMode));
         setNavState(navCalendar, "calendar".equals(navMode));
+        setNavState(navGames, "games".equals(navMode));
         setNavState(navApps, "apps".equals(navMode));
         setNavState(navSettings, "settings".equals(navMode));
         // v4.14: Live TV is a launcher, never active, but its text must
@@ -1357,6 +1372,7 @@ public class MainActivity extends Activity {
         setPanelVis(catPanel, false);
         setPanelVis(themePanel, false);
         setPanelVis(calendarPanel, false);
+        setPanelVis(gamesPanel, false);
         setPanelVis(widgetsPanel, false);
         setPanelVis(watchPanel, false);
         setPanelVis(settingsPanel, false);
@@ -1388,11 +1404,12 @@ public class MainActivity extends Activity {
         // interfere with a tab switch.
         hidePickBg();
         stopPickAuto();
-        navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == widgetsPanel) ? "widgets" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
+        navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == gamesPanel) ? "games" : (p == widgetsPanel) ? "widgets" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
         if (mainSv != null) mainSv.setVisibility(View.GONE);
         setPanelVis(catPanel, p == catPanel);
         setPanelVis(themePanel, p == themePanel);
         setPanelVis(calendarPanel, p == calendarPanel);
+        setPanelVis(gamesPanel, p == gamesPanel);
         setPanelVis(widgetsPanel, p == widgetsPanel);
         setPanelVis(watchPanel, p == watchPanel);
         setPanelVis(settingsPanel, p == settingsPanel);
@@ -3160,6 +3177,77 @@ public class MainActivity extends Activity {
         if (dow == 6) return R.drawable.cal_pizza;
         if (dow == 7) return R.drawable.cal_family;
         return R.drawable.cal_popsicle; // Sunday
+    }
+
+    // v1.1: Retro Games panel. The game stick is on the TV's HDMI port, not
+    // on the box, so Cemba cannot switch the TV input itself and cannot
+    // auto-detect which port the stick is on. The first open asks which
+    // HDMI port (1 or 2) and remembers it in prefs ("games_hdmi"); after
+    // that the panel shows the port to switch to, and "Change HDMI port"
+    // clears the choice so he can pick again. Family only.
+    void fillGamesPanel() {
+        if (gamesPanel == null) return;
+        gamesPanel.removeAllViews();
+        TextView title = new TextView(this);
+        title.setText("Games");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(30);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        gamesPanel.addView(title);
+        final android.content.SharedPreferences prefs = getSharedPreferences("ui", MODE_PRIVATE);
+        final String port = prefs.getString("games_hdmi", "");
+        if (port == null || port.length() == 0) {
+            TextView q = new TextView(this);
+            q.setText("Which HDMI port is the retro game stick on?");
+            q.setTextColor(Color.WHITE);
+            q.setTextSize(22);
+            q.setPadding(dp(16), dp(24), dp(16), dp(8));
+            gamesPanel.addView(q);
+            TextView hint = new TextView(this);
+            hint.setText("Pick once -- Cemba remembers it, so next time it knows automatically.");
+            hint.setTextColor(0xFFCCCCCC);
+            hint.setTextSize(18);
+            hint.setPadding(dp(16), 0, dp(16), dp(16));
+            gamesPanel.addView(hint);
+            panelRow(gamesPanel, "HDMI 1", "The game stick is on HDMI 1", new Runnable() {
+                @Override public void run() {
+                    prefs.edit().putString("games_hdmi", "HDMI 1").apply();
+                    fillGamesPanel();
+                }
+            });
+            panelRow(gamesPanel, "HDMI 2", "The game stick is on HDMI 2", new Runnable() {
+                @Override public void run() {
+                    prefs.edit().putString("games_hdmi", "HDMI 2").apply();
+                    fillGamesPanel();
+                }
+            });
+        } else {
+            TextView big = new TextView(this);
+            big.setText("Retro Games");
+            big.setTextColor(Color.WHITE);
+            big.setTextSize(26);
+            big.setTypeface(big.getTypeface(), android.graphics.Typeface.BOLD);
+            big.setPadding(dp(16), dp(24), dp(16), dp(8));
+            gamesPanel.addView(big);
+            TextView sw = new TextView(this);
+            sw.setText("Switch your TV to " + port);
+            sw.setTextColor(Color.WHITE);
+            sw.setTextSize(24);
+            sw.setPadding(dp(16), 0, dp(16), dp(8));
+            gamesPanel.addView(sw);
+            TextView how = new TextView(this);
+            how.setText("Press INPUT on your TV remote, then choose " + port + ".");
+            how.setTextColor(0xFFCCCCCC);
+            how.setTextSize(20);
+            how.setPadding(dp(16), 0, dp(16), dp(24));
+            gamesPanel.addView(how);
+            panelRow(gamesPanel, "Change HDMI port", "The game stick moved to another port", new Runnable() {
+                @Override public void run() {
+                    prefs.edit().remove("games_hdmi").apply();
+                    fillGamesPanel();
+                }
+            });
+        }
     }
 
     void fillCalendarPanel() {
@@ -5132,6 +5220,8 @@ public class MainActivity extends Activity {
         setPillVis(navTheme, true);
         // v4.53: Calendar is Kids only -- Jannah's week. Family never sees it.
         setPillVis(navCalendar, kids);
+        // v1.1: Games is Family only -- the retro game stick is his.
+        setPillVis(navGames, !kids);
         setPillVis(navApps, !kids);
         setPillVis(wifiTv, !kids);
         setPillVis(navSettings, !kids);
