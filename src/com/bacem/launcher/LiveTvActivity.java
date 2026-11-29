@@ -644,6 +644,27 @@ public class LiveTvActivity extends Activity {
                 gridScroll.scrollTo(0, Math.min(y, maxY));
             }
         });
+        // v1.1: sidebar auto-scroll. The v3.69 "no sidebar scroll" was
+        // for 6 categories that all fit; there are 14 now, so the
+        // selected one can sit below the fold. Scroll the sidebar so
+        // the selected category stays visible (same getTop approach
+        // as the grid -- no fixed per-item height).
+        catScroll.post(new Runnable() {
+            @Override public void run() {
+                if (cat < 0 || cat >= catViews.length) return;
+                TextView sel = catViews[cat];
+                if (sel == null) return;
+                int y = sel.getTop();
+                int visH = catScroll.getHeight();
+                int curY = catScroll.getScrollY();
+                int itemH = sel.getHeight();
+                if (y < curY) {
+                    catScroll.scrollTo(0, y);
+                } else if (y + itemH > curY + visH) {
+                    catScroll.scrollTo(0, y + itemH - visH);
+                }
+            }
+        });
         // v3.69: no sidebar auto-scroll -- all six categories now fit, so
         // the selected one never hides. (The v3.67 auto-scroll made the
         // name hide and come back when he moved down.)
