@@ -58,8 +58,8 @@ public class LiveTvActivity extends Activity {
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
         new Ch("Hannibal TV", "General - live", "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live", 0xFF1565C0, R.drawable.lg_hannibal, "H", 0),
-        new Ch("Zitouna TV", "News & faith - live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, 0, "Z", 0),
-        new Ch("Telvza TV", "General - live", "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live", 0xFF5E35B1, 0, "T", 0),
+        new Ch("Zitouna TV", "News & faith - live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, R.drawable.lg_zitouna, "Z", 0),
+        new Ch("Telvza TV", "General - live", "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live", 0xFF5E35B1, R.drawable.lg_telvza, "T", 0),
     };
     // Direct HLS streams from the iptv-org public lists (official broadcaster
     // CDNs where possible). Baked in; refresh in a later build if a link dies.
@@ -95,6 +95,8 @@ public class LiveTvActivity extends Activity {
     static final Ch[] AR_GEN = {
         new Ch("Watania 1", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_watania1, "W1", 1),
         new Ch("Watania 2", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", 0xFF2E7D32, R.drawable.lg_watania2, "W2", 1),
+        new Ch("Elyssa TV", "Tunisia - general - free", "https://tv.elyssatv.com/live/master.m3u8", 0xFF6A1B9A, 0, "EL", 1),
+        new Ch("StoryChannel TV", "Tunisia - stories - free", "https://136044159.r.cdnsun.net/storychannel.m3u8", 0xFF1565C0, 0, "SC", 1),
         new Ch("Sharjah TV", "UAE - general - free", "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8", 0xFF6A1B9A, 0, "SH", 1),
         new Ch("Al Saudiya", "Saudi - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8", 0xFF00695C, 0, "SA", 1),
         new Ch("KTV 1", "Kuwait - general - free", "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8", 0xFF5D4037, 0, "K1", 1),
@@ -151,6 +153,43 @@ public class LiveTvActivity extends Activity {
         new Ch("Movies Action", "Action movies - free", "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8", 0xFFEF6C00, 0, "MA", 1),
         new Ch("Movies Thriller", "Thriller movies - free", "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8", 0xFF37474F, 0, "MT", 1),
         new Ch("MBC Bollywood", "Bollywood movies - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8", 0xFF8E24AA, 0, "MB", 1),
+        new Ch("Rotana Cinema", "Movies - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8", 0xFFC62828, 0, "RC", 1),
+        new Ch("iFilm 2", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilm2.m3u8", 0xFFAD1457, 0, "I2", 1),
+        new Ch("iFilm English", "Movies - English - free", "https://live.presstv.co.uk/hls/ifilmen.m3u8", 0xFF1565C0, 0, "IE", 1),
+        new Ch("MBC+ Drama", "Drama & movies - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8", 0xFFAD1457, 0, "MD", 1),
+        new Ch("Action", "Action movies - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8", 0xFFEF6C00, 0, "AC", 1),
+        new Ch("Cine Western", "Western movies - French - free", "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8", 0xFF6D4C41, 0, "CW", 1),
+        new Ch("24 Hour Free Movies", "Movies 24/7 - English - free", "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8", 0xFF37474F, 0, "24", 1),
+        new Ch("30A Classic Movies", "Classic movies - English - free", "https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8", 0xFF5D4037, 0, "30", 1),
+        new Ch("AMC Thrillers", "Thriller movies - English - free", "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8", 0xFFB71C1C, 0, "AT", 1),
+        new Ch("ARTFLIX Classics", "Classic movies - English - free", "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8", 0xFF4E342E, 0, "AX", 1),
+        new Ch("Grjngo Westerns", "Western movies - English - free", "https://amogonetworx-grjngo-3-dk.samsung.wurl.tv/playlist.m3u8", 0xFF6D4C41, 0, "GW", 1),
+        new Ch("70s Cinema", "70s movies - English - free", "https://jmp2.uk/plu-5f4d878d3d19b30007d2e782.m3u8", 0xFF00897B, 0, "70", 1),
+        new Ch("80s Rewind", "80s movies - English - free", "https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8", 0xFF7B1FA2, 0, "80", 1),
+        new Ch("90s Throwback", "90s movies - English - free", "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8", 0xFF5E35B1, 0, "90", 1),
+        new Ch("Classic Movies", "Classic movies - English - free", "https://jmp2.uk/plu-561c5b0dada51f8004c4d855.m3u8", 0xFF455A64, 0, "CM", 1),
+    };
+    // v4.58: free music channels (his ask: music under Movies, Arabic /
+    // French / English). All kind 1 direct HLS, verified live 2026-11-29.
+    // The 4 Pluto movie channels above go through jmp2.uk which redirects
+    // to a signed Pluto URL on each load -- store the jmp2.uk URL, not the
+    // redirected one; they were flaky on first fetch, least reliable set.
+    static final Ch[] MUSIC = {
+        new Ch("Rotana Music", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_music/live.livx/playlist.m3u8", 0xFFC62828, 0, "RM", 1),
+        new Ch("Melody", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/melody/live.livx/playlist.m3u8", 0xFFAD1457, 0, "ME", 1),
+        new Ch("Mazzika", "Music - Arabic - free", "http://149.100.11.235:8080/Mazzika/index.m3u8", 0xFF6A1B9A, 0, "MZ", 1),
+        new Ch("Arabica TV", "Music - Arabic - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF1565C0, 0, "AB", 1),
+        new Ch("M6 Music", "Music - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/m6_music_hits/live.livx/playlist.m3u8", 0xFFEF6C00, 0, "M6", 1),
+        new Ch("Trace Urban", "Music - French - free", "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8", 0xFF00897B, 0, "TU", 1),
+        new Ch("Trace Urban HD", "Music - French - free", "https://channels.trace.plus/Traceprod/URBAN_FR_hd/index.m3u8", 0xFF00695C, 0, "TH", 1),
+        new Ch("DBM TV", "Music - French - free", "https://dbmtv.vedge.infomaniak.com/livecast/dbmtv/playlist.m3u8", 0xFF37474F, 0, "DB", 1),
+        new Ch("Mezzo", "Classical music - French - free", "http://s7.merlive.am/Mezzo/index.m3u8", 0xFF5D4037, 0, "MZ", 1),
+        new Ch("Clubbing TV", "Dance music - English - free", "https://a-cdn.klowdtv.com/live3/clubbingtv_720p/playlist.m3u8", 0xFF7B1FA2, 0, "CT", 1),
+        new Ch("Vevo Hip Hop", "Hip hop - English - free", "https://d3vgs3ro3x6v8a.cloudfront.net/Vevo_Hip_Hop.m3u8", 0xFFB71C1C, 0, "VH", 1),
+        new Ch("Dance Television", "Dance music - English - free", "https://m1b2.worldcast.tv/dancetelevisionone/2/dancetelevisionone.m3u8", 0xFF5E35B1, 0, "DT", 1),
+        new Ch("Deluxe Dance", "Dance music - English - free", "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8", 0xFF455A64, 0, "DD", 1),
+        new Ch("Stingray 90s", "90s music - English - free", "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8", 0xFF00897B, 0, "S9", 1),
+        new Ch("Stingray 80s", "80s music - English - free", "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8", 0xFF7B1FA2, 0, "S8", 1),
     };
     // v4.39: Kids Movies -- Conan long movies (his ask, a section like
     // Series). Full-length movies on YouTube, kind 0 = opens in Cobalt.
@@ -240,14 +279,14 @@ public class LiveTvActivity extends Activity {
         // a full-screen web view; the site's own player plays the video.
         new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, 0, "CT", 6),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Kids Movies", "Kids Series", "Kids" };
-    // v4.41: Kids categories in CATS -- Kids Movies (10), Kids Series
-    // (11), Kids live channels (12). In Kids mode the guide shows only
+    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids" };
+    // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
+    // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
-    // mode shows all 13.
-    static final int KIDS_MOVIES_CAT = 10;
-    static final int KIDS_SERIES_CAT = 11;
-    static final int KIDS_CAT = 12;
+    // mode shows all 14. v4.58: Music added after Movies, shifting Kids +1.
+    static final int KIDS_MOVIES_CAT = 11;
+    static final int KIDS_SERIES_CAT = 12;
+    static final int KIDS_CAT = 13;
     static final int[] KIDS_CATS = { KIDS_MOVIES_CAT, KIDS_SERIES_CAT, KIDS_CAT };
     static boolean isKidsCat(int i) { return i == KIDS_MOVIES_CAT || i == KIDS_SERIES_CAT || i == KIDS_CAT; }
 
@@ -427,7 +466,7 @@ public class LiveTvActivity extends Activity {
     void buildChannels() {
         shown.clear();
         if (cat == 0) {
-            addAll(YT); addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(KIDS_MOVIES); addAll(KIDS_SERIES);
+            addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
             if (iptvConfiguredHere()) {
                 if (iptv.isEmpty()) {
                     shown.add(new Ch(iptvLoading ? "Loading provider channels..." : "No provider channels found", iptvLoading ? "Please wait" : "Test the connection in Settings > My IPTV", null, 0xFF3A4152, 0, "?", 3));
@@ -435,7 +474,7 @@ public class LiveTvActivity extends Activity {
                 } else { for (Ch c : iptv) shown.add(c); }
             }
         }
-        else if (cat == 1) { addAll(YT); shown.add(AR_GEN[0]); shown.add(AR_GEN[1]); }
+        else if (cat == 1) { shown.add(AR_GEN[0]); shown.add(AR_GEN[1]); shown.add(AR_GEN[2]); shown.add(AR_GEN[3]); addAll(YT); }
         else if (cat == 2) { addAll(FREE); addAll(AR_NEWS); }
         else if (cat == 3) { addAll(AR_NEWS); addAll(AR_GEN); }
         else if (cat == 4) { addAll(SPORT); }
@@ -444,8 +483,9 @@ public class LiveTvActivity extends Activity {
         else if (cat == 7) { addAll(SERIES); }
         else if (cat == 8) { addAll(DOC); }
         else if (cat == 9) { addAll(MOVIES); }
-        else if (cat == 10) { addAll(KIDS_MOVIES); }
-        else if (cat == 11) { addAll(KIDS_SERIES); }
+        else if (cat == 10) { addAll(MUSIC); }
+        else if (cat == 11) { addAll(KIDS_MOVIES); }
+        else if (cat == 12) { addAll(KIDS_SERIES); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
         // whose name contains it (case-insensitive), across the category.
@@ -506,15 +546,33 @@ public class LiveTvActivity extends Activity {
                 dlp.topMargin = dp(10);
                 dlp.rightMargin = dp(10);
                 logo.addView(rdot, dlp);
+                // Name row: YouTube channels get a small red YouTube
+                // badge (play triangle) before the name, so it is clear
+                // they open in YouTube and Back behaves differently.
+                LinearLayout nrow = new LinearLayout(this);
+                nrow.setOrientation(LinearLayout.HORIZONTAL);
+                nrow.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams nrlp = new LinearLayout.LayoutParams(-1, -2);
+                nrlp.topMargin = dp(12);
+                card.addView(nrow, nrlp);
+                if (ch.kind == 0) {
+                    TextView yb = new TextView(this);
+                    yb.setText("\u25B6");
+                    yb.setTextColor(Color.WHITE);
+                    yb.setTextSize(13);
+                    yb.setGravity(Gravity.CENTER);
+                    yb.setBackground(rounded(0xFFFF0000, 6));
+                    LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(dp(30), dp(22));
+                    ylp.rightMargin = dp(8);
+                    nrow.addView(yb, ylp);
+                }
                 TextView n = new TextView(this);
                 n.setText(ch.name);
                 n.setTextColor(Color.WHITE);
                 n.setTextSize(24);
                 n.setTypeface(n.getTypeface(), android.graphics.Typeface.BOLD);
                 n.setMaxLines(1);
-                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
-                nlp.topMargin = dp(12);
-                card.addView(n, nlp);
+                nrow.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
                 TextView s = new TextView(this);
                 s.setText(ch.sub);
                 s.setTextColor(Color.rgb(175, 180, 200));
