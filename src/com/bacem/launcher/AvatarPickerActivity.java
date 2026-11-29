@@ -159,7 +159,17 @@ public class AvatarPickerActivity extends Activity {
                     new Thread(new Runnable() {
                         @Override public void run() {
                             try {
-                                Bitmap t = getContentResolver().loadThumbnail(uri, new Size(320, 200), null);
+                                Bitmap t;
+                                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                                    t = getContentResolver().loadThumbnail(uri, new Size(320, 200), null);
+                                } else {
+                                    // loadThumbnail does not exist below Android 10 -- it
+                                    // throws NoSuchMethodError (an Error, not an Exception,
+                                    // so the old catch never caught it) and that killed
+                                    // the whole app after Allow on the N5 Max / X96mini.
+                                    long id = ContentUris.parseId(uri);
+                                    t = android.provider.MediaStore.Images.Thumbnails.getThumbnail(getContentResolver(), id, android.provider.MediaStore.Images.Thumbnails.MINI_KIND, null);
+                                }
                                 if (t == null) return;
                                 thumbs.put(position, t);
                                 runOnUiThread(new Runnable() {
@@ -168,7 +178,7 @@ public class AvatarPickerActivity extends Activity {
                                         if (v instanceof ImageView) ((ImageView) v).setImageBitmap(thumbs.get(position));
                                     }
                                 });
-                            } catch (Exception e) { /* leave placeholder */ }
+                            } catch (Throwable e) { /* leave placeholder -- never kill the app */ }
                         }
                     }).start();
                 }

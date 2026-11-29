@@ -835,12 +835,13 @@ public class LiveTvActivity extends Activity {
         return "https://www.youtube.com/tv#/watch?v=" + id;
     }
 
-    // v4.55: every Live TV channel opens in a fresh Cobalt (CLEAR_TASK),
-    // not just watch URLs. The /live channel links have no "v=" so they
-    // used to open on top of Cobalt's old history -- Back then walked
-    // back through YouTube instead of returning to the Live TV list
-    // (his report). With a fresh Cobalt the channel is the first page,
-    // so one Back exits to the list.
+    // v4.57: REVERTED the v4.56 always-CLEAR_TASK. CLEAR_TASK makes
+    // Cobalt open to its home page (random videos) instead of the
+    // /live channel -- the v4.44 note warned exactly this ("if a video
+    // opens to Cobalt home, revert the flag", same failure as v4.37).
+    // So Live TV /live links go back to a plain launch (they open
+    // right, Back walks YouTube as before). CLEAR_TASK stays only for
+    // watch URLs, where the TV-format link opens right.
     boolean tryCobalt(String url) {
         String[] pkgs = { "io.gh.reisxd.tizentube.cobalt", "io.gh.reisxd.tizentube.cobalt.ab" };
         String tv = cobaltTvUrl(url);
@@ -850,7 +851,11 @@ public class LiveTvActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(open));
                 i.setComponent(new ComponentName(pk, "dev.cobalt.app.MainActivity"));
                 i.putExtra("url", open);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                if (tv != null) {
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                } else {
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                }
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }
