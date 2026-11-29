@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -541,6 +543,16 @@ public class MainActivity extends Activity {
         avatarIv.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggleKidsMode(); }
         });
+        // v4.54: long-press the picture to change it -- pick a photo from
+        // the box for the current profile (Family or Kids, each keeps its
+        // own). No Google sign-in needed; the photo is saved in the app.
+        avatarIv.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                toast(kidsMode() ? "Pick a photo for the Kids profile" : "Pick a photo for the Family profile");
+                pickAvatarPhoto();
+                return true;
+            }
+        });
         header.addView(hLeft, new LinearLayout.LayoutParams(0, -2, 1f));
         // v3.27: the pills get their own full-width row under the header. Sharing the
         // header line with the clock squeezed the row: the Wi-Fi text wrapped and its
@@ -976,6 +988,18 @@ public class MainActivity extends Activity {
                     .setAction(KidsTimerService.ACTION_HOME_PAUSED));
             }
         } catch (Throwable ignored) {}
+    }
+
+    // v4.54: the photo picker returns here. Request 1001 is the profile
+    // picture (long-press the picture); the picked photo becomes the
+    // current profile's picture (Family or Kids).
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        try {
+            if (requestCode == 1001 && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                saveAvatarPhoto(data.getData());
+            }
+        } catch (Exception e) { /* ignore */ }
     }
 
     // v3.93: when the home is no longer visible (he opened a movie app),
@@ -4925,9 +4949,87 @@ public class MainActivity extends Activity {
     // explicit: its own avatar picture and its own theme, so the home looks
     // different the moment you switch. Family gets his photo and whatever
     // theme he picked; Kids gets the lion cub avatar and the Kids theme.
+    // v4.54: either profile picture can be replaced with a photo picked
+    // from the box (long-press the picture). The picked photo is saved in
+    // the app's files (avatar_family.jpg / avatar_kids.jpg) and wins over
+    // the built-in picture; delete the file to go back to the built-in one.
     void applyProfileAvatar() {
         if (avatarIv == null) return;
-        try { avatarIv.setImageResource(kidsMode() ? R.drawable.avatar_kids : R.drawable.avatar); } catch (Exception e) {}
+        try {
+            Bitmap custom = loadAvatarBitmap(kidsMode());
+            if (custom != null) { avatarIv.setImageBitmap(custom); return; }
+            avatarIv.setImageResource(kidsMode() ? R.drawable.avatar_kids : R.drawable.avatar);
+        } catch (Exception e) {}
+    }
+
+    // v4.54: the picked profile photo for one profile, in the app's files.
+    java.io.File avatarFile(boolean kids) {
+        return new java.io.File(getFilesDir(), kids ? "avatar_kids.jpg" : "avatar_family.jpg");
+    }
+
+    // v4.54: the picked photo, downscaled so the 2 GB box never holds a
+    // full-size camera photo in memory. Null when no photo was picked.
+    Bitmap loadAvatarBitmap(boolean kids) {
+        try {
+            java.io.File f = avatarFile(kids);
+            if (!f.exists()) return null;
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            int sample = 1;
+            while (bounds.outWidth / sample > 256 || bounds.outHeight / sample > 256) sample *= 2;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            opts.inPreferredConfig = Bitmap.Config.RGB_565;
+            return BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+        } catch (Exception e) { return null; }
+    }
+
+    // v4.54: open the box's photo picker for the current profile's picture.
+    void pickAvatarPhoto() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            startActivityForResult(i, 1001);
+        } catch (Exception e) {
+            toast("No photo picker on this box");
+        }
+    }
+
+    // v4.54: save the picked photo (downscaled to 512px, JPEG) as the
+    // current profile's picture, then show it at once.
+    void saveAvatarPhoto(Uri uri) {
+        try {
+            java.io.InputStream in = getContentResolver().openInputStream(uri);
+            if (in == null) return;
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) baos.write(buf, 0, n);
+            try { in.close(); } catch (Exception e) {}
+            byte[] bytes = baos.toByteArray();
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) { toast("Could not read that photo"); return; }
+            int sample = 1;
+            while (bounds.outWidth / sample > 512 || bounds.outHeight / sample > 512) sample *= 2;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            opts.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+            if (bmp == null) { toast("Could not read that photo"); return; }
+            java.io.File f = avatarFile(kidsMode());
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+            bmp.compress(Bitmap.CompressFormat.JPEG, 85, out);
+            out.flush(); out.close();
+            applyProfileAvatar();
+            toast(kidsMode() ? "Kids photo updated" : "Family photo updated");
+        } catch (Exception e) {
+            toast("Could not save that photo");
+        }
     }
 
     void setKidsMode(boolean on) {

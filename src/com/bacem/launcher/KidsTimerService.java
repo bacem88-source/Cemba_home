@@ -145,6 +145,14 @@ package com.bacem.launcher;
       (Cancel / wrong PIN). A correct PIN exits Kids mode, so nothing
       comes back. The flag is also cleared in setKidsMode(false).
       Built as UAT 4.53 (versionCode 185); production stays 1.0.
+    v4.54 Profile photos (2026-11-29): the easy way (no Google
+      sign-in). Long-press the profile picture to pick a photo from
+      the box -- works for BOTH profiles, each keeps its own photo
+      (Family: avatar_family.jpg, Kids: avatar_kids.jpg, saved in
+      the app's files, downscaled to 512px). Tap still switches
+      profiles (Kids -> Family needs the PIN). A picked photo wins
+      over the built-in picture; delete the file to go back to it.
+      Built as UAT 4.54 (versionCode 186); production stays 1.0.
     ------------------------------------------------------------------ */
 import android.app.ActivityManager;
 import android.app.Notification;
