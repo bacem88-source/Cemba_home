@@ -3265,10 +3265,12 @@ public class MainActivity extends Activity {
 
     boolean kidsGamesPanelFilled = false;
     LinearLayout kidsGamesPanel;
+    View firstKidsGameRow = null;
 
     void fillKidsGamesPanel() {
         if (kidsGamesPanel == null) return;
         kidsGamesPanel.removeAllViews();
+        firstKidsGameRow = null;
         TextView title = new TextView(this);
         title.setText("Games");
         title.setTextColor(Color.WHITE);
@@ -3288,10 +3290,34 @@ public class MainActivity extends Activity {
             final String gdesc = KIDS_GAMES[i][2];
             final boolean installed = isPkgInstalled(gpkg);
             String label = gname + (installed ? "" : "  (not installed)");
+            // v1.1 fix: remember the first row so Down from the panel
+            // can focus it (see the OnKeyListener below).
+            int before = kidsGamesPanel.getChildCount();
             panelRow(kidsGamesPanel, label, gdesc, new Runnable() {
                 @Override public void run() { openKidsGame(gname, gpkg); }
             });
+            if (firstKidsGameRow == null && kidsGamesPanel.getChildCount() > before) {
+                firstKidsGameRow = kidsGamesPanel.getChildAt(before);
+            }
         }
+        // v1.1 fix: the panel itself takes focus when it opens
+        // (showPanel), and a focused container's children are NOT
+        // reachable by D-pad -- they sit inside the panel's rect, so
+        // Android's focus search never picks them. Same trap the
+        // Calendar panel hit (v4.57) and the Apps panel (v4.34): catch
+        // Down on the panel and send it to the first game row; Up stays
+        // put. Without this, Up/Down do nothing in the Games tab.
+        kidsGamesPanel.setOnKeyListener(new View.OnKeyListener() {
+            @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
+                if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
+                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if (firstKidsGameRow != null) { firstKidsGameRow.requestFocus(); return true; }
+                    return false;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
+                return false;
+            }
+        });
     }
 
     boolean isPkgInstalled(String pkg) {

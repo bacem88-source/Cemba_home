@@ -440,6 +440,11 @@ public class LiveTvActivity extends Activity {
         catCol.setOrientation(LinearLayout.VERTICAL);
         catScroll = new ScrollView(this);
         catScroll.setVerticalScrollBarEnabled(false);
+        // v1.1: the ScrollViews must never take focus or eat D-pad keys
+        // (see dispatchKeyEvent) -- they only scroll programmatically
+        // from refresh(). A focused ScrollView scrolls itself on
+        // Up/Down and the Activity never sees the key.
+        catScroll.setFocusable(false);
         catScroll.addView(catCol);
         LinearLayout.LayoutParams ccl = new LinearLayout.LayoutParams(-1, 0, 1);
         ccl.topMargin = dp(28);
@@ -493,6 +498,8 @@ public class LiveTvActivity extends Activity {
         top.addView(searchPill);
         gridScroll = new ScrollView(this);
         gridScroll.setVerticalScrollBarEnabled(false);
+        // v1.1: never take focus or eat D-pad keys (see dispatchKeyEvent).
+        gridScroll.setFocusable(false);
         LinearLayout.LayoutParams gsl = new LinearLayout.LayoutParams(-1, -1);
         gsl.topMargin = dp(20);
         main.addView(gridScroll, gsl);
@@ -810,6 +817,27 @@ public class LiveTvActivity extends Activity {
         int idx = 0;
         for (int i = 0; i < KIDS_CATS.length; i++) if (KIDS_CATS[i] == cat) idx = i;
         return KIDS_CATS[(idx + dir + KIDS_CATS.length) % KIDS_CATS.length];
+    }
+
+    // v1.1 fix: intercept D-pad keys BEFORE any view gets them. The
+    // Activity used onKeyDown, which only fires AFTER the focused view
+    // declines the key. When the sidebar grew to 20 categories (Radio
+    // added 6), the catScroll ScrollView could scroll, so it ATE
+    // Up/Down to scroll itself -- the sidebar moved but the category
+    // never changed and the grid stayed on "All channels" (his video
+    // 2026-11-29: sidebar scrolls through Sport, Series, Kids, Radio
+    // while the grid sits on All channels). dispatchKeyEvent runs
+    // first, so the Activity owns the D-pad and the ScrollViews never
+    // see these keys. Back and text input are left alone.
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = e.getKeyCode();
+        if (e.getAction() == KeyEvent.ACTION_DOWN
+                && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+                || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+                || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
+            return onKeyDown(code, e);
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
