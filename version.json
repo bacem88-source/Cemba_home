@@ -1,6 +1,6 @@
 {
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk",
-  "notes": "Version 1.1 (code 208). Your apps gap pulled back to a small 24dp -- 207s 64dp pushed the app circles off the bottom of the screen on the Xiaomi, so the apps now sit just a bit lower than before but fully on screen on any TV size. Includes all of 207/206: Now Playing up parallel to banners (shorter, centred) + Matches removed from Kids.",
-  "versionCode": 208,
+  "notes": "Version 1.1 (code 209). Headline fix: focusing the profile picture no longer writes its accessibility label (\"Account - tap to switch profile\") into the big headline and hides the greeting -- the picture still highlights on focus and tapping it still switches profile. Includes all of 208: Your apps gap back to small 24dp.",
+  "versionCode": 209,
   "versionName": "1.1"
 }

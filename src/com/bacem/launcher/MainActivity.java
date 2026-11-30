@@ -7987,10 +7987,11 @@ public class MainActivity extends Activity {
             @Override public void onFocusChange(View view, boolean has) {
                 view.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f).setDuration(120).start();
                 view.setForeground(has ? borderOvalAccentFg() : null);
-                if (has) {
-                    CharSequence cd = view.getContentDescription();
-                    if (cd != null && headlineTv != null && !heroTheme()) headlineTv.setText(cd);
-                }
+                // v1.1 (2026-11-30, his ask): the avatar must NOT rewrite
+                // the headline. Its content description is an accessibility
+                // label ("Account - tap to switch profile"), not a title --
+                // focusing the picture used to splash that huge text across
+                // the home and hide the greeting, and it stayed there.
             }
         });
     }
