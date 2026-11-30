@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bacem.launcher" android:versionCode="199" android:versionName="1.1">
+    package="com.bacem.launcher" android:versionCode="200" android:versionName="1.1">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
@@ -46,6 +46,10 @@
         <activity android:name=".RedirectActivity" android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <activity android:name=".WeatherActivity" android:exported="true"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        <activity android:name=".MatchesActivity" android:exported="false"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        <activity android:name=".TopPicksActivity" android:exported="false"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
         <activity android:name=".LiveTvActivity" android:exported="false"
             android:screenOrientation="landscape"

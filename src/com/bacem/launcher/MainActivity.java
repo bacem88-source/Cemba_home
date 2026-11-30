@@ -86,6 +86,11 @@ public class MainActivity extends Activity {
     static final String GRANT_CMD = "pm grant com.bacem.launcher android.permission.READ_TV_LISTINGS";
     LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow;
     TextView clockTv, weatherTv, dateTv, wifiTv, headlineTv, clubLineTv, sublineTv;
+    // v1.1: header corner block (his ask 2026-11-30) -- weather icon +
+    // temperature + city, divider, then the clock + date. Tapping it opens
+    // the full forecast (WeatherActivity). Replaces the Weather widget card.
+    android.widget.ImageView cornerWxIcon;
+    TextView cornerWxTemp;
     TextView wxCardBig, wxCardSub, wxCardDays, wxCardMeta;
     ScrollView mainSv;
     View watchLabel, picksLabel, liveLabel, musicLabel, kidsLabel, newsLabel;
@@ -145,10 +150,20 @@ public class MainActivity extends Activity {
     // from these instead of "..." / "--" (the fetch only runs every 30 min).
     String lastWxLab = "", lastWxMeta = "", lastSunrise = "", lastSunset = "", lastSunLen = "";
     int lastWxHi = 0, lastWxLo = 0;
+    // v1.1: last weather icon resource -- the header corner block starts
+    // from it on a rebuild (the fetch only runs every 30 min).
+    int lastWxIcon = R.drawable.wx_ic_sun;
     boolean lastWxOk = false;
     // v3.52: the YouTube mix has been started this launcher session.
     boolean ytMusicOpened = false;
     TextView wxCapTv, sunCapTv, careCapTv;
+    // v1.1: Matches + Top movies & series widgets (his ask 2026-11-30).
+    // Cached so a rebuilt card starts from the last fetch, not "Loading".
+    TextView matchesLine1Tv, matchesLine2Tv, topPicksLine1Tv, topPicksLine2Tv;
+    java.util.List<Matches.Match> lastMatches = null;
+    java.util.List<Tubi.Title> lastTopPicks = null;
+    boolean lastMatchesOk = false, lastTopPicksOk = false;
+    long lastMatchesFetch = 0, lastTopPicksFetch = 0;
     RingView wxRingV, storageRingV;
     TextView storagePctTv, deviceTv;
     ImageView wxIconIv;
@@ -516,24 +531,7 @@ public class MainActivity extends Activity {
         greet.setTextSize(hsp(15));
         try { greet.setLetterSpacing(0.25f); } catch (Exception e) { /* older tv */ }
         hLeft.addView(greet);
-        LinearLayout clockRow = new LinearLayout(this);
-        clockRow.setOrientation(LinearLayout.HORIZONTAL);
-        clockRow.setGravity(Gravity.BOTTOM);
-        clockTv = new TextView(this);
-        clockTv.setTextColor(Color.WHITE);
-        clockTv.setShadowLayer(8, 0, 2, Color.BLACK);
-        clockTv.setTextSize(hsp(40));
-        clockTv.setTypeface(clockTv.getTypeface(), android.graphics.Typeface.BOLD);
-        clockRow.addView(clockTv);
-        dateTv = new TextView(this);
-        dateTv.setTextColor(Color.rgb(190, 195, 205));
-        dateTv.setShadowLayer(6, 0, 2, Color.BLACK);
-        dateTv.setTextSize(hsp(16));
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2);
-        dlp.leftMargin = hdp(16);
-        dlp.bottomMargin = hdp(9);
-        clockRow.addView(dateTv, dlp);
-        hLeft.addView(clockRow);
+
         avatarIv = new ImageView(this);
         avatarIv.setImageResource(R.drawable.avatar);
         applyProfileAvatar();
@@ -561,6 +559,80 @@ public class MainActivity extends Activity {
             }
         });
         header.addView(hLeft, new LinearLayout.LayoutParams(0, -2, 1f));
+        // v1.1: corner block on the right (his ask 2026-11-30) -- the
+        // clock + date moved out of the header left, so weather and
+        // time sit together in one compact block, like his photo.
+        // v1.1: corner block -- weather icon + temp + city, divider,
+        // clock + date. Tap it for the full forecast (WeatherActivity).
+        LinearLayout corner = new LinearLayout(this);
+        corner.setOrientation(LinearLayout.HORIZONTAL);
+        corner.setGravity(Gravity.CENTER_VERTICAL);
+        corner.setPadding(hdp(14), hdp(8), hdp(14), hdp(8));
+        GradientDrawable cg = new GradientDrawable();
+        cg.setColor(0x40000000);
+        cg.setCornerRadius(hdp(16));
+        corner.setBackground(cg);
+        cornerWxIcon = new android.widget.ImageView(this);
+        cornerWxIcon.setImageResource(R.drawable.wx_ic_sun);
+        LinearLayout.LayoutParams cilp = new LinearLayout.LayoutParams(hdp(44), hdp(44));
+        cilp.rightMargin = hdp(10);
+        corner.addView(cornerWxIcon, cilp);
+        LinearLayout wxCol = new LinearLayout(this);
+        wxCol.setOrientation(LinearLayout.VERTICAL);
+        wxCol.setGravity(Gravity.CENTER_VERTICAL);
+        cornerWxTemp = new TextView(this);
+        cornerWxTemp.setText("...");
+        cornerWxTemp.setTextColor(Color.WHITE);
+        cornerWxTemp.setTextSize(hsp(30));
+        cornerWxTemp.setTypeface(cornerWxTemp.getTypeface(), android.graphics.Typeface.BOLD);
+        cornerWxTemp.setShadowLayer(8, 0, 2, Color.BLACK);
+        // v1.1: start from the last fetched values on a rebuild, not "...".
+        if (lastWxOk) {
+            cornerWxTemp.setText(lastTemp + "\u00B0");
+            cornerWxIcon.setImageResource(lastWxIcon);
+        }
+        wxCol.addView(cornerWxTemp);
+        TextView cornerCity = new TextView(this);
+        cornerCity.setText("Kitchener");
+        cornerCity.setTextColor(Color.rgb(190, 195, 205));
+        cornerCity.setTextSize(hsp(15));
+        cornerCity.setShadowLayer(6, 0, 2, Color.BLACK);
+        wxCol.addView(cornerCity);
+        corner.addView(wxCol);
+        View div = new View(this);
+        div.setBackgroundColor(Color.rgb(120, 130, 150));
+        LinearLayout.LayoutParams divlp = new LinearLayout.LayoutParams(hdp(2), hdp(52));
+        divlp.leftMargin = hdp(16);
+        divlp.rightMargin = hdp(16);
+        corner.addView(div, divlp);
+        LinearLayout timeCol = new LinearLayout(this);
+        timeCol.setOrientation(LinearLayout.VERTICAL);
+        timeCol.setGravity(Gravity.CENTER_VERTICAL);
+        clockTv = new TextView(this);
+        clockTv.setTextColor(Color.WHITE);
+        clockTv.setShadowLayer(8, 0, 2, Color.BLACK);
+        clockTv.setTextSize(hsp(40));
+        clockTv.setTypeface(clockTv.getTypeface(), android.graphics.Typeface.BOLD);
+        timeCol.addView(clockTv);
+        dateTv = new TextView(this);
+        dateTv.setTextColor(Color.rgb(190, 195, 205));
+        dateTv.setShadowLayer(6, 0, 2, Color.BLACK);
+        dateTv.setTextSize(hsp(16));
+        timeCol.addView(dateTv);
+        corner.addView(timeCol);
+        corner.setContentDescription("Weather and time - tap for the full forecast");
+        focusable(corner);
+        corner.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    Intent i = new Intent();
+                    i.setClassName("com.bacem.launcher", "com.bacem.launcher.WeatherActivity");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) { fetchWeather(); }
+            }
+        });
+        header.addView(corner);
         // v3.27: the pills get their own full-width row under the header. Sharing the
         // header line with the clock squeezed the row: the Wi-Fi text wrapped and its
         // second line clipped (dot-only pill) and Settings got zero width.
@@ -2098,6 +2170,10 @@ public class MainActivity extends Activity {
                         lastSunset = fsunset; lastSunLen = fsunlen; lastWxOk = true;
                         if (wxRingV != null) wxRingV.setRing(Logic.wxRingColorFor(fft, accent), Logic.wxRingFrac(fft));
                         if (wxIconIv != null) wxIconIv.setImageResource(ficon);
+                        // v1.1: header corner block (his ask 2026-11-30).
+                        if (cornerWxIcon != null) cornerWxIcon.setImageResource(ficon);
+                        if (cornerWxTemp != null) cornerWxTemp.setText(fft + "\u00B0");
+                        lastWxIcon = ficon;
                         if (sunRiseTv != null && fsunrise.length() > 0) sunRiseTv.setText(fsunrise);
                         if (sunSetTv != null && fsunset.length() > 0) sunSetTv.setText(fsunset);
                         if (sunLenTv != null) sunLenTv.setText(fsunlen);
@@ -2350,6 +2426,178 @@ public class MainActivity extends Activity {
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(i);
                 } catch (Exception e) { fetchWeather(); }
+            }
+        });
+        return card;
+    }
+
+    // ---------- Matches today widget (his ask 2026-11-30) ----------
+    // Card like his photo: stadium background, "Matches today", the next
+    // two matches (or "No matches available today"), chevron. Tap opens
+    // the full list (MatchesActivity). Data from ESPN, no key.
+    void fetchMatches() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final java.util.List<Matches.Match> ms = Matches.fetchToday();
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        lastMatches = ms;
+                        lastMatchesOk = true;
+                        updateMatchesCard();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    void updateMatchesCard() {
+        if (matchesLine1Tv == null) return;
+        if (lastMatches == null || lastMatches.isEmpty()) {
+            matchesLine1Tv.setText("No matches available today");
+            if (matchesLine2Tv != null) matchesLine2Tv.setText("");
+            return;
+        }
+        matchesLine1Tv.setText(Matches.lineFor(lastMatches.get(0)));
+        if (matchesLine2Tv != null) {
+            matchesLine2Tv.setText(lastMatches.size() > 1 ? Matches.lineFor(lastMatches.get(1)) : "");
+        }
+    }
+
+    View matchesCard(int size) {
+        FrameLayout card = new FrameLayout(this);
+        card.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), hdp(16));
+            }
+        });
+        card.setClipToOutline(true);
+        android.widget.ImageView bg = new android.widget.ImageView(this);
+        bg.setImageResource(R.drawable.bg_sport_1);
+        bg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        card.addView(bg, new FrameLayout.LayoutParams(-1, -1));
+        View shade = new View(this);
+        shade.setBackgroundColor(0xB00E121A);
+        card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(hdp(16), hdp(12), hdp(16), hdp(10));
+        TextView cap = cardCap(t("matches_today"), Color.WHITE);
+        cap.setTextSize(hsp(18));
+        cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
+        texts.addView(cap);
+        matchesLine1Tv = cardLine(15, Color.rgb(225, 225, 230));
+        matchesLine1Tv.setText("Loading matches...");
+        texts.addView(matchesLine1Tv);
+        matchesLine2Tv = cardLine(15, Color.rgb(225, 225, 230));
+        texts.addView(matchesLine2Tv);
+        if (lastMatchesOk) updateMatchesCard();
+        card.addView(texts, new FrameLayout.LayoutParams(-1, -1));
+        TextView chev = new TextView(this);
+        chev.setText(">");
+        chev.setTextColor(Color.WHITE);
+        chev.setTextSize(hsp(28));
+        chev.setTypeface(chev.getTypeface(), android.graphics.Typeface.BOLD);
+        chev.setShadowLayer(8, 0, 2, Color.BLACK);
+        FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.RIGHT);
+        chlp.rightMargin = hdp(14);
+        card.addView(chev, chlp);
+        card.setContentDescription("Matches today - tap for the full list");
+        focusable(card);
+        card.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { cycleWidgetSizeFor("matches"); return true; } });
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    Intent i = new Intent();
+                    i.setClassName("com.bacem.launcher", "com.bacem.launcher.MatchesActivity");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) { fetchMatches(); }
+            }
+        });
+        int wh = Logic.widgetHeight(size);
+        int ww = size == 0 ? 320 : size == 2 ? 420 : 360;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(hdp(ww), hdp(wh));
+        lp.rightMargin = hdp(12);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    // ---------- Top movies & series widget (his ask 2026-11-30) ----------
+    // "Top movies & series" card: the top trending titles from Tubi
+    // (English + Arabic). Tap opens the full list (TopPicksActivity).
+    void fetchTopPicks() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                java.util.List<Tubi.Title> ts = new java.util.ArrayList<Tubi.Title>();
+                try { ts = Tubi.fetchHomescreenTitles(tubiStore(), false, false); }
+                catch (Exception e) { ts = new java.util.ArrayList<Tubi.Title>(); }
+                final java.util.List<Tubi.Title> out = ts;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        lastTopPicks = out;
+                        lastTopPicksOk = true;
+                        updateTopPicksCard();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    void updateTopPicksCard() {
+        if (topPicksLine1Tv == null) return;
+        if (lastTopPicks == null || lastTopPicks.isEmpty()) {
+            topPicksLine1Tv.setText("No top picks right now");
+            if (topPicksLine2Tv != null) topPicksLine2Tv.setText("");
+            return;
+        }
+        topPicksLine1Tv.setText(topTitleLine(lastTopPicks, 0));
+        if (topPicksLine2Tv != null) topPicksLine2Tv.setText(topTitleLine(lastTopPicks, 1));
+    }
+
+    String topTitleLine(java.util.List<Tubi.Title> ts, int idx) {
+        if (ts == null || idx >= ts.size()) return "";
+        Tubi.Title t = ts.get(idx);
+        if (t == null || t.title == null) return "";
+        String yr = t.year > 0 ? " (" + t.year + ")" : "";
+        return t.title + yr + (t.isMovie() ? "" : "  -  Series");
+    }
+
+    View topPicksCard(int size) {
+        FrameLayout card = photoCard(size == 0 ? 320 : size == 2 ? 420 : 360, Logic.widgetHeight(size), 12);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(hdp(16), hdp(12), hdp(16), hdp(10));
+        TextView cap = cardCap(t("top_picks"), Color.rgb(232, 200, 116));
+        cap.setTextSize(hsp(18));
+        cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
+        texts.addView(cap);
+        topPicksLine1Tv = cardLine(15, Color.rgb(225, 225, 230));
+        topPicksLine1Tv.setText("Loading top picks...");
+        texts.addView(topPicksLine1Tv);
+        topPicksLine2Tv = cardLine(15, Color.rgb(225, 225, 230));
+        texts.addView(topPicksLine2Tv);
+        if (lastTopPicksOk) updateTopPicksCard();
+        card.addView(texts, new FrameLayout.LayoutParams(-1, -1));
+        TextView chev = new TextView(this);
+        chev.setText(">");
+        chev.setTextColor(Color.WHITE);
+        chev.setTextSize(hsp(28));
+        chev.setTypeface(chev.getTypeface(), android.graphics.Typeface.BOLD);
+        chev.setShadowLayer(8, 0, 2, Color.BLACK);
+        FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.RIGHT);
+        chlp.rightMargin = hdp(14);
+        card.addView(chev, chlp);
+        card.setContentDescription("Top movies and series - tap for the full list");
+        focusable(card);
+        card.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { cycleWidgetSizeFor("toppicks"); return true; } });
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    Intent i = new Intent();
+                    i.setClassName("com.bacem.launcher", "com.bacem.launcher.TopPicksActivity");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) { fetchTopPicks(); }
             }
         });
         return card;
@@ -2748,8 +2996,8 @@ public class MainActivity extends Activity {
 
     void fillWidgetsPanel() {
         while (widgetsPanel.getChildCount() > 1) widgetsPanel.removeViewAt(1);
-        final String[] names = {"weather", "sun", "care", "nowplaying", "timer", "clock"};
-        final String[] labels = {"Weather", "Sun", "Box Care", "Now Playing", "Timer", "Clock"};
+        final String[] names = {"sun", "care", "nowplaying", "timer", "clock", "matches", "toppicks"};
+        final String[] labels = {"Sun", "Box Care", "Now Playing", "Timer", "Clock", "Matches today", "Top movies & series"};
         for (int i = 0; i < names.length; i++) {
             final String w = names[i];
             final String label = labels[i];
@@ -2758,8 +3006,11 @@ public class MainActivity extends Activity {
                     new Runnable() { @Override public void run() { Set<String> o = csvSet("widget_off" + wSuffix()); o.remove(w); saveCsvSet("widget_off" + wSuffix(), o); toast(label + " shown"); fillWidgetsPanel(); } });
                 continue;
             }
-            if ("weather".equals(w)) widgetsPanel.addView(weatherCard(widgetSizeFor(w)));
-            else if ("sun".equals(w)) widgetsPanel.addView(sunCard(widgetSizeFor(w)));
+            // v1.1: the Weather card is gone (his ask 2026-11-30) -- it
+            // lives in the header corner block now, not in Widgets.
+            if ("sun".equals(w)) widgetsPanel.addView(sunCard(widgetSizeFor(w)));
+            else if ("matches".equals(w)) widgetsPanel.addView(matchesCard(widgetSizeFor(w)));
+            else if ("toppicks".equals(w)) widgetsPanel.addView(topPicksCard(widgetSizeFor(w)));
             else if ("care".equals(w)) widgetsPanel.addView(boxCareCard(widgetSizeFor(w)));
             else if ("timer".equals(w)) widgetsPanel.addView(timerCard(widgetSizeFor(w)));
             else if ("clock".equals(w)) widgetsPanel.addView(clockCard(widgetSizeFor(w)));
@@ -2783,7 +3034,7 @@ public class MainActivity extends Activity {
                 new Runnable() { @Override public void run() { Set<String> o = csvSet("widget_off" + wSuffix()); o.add(w); saveCsvSet("widget_off" + wSuffix(), o); toast(label + " hidden"); fillWidgetsPanel(); } });
         }
         panelRow(widgetsPanel, "Reset widgets", "Back to the default widgets for this profile - all Small",
-            new Runnable() { @Override public void run() { SharedPreferences.Editor e = getSharedPreferences("ui", MODE_PRIVATE).edit(); e.putString("widget_order" + wSuffix(), kidsMode() ? Logic.widgetOrderDefaultKids() : Logic.widgetOrderDefault()); e.putString("widget_off" + wSuffix(), ""); e.putInt("widget_size" + wSuffix(), 0); e.remove("widget_size_weather" + wSuffix()); e.remove("widget_size_sun" + wSuffix()); e.remove("widget_size_care" + wSuffix()); e.remove("widget_size_timer" + wSuffix()); e.remove("widget_size_clock" + wSuffix()); e.apply(); toast("Widgets reset"); fillWidgetsPanel(); } });
+            new Runnable() { @Override public void run() { SharedPreferences.Editor e = getSharedPreferences("ui", MODE_PRIVATE).edit(); e.putString("widget_order" + wSuffix(), kidsMode() ? Logic.widgetOrderDefaultKids() : Logic.widgetOrderDefault()); e.putString("widget_off" + wSuffix(), ""); e.putInt("widget_size" + wSuffix(), 0); e.remove("widget_size_weather" + wSuffix()); e.remove("widget_size_sun" + wSuffix()); e.remove("widget_size_care" + wSuffix()); e.remove("widget_size_timer" + wSuffix()); e.remove("widget_size_clock" + wSuffix()); e.remove("widget_size_matches" + wSuffix()); e.remove("widget_size_toppicks" + wSuffix()); e.apply(); toast("Widgets reset"); fillWidgetsPanel(); } });
         applyTheme(getSharedPreferences("ui", MODE_PRIVATE).getString("theme", "gold"), false);
     }
 
@@ -2806,9 +3057,14 @@ public class MainActivity extends Activity {
         widgetsRow = newRow();
         for (String w : widgetOrder().split(",")) {
             if (widgetOff(w)) continue;
+            // v1.1: the Weather card is gone (his ask 2026-11-30) -- it
+            // lives in the header corner block now. Skip it even if an
+            // old saved order still lists it, so it never comes back.
+            if ("weather".equals(w)) continue;
             int sz = widgetSizeFor(w);
-            if ("weather".equals(w)) widgetsRow.addView(weatherCard(sz));
-            else if ("sun".equals(w)) widgetsRow.addView(sunCard(sz));
+            if ("sun".equals(w)) widgetsRow.addView(sunCard(sz));
+            else if ("matches".equals(w)) widgetsRow.addView(matchesCard(sz));
+            else if ("toppicks".equals(w)) widgetsRow.addView(topPicksCard(sz));
             else if ("care".equals(w)) widgetsRow.addView(boxCareCard(sz));
             else if ("timer".equals(w)) widgetsRow.addView(timerCard(sz));
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
@@ -2828,6 +3084,19 @@ public class MainActivity extends Activity {
         // v3.51: fill the Box Care readouts right away (live local read, no
         // network) so the rebuilt card never shows "RAM free --".
         try { refreshBoxCare(); } catch (Throwable t) {}
+        // v1.1: Matches + Top picks fetch when their card is on home.
+        // Cached 30 min (like the weather) so a rebuild does not refetch.
+        String ord = widgetOrder();
+        if (ord.contains("matches") && !widgetOff("matches")
+            && System.currentTimeMillis() - lastMatchesFetch > 1800000) {
+            lastMatchesFetch = System.currentTimeMillis();
+            fetchMatches();
+        }
+        if (ord.contains("toppicks") && !widgetOff("toppicks")
+            && System.currentTimeMillis() - lastTopPicksFetch > 1800000) {
+            lastTopPicksFetch = System.currentTimeMillis();
+            fetchTopPicks();
+        }
     }
 
     // ---------- v3.50 Watching tab ----------

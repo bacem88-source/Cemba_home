@@ -806,6 +806,17 @@ public class Logic {
             if ("ar".equals(l)) return "\u0627\u0644\u0634\u0645\u0633";
             return "SUN - KITCHENER";
         }
+        // v1.1: Matches today + Top movies & series widgets (his ask 2026-11-30).
+        if ("matches_today".equals(key)) {
+            if ("fr".equals(l)) return "Matchs aujourd'hui";
+            if ("ar".equals(l)) return "\u0645\u0628\u0627\u0631\u064a\u0627\u062a \u0627\u0644\u064a\u0648\u0645";
+            return "Matches today";
+        }
+        if ("top_picks".equals(key)) {
+            if ("fr".equals(l)) return "Top films & s\u00e9ries";
+            if ("ar".equals(l)) return "\u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062a";
+            return "Top movies & series";
+        }
         if ("box_care".equals(key)) {
             if ("fr".equals(l)) return "ENTRETIEN DU BO\u00ceTIER";
             if ("ar".equals(l)) return "\u0627\u0644\u0639\u0646\u0627\u064a\u0629 \u0628\u0627\u0644\u062c\u0647\u0627\u0632";
@@ -858,12 +869,19 @@ public class Logic {
     }
 
     /** Default widget order for the third line (the widgets row). */
-    public static String widgetOrderDefault() { return "weather,sun,care,nowplaying"; }
+    // v1.1: the Weather card is gone (his ask 2026-11-30) -- the weather
+    // lives in the corner block in the header now, so it is not a widget.
+    // v1.1: Matches today + Top movies & series added (his ask 2026-11-30).
+    public static String widgetOrderDefault() { return "sun,care,nowplaying,matches,toppicks"; }
 
     /** Default widget order for the Kids profile (v3.60): the Timer first
-     *  so the child always sees the time left, then the Clock (time + day),
-     *  then the Weather. No music bar in Kids. */
-    public static String widgetOrderDefaultKids() { return "timer,clock,weather"; }
+     *  so the child always sees the time left, then the Clock (time + day).
+     *  No music bar in Kids. v1.1: the Weather card is gone (his ask
+     *  2026-11-30) -- weather lives in the header corner block now.
+     *  Matches today is in (football scores are fine for kids); Top
+     *  movies & series stays Family-only (Tubi trending is not
+     *  kids-filtered). */
+    public static String widgetOrderDefaultKids() { return "timer,clock,matches"; }
 
     /** Move one widget one step left (-1) or right (+1) inside a comma order; no-op at the ends. */
     public static String moveWidget(String orderCsv, String widget, int dir) {
