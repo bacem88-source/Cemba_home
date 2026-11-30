@@ -632,6 +632,11 @@ public class LiveTvActivity extends Activity {
         // so the old 270dp drifted ~17dp per row -- after a few rows down
         // the focused card scrolled off the top and the yellow highlight
         // "got lost" (his report). The row's own getTop() is exact.
+        // v1.1 fix 2: scroll ONLY enough to keep the row visible. The
+        // first version always put the selected row at the very top, so
+        // every Down press shoved the whole list up a full row -- the
+        // channels "go down as well" with each press (his report). Now
+        // the list only moves when the row would leave the screen.
         gridScroll.post(new Runnable() {
             @Override public void run() {
                 if (cardViews.isEmpty() || chSel < 0 || chSel >= cardViews.size()) return;
@@ -639,9 +644,15 @@ public class LiveTvActivity extends Activity {
                 View rowV = selCard.getParent() instanceof View ? (View) selCard.getParent() : null;
                 if (rowV == null) return;
                 int y = rowV.getTop();
-                // Keep the row at the top, but never scroll past the end.
-                int maxY = Math.max(0, gridCol.getHeight() - gridScroll.getHeight());
-                gridScroll.scrollTo(0, Math.min(y, maxY));
+                int rowH = rowV.getHeight();
+                int visH = gridScroll.getHeight();
+                int curY = gridScroll.getScrollY();
+                int maxY = Math.max(0, gridCol.getHeight() - visH);
+                if (y < curY) {
+                    gridScroll.scrollTo(0, y);
+                } else if (y + rowH > curY + visH) {
+                    gridScroll.scrollTo(0, Math.min(y + rowH - visH, maxY));
+                }
             }
         });
         // v1.1: sidebar auto-scroll. The v3.69 "no sidebar scroll" was

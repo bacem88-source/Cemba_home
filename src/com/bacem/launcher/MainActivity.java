@@ -827,15 +827,18 @@ public class MainActivity extends Activity {
         // v4.53: Calendar pill -- Kids only (see applyKidsMode). Opens
         // Jannah's week with today highlighted; Family never sees it.
         navCalendar = navPill(t("calendar"), new Runnable() { @Override public void run() { if (!calendarPanelFilled) { calendarPanelFilled = true; fillCalendarPanel(); } showPanel(calendarPanel); } });
-        // v1.1: Games pill -- Family only (see applyKidsMode). Opens the
-        // Retro Games panel (see fillGamesPanel): pick the HDMI port once,
-        // it remembers it, and the panel shows the port to switch to.
-        navGames = navPill("Games", new Runnable() { @Override public void run() { openGamesHdmi(); } });
+        // Games pill REMOVED 2026-11-29 (his ask: "remove the game tab
+        // for now"). The Games code stays in place -- openGamesHdmi(),
+        // fillGamesPanel(), gamesConfigDialog() and the Settings row --
+        // so the tab comes back with one line: recreate the pill here
+        // and add it to the pills row below. navGames is left null and
+        // guarded wherever it is referenced.
+        // navGames = navPill("Games", new Runnable() { @Override public void run() { openGamesHdmi(); } });
         // v3.82: Widgets pill removed from the header (his ask) -- it now
         // lives under Settings > Box as a plain row, so the header stays
         // short and the widgets are one tap away in Settings.
         navApps = navPill(t("apps"), new Runnable() { @Override public void run() { openAppsPanel(); } });
-        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navGames, 5); pills.addView(navApps, 6);
+        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navApps, 5);
         applyTheme(getSharedPreferences("ui", MODE_PRIVATE).getString("theme", "gold"), false);
         refreshNav();
         // v3.50: the pills stay in the home column (photo layout) -- they are
@@ -1322,7 +1325,7 @@ public class MainActivity extends Activity {
         setNavState(navWatch, "watching".equals(navMode));
         setNavState(navTheme, "theme".equals(navMode));
         setNavState(navCalendar, "calendar".equals(navMode));
-        setNavState(navGames, "games".equals(navMode));
+        if (navGames != null) setNavState(navGames, "games".equals(navMode));
         setNavState(navApps, "apps".equals(navMode));
         setNavState(navSettings, "settings".equals(navMode));
         // v4.14: Live TV is a launcher, never active, but its text must
@@ -4168,10 +4171,9 @@ public class MainActivity extends Activity {
             // it updates Cemba Home itself, it is not a box setting.
             settingsRow(settingsContentCol, "Check for updates", "Version " + appVersionName() + " - tap to check GitHub for a newer Cemba Home",
                 new Runnable() { @Override public void run() { checkForUpdates(true); } });
-            // v4.54: Games tab (HDMI) -- restored 2026-11-29; config
-            // dialog to pick a games app, pick an HDMI input, or reset.
-            settingsRow(settingsContentCol, "Games tab (HDMI)", gamesTabSummary(),
-                new Runnable() { @Override public void run() { gamesConfigDialog(); } });
+            // Games tab Settings row removed 2026-11-29 with the tab
+            // (his ask) -- gamesConfigDialog() stays in place for when
+            // the tab comes back.
             // v4.55: Read me -- the in-app help page (widgets, background
             // music, tabs, Live TV, profiles, themes, Kids, Settings).
             settingsRow(settingsContentCol, "Read me", "What everything in Cemba Home does, in plain words",
@@ -5374,8 +5376,8 @@ public class MainActivity extends Activity {
         setPillVis(navTheme, true);
         // v4.53: Calendar is Kids only -- Jannah's week. Family never sees it.
         setPillVis(navCalendar, kids);
-        // v1.1: Games is Family only -- the retro game stick is his.
-        setPillVis(navGames, !kids);
+        // Games pill removed 2026-11-29 (his ask) -- navGames is null.
+        if (navGames != null) setPillVis(navGames, !kids);
         setPillVis(navApps, !kids);
         setPillVis(wifiTv, !kids);
         setPillVis(navSettings, !kids);
