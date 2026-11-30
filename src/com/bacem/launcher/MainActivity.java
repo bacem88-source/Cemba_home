@@ -137,7 +137,8 @@ public class MainActivity extends Activity {
     // shows the dialog once the home is back.
     boolean resumed = false;
     TextView navHome, navLive, navWatch, navTheme, navWidgets, navApps, navSettings, navCalendar, navGames;
-    LinearLayout widgetsPanel, widgetsRow, homeCol;
+    LinearLayout widgetsPanel, widgetsRow, homeCol, boxCarePanel;
+    boolean boxCarePanelFilled;
     View nowPlayingBar, homeNowPlayingBar;
     TextView nowPlayingTitleTv, themePreviewTv;
     TextView homeNowPlayingTitleTv, panelNowPlayingTitleTv;
@@ -862,6 +863,7 @@ public class MainActivity extends Activity {
         themeCardsCol.setOrientation(LinearLayout.VERTICAL);
         themeCardsSv.addView(themeCardsCol, new android.widget.FrameLayout.LayoutParams(-1, -2));
         widgetsPanel = makePanel(t("widgets"));
+        boxCarePanel = makePanel("Box Care");
         searchPanel = makePanel("Search apps");
         searchEdit = new EditText(this);
         searchEdit.setHint("Search apps...");
@@ -1363,6 +1365,7 @@ public class MainActivity extends Activity {
             || (settingsPanel != null && settingsPanel.getVisibility() == View.VISIBLE)
             || (catPanel != null && catPanel.getVisibility() == View.VISIBLE)
             || (widgetsPanel != null && widgetsPanel.getVisibility() == View.VISIBLE)
+            || (boxCarePanel != null && boxCarePanel.getVisibility() == View.VISIBLE)
             || (searchPanel != null && searchPanel.getVisibility() == View.VISIBLE);
     }
 
@@ -1463,6 +1466,7 @@ public class MainActivity extends Activity {
         setPanelVis(gamesPanel, false);
         setPanelVis(kidsGamesPanel, false);
         setPanelVis(widgetsPanel, false);
+        setPanelVis(boxCarePanel, false);
         setPanelVis(watchPanel, false);
         setPanelVis(settingsPanel, false);
         setPanelVis(appsPanel, false);
@@ -1493,7 +1497,7 @@ public class MainActivity extends Activity {
         // interfere with a tab switch.
         hidePickBg();
         stopPickAuto();
-        navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == gamesPanel) ? "games" : (p == kidsGamesPanel) ? "games" : (p == widgetsPanel) ? "widgets" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
+        navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == gamesPanel) ? "games" : (p == kidsGamesPanel) ? "games" : (p == widgetsPanel) ? "widgets" : (p == boxCarePanel) ? "boxcare" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
         if (mainSv != null) mainSv.setVisibility(View.GONE);
         setPanelVis(catPanel, p == catPanel);
         setPanelVis(themePanel, p == themePanel);
@@ -1501,6 +1505,7 @@ public class MainActivity extends Activity {
         setPanelVis(gamesPanel, p == gamesPanel);
         setPanelVis(kidsGamesPanel, p == kidsGamesPanel);
         setPanelVis(widgetsPanel, p == widgetsPanel);
+        setPanelVis(boxCarePanel, p == boxCarePanel);
         setPanelVis(watchPanel, p == watchPanel);
         setPanelVis(settingsPanel, p == settingsPanel);
         setPanelVis(appsPanel, p == appsPanel);
@@ -3090,6 +3095,7 @@ public class MainActivity extends Activity {
         if (homeNowPlayingBar != null && homeNowPlayingBar.getParent() instanceof ViewGroup)
             ((ViewGroup) homeNowPlayingBar.getParent()).removeView(homeNowPlayingBar);
         widgetsRow = newRow();
+        boolean seenMatches = false;
         for (String w : widgetOrder().split(",")) {
             if (widgetOff(w)) continue;
             // v1.1: the Weather card is gone (his ask 2026-11-30) -- it
@@ -3105,8 +3111,19 @@ public class MainActivity extends Activity {
             // sunrise + sunset live under the greeting now, as one line.
             if ("sun".equals(w)) continue;
             int sz = widgetSizeFor(w);
-            if ("matches".equals(w)) widgetsRow.addView(matchesCard(sz));
-            else if ("toppicks".equals(w)) widgetsRow.addView(topPicksCard(sz));
+            if ("matches".equals(w)) { widgetsRow.addView(matchesCard(sz)); seenMatches = true; }
+            else if ("toppicks".equals(w)) {
+                // v1.1: one widget on the left, one on the right (his ask
+                // 2026-11-30) -- if Matches is already in the row, a
+                // weighted spacer pushes Top movies to the right edge.
+                // (scrollOf fills the viewport, so the spacer has room.)
+                if (seenMatches) {
+                    View spacer = new View(this);
+                    spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+                    widgetsRow.addView(spacer);
+                }
+                widgetsRow.addView(topPicksCard(sz));
+            }
             else if ("timer".equals(w)) widgetsRow.addView(timerCard(sz));
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
         }
@@ -4521,16 +4538,6 @@ public class MainActivity extends Activity {
 
     // Android TV Settings-style row: title left, current value right, a
     // subtle light background when focused (no gold border, no scaling).
-    void settingsSectionHeader(LinearLayout parent, String title) {
-        TextView h = new TextView(this);
-        h.setText(title);
-        h.setTextColor(Color.rgb(232, 200, 116));
-        h.setTextSize(15);
-        h.setTypeface(h.getTypeface(), android.graphics.Typeface.BOLD);
-        h.setPadding(dp(16), dp(14), dp(16), dp(4));
-        parent.addView(h);
-    }
-
     void settingsRow(LinearLayout parent, String title, String value, final Runnable act) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -4697,16 +4704,12 @@ public class MainActivity extends Activity {
                         })
                         .setNegativeButton("Cancel", null).show();
                 } });
-            // v1.1: Box Care lives here now (his ask 2026-11-30) -- moved
-            // from the home widgets row to Settings > Box, bigger (Large
-            // card) with more functions: the card's Clear RAM + Speed test,
-            // plus Storage settings and Manage apps rows below it.
-            settingsSectionHeader(settingsContentCol, "BOX CARE");
-            View careCard = boxCareCard(2);
-            LinearLayout.LayoutParams careLp = new LinearLayout.LayoutParams(hdp(340), hdp(Logic.widgetHeight(2)));
-            careLp.bottomMargin = hdp(10);
-            careCard.setLayoutParams(careLp);
-            settingsContentCol.addView(careCard);
+            // v1.1: Box Care is a row in this list (his ask 2026-11-30) --
+            // tap it and the Box Care widget opens, with Clear RAM and
+            // Speed test. Storage settings and Manage apps stay here in
+            // the list, with Box Care -- they are NOT in the widget.
+            settingsRow(settingsContentCol, "Box Care", "RAM, storage, speed test",
+                new Runnable() { @Override public void run() { openBoxCarePanel(); } });
             settingsRow(settingsContentCol, "Storage settings", "See what is using the box storage",
                 new Runnable() { @Override public void run() { try { startActivity(new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { toast("Storage settings not available"); } } });
             settingsRow(settingsContentCol, "Manage apps", "Uninstall or clear an app",
@@ -4762,10 +4765,26 @@ public class MainActivity extends Activity {
                 new Runnable() { @Override public void run() { launchPackage("com.android.vending"); } });
             settingsRow(settingsContentCol, "Google TV Home", "The box's original home screen",
                 new Runnable() { @Override public void run() { launchPackage("com.google.android.apps.tv.launcherx"); } });
-            // v1.1: Box Care lives in this section now -- fill its readouts
-            // (RAM / storage) so the card shows live values.
-            try { refreshBoxCare(); } catch (Throwable t) {}
         }
+    }
+
+    // v1.1: Box Care panel (his ask 2026-11-30) -- the "Box Care" row in
+    // Settings > Box opens this. ONLY the widget (device, RAM, storage,
+    // Clear RAM, Speed test) -- Storage settings and Manage apps stay in
+    // the Settings > Box list, they are not in here.
+    void openBoxCarePanel() {
+        showPanel(boxCarePanel);
+        fillBoxCarePanel();
+    }
+
+    void fillBoxCarePanel() {
+        while (boxCarePanel.getChildCount() > 1) boxCarePanel.removeViewAt(1);
+        View careCard = boxCareCard(2);
+        LinearLayout.LayoutParams careLp = new LinearLayout.LayoutParams(hdp(340), hdp(Logic.widgetHeight(2)));
+        careLp.bottomMargin = hdp(10);
+        careCard.setLayoutParams(careLp);
+        boxCarePanel.addView(careCard);
+        try { refreshBoxCare(); } catch (Throwable t) {}
     }
 
     // ---------- v3.54 My IPTV: the user's own provider (Xtream or m3u) ----------
@@ -5252,6 +5271,9 @@ public class MainActivity extends Activity {
     HorizontalScrollView scrollOf(LinearLayout row) {
         HorizontalScrollView h = new HorizontalScrollView(this);
         h.setHorizontalScrollBarEnabled(false);
+        // v1.1: fill the viewport so a weighted spacer in the row can push
+        // a card to the right edge (Matches left, Top movies right).
+        h.setFillViewport(true);
         h.addView(row);
         return h;
     }
