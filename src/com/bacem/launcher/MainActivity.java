@@ -2453,14 +2453,11 @@ public class MainActivity extends Activity {
     void updateMatchesCard() {
         if (matchesLine1Tv == null) return;
         if (lastMatches == null || lastMatches.isEmpty()) {
-            matchesLine1Tv.setText("No matches available today");
-            if (matchesLine2Tv != null) matchesLine2Tv.setText("");
+            matchesLine1Tv.setText("No matches today");
             return;
         }
+        // v1.1: compact card -- one line only (the next / live match).
         matchesLine1Tv.setText(Matches.lineFor(lastMatches.get(0)));
-        if (matchesLine2Tv != null) {
-            matchesLine2Tv.setText(lastMatches.size() > 1 ? Matches.lineFor(lastMatches.get(1)) : "");
-        }
     }
 
     View matchesCard(int size) {
@@ -2480,26 +2477,24 @@ public class MainActivity extends Activity {
         card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(hdp(16), hdp(12), hdp(16), hdp(10));
+        texts.setPadding(hdp(14), hdp(10), hdp(12), hdp(8));
         TextView cap = cardCap(t("matches_today"), Color.WHITE);
-        cap.setTextSize(hsp(18));
+        cap.setTextSize(hsp(16));
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
         texts.addView(cap);
-        matchesLine1Tv = cardLine(15, Color.rgb(225, 225, 230));
-        matchesLine1Tv.setText("Loading matches...");
+        matchesLine1Tv = cardLine(13, Color.rgb(225, 225, 230));
+        matchesLine1Tv.setText("Loading...");
         texts.addView(matchesLine1Tv);
-        matchesLine2Tv = cardLine(15, Color.rgb(225, 225, 230));
-        texts.addView(matchesLine2Tv);
         if (lastMatchesOk) updateMatchesCard();
         card.addView(texts, new FrameLayout.LayoutParams(-1, -1));
         TextView chev = new TextView(this);
         chev.setText(">");
         chev.setTextColor(Color.WHITE);
-        chev.setTextSize(hsp(28));
+        chev.setTextSize(hsp(24));
         chev.setTypeface(chev.getTypeface(), android.graphics.Typeface.BOLD);
         chev.setShadowLayer(8, 0, 2, Color.BLACK);
         FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        chlp.rightMargin = hdp(14);
+        chlp.rightMargin = hdp(10);
         card.addView(chev, chlp);
         card.setContentDescription("Matches today - tap for the full list");
         focusable(card);
@@ -2514,8 +2509,11 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { fetchMatches(); }
             }
         });
+        // v1.1: really smaller (his ask 2026-11-30) -- 180dp, not 320dp,
+        // one line only, and first in the row (leftmost). The full list
+        // is a tap away.
         int wh = Logic.widgetHeight(size);
-        int ww = size == 0 ? 320 : size == 2 ? 420 : 360;
+        int ww = size == 0 ? 180 : size == 2 ? 260 : 220;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(hdp(ww), hdp(wh));
         lp.rightMargin = hdp(12);
         card.setLayoutParams(lp);
@@ -2546,12 +2544,11 @@ public class MainActivity extends Activity {
     void updateTopPicksCard() {
         if (topPicksLine1Tv == null) return;
         if (lastTopPicks == null || lastTopPicks.isEmpty()) {
-            topPicksLine1Tv.setText("No top picks right now");
-            if (topPicksLine2Tv != null) topPicksLine2Tv.setText("");
+            topPicksLine1Tv.setText("No top picks now");
             return;
         }
+        // v1.1: compact card -- one line only (the top title).
         topPicksLine1Tv.setText(topTitleLine(lastTopPicks, 0));
-        if (topPicksLine2Tv != null) topPicksLine2Tv.setText(topTitleLine(lastTopPicks, 1));
     }
 
     String topTitleLine(java.util.List<Tubi.Title> ts, int idx) {
@@ -2563,29 +2560,41 @@ public class MainActivity extends Activity {
     }
 
     View topPicksCard(int size) {
-        FrameLayout card = photoCard(size == 0 ? 320 : size == 2 ? 420 : 360, Logic.widgetHeight(size), 12);
+        // v1.1: movie background (his ask 2026-11-30) -- the cinema photo
+        // (bg_movies.jpg) under a dark shade, like the stadium photo on
+        // the Matches card. Really smaller too: 180dp, one line only,
+        // first in the row (leftmost).
+        FrameLayout card = photoCard(size == 0 ? 180 : size == 2 ? 260 : 220, Logic.widgetHeight(size), 12);
+        card.setClipToOutline(true);
+        android.widget.ImageView bg = new android.widget.ImageView(this);
+        bg.setImageResource(R.drawable.bg_movies);
+        bg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        card.addView(bg, new FrameLayout.LayoutParams(-1, -1));
+        View shade = new View(this);
+        shade.setBackgroundColor(0xB00E121A);
+        card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(hdp(16), hdp(12), hdp(16), hdp(10));
+        texts.setPadding(hdp(14), hdp(10), hdp(12), hdp(8));
         TextView cap = cardCap(t("top_picks"), Color.rgb(232, 200, 116));
-        cap.setTextSize(hsp(18));
+        cap.setTextSize(hsp(16));
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
+        cap.setShadowLayer(8, 0, 2, Color.BLACK);
         texts.addView(cap);
-        topPicksLine1Tv = cardLine(15, Color.rgb(225, 225, 230));
-        topPicksLine1Tv.setText("Loading top picks...");
+        topPicksLine1Tv = cardLine(13, Color.rgb(225, 225, 230));
+        topPicksLine1Tv.setText("Loading...");
+        topPicksLine1Tv.setShadowLayer(8, 0, 2, Color.BLACK);
         texts.addView(topPicksLine1Tv);
-        topPicksLine2Tv = cardLine(15, Color.rgb(225, 225, 230));
-        texts.addView(topPicksLine2Tv);
         if (lastTopPicksOk) updateTopPicksCard();
         card.addView(texts, new FrameLayout.LayoutParams(-1, -1));
         TextView chev = new TextView(this);
         chev.setText(">");
         chev.setTextColor(Color.WHITE);
-        chev.setTextSize(hsp(28));
+        chev.setTextSize(hsp(24));
         chev.setTypeface(chev.getTypeface(), android.graphics.Typeface.BOLD);
         chev.setShadowLayer(8, 0, 2, Color.BLACK);
         FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        chlp.rightMargin = hdp(14);
+        chlp.rightMargin = hdp(10);
         card.addView(chev, chlp);
         card.setContentDescription("Top movies and series - tap for the full list");
         focusable(card);
@@ -2996,8 +3005,8 @@ public class MainActivity extends Activity {
 
     void fillWidgetsPanel() {
         while (widgetsPanel.getChildCount() > 1) widgetsPanel.removeViewAt(1);
-        final String[] names = {"sun", "care", "nowplaying", "timer", "clock", "matches", "toppicks"};
-        final String[] labels = {"Sun", "Box Care", "Now Playing", "Timer", "Clock", "Matches today", "Top movies & series"};
+        final String[] names = {"sun", "nowplaying", "timer", "clock", "matches", "toppicks"};
+        final String[] labels = {"Sun", "Now Playing", "Timer", "Clock", "Matches today", "Top movies & series"};
         for (int i = 0; i < names.length; i++) {
             final String w = names[i];
             final String label = labels[i];
@@ -3008,10 +3017,11 @@ public class MainActivity extends Activity {
             }
             // v1.1: the Weather card is gone (his ask 2026-11-30) -- it
             // lives in the header corner block now, not in Widgets.
+            // Box Care is gone from Widgets too -- it lives in
+            // Settings > Box now.
             if ("sun".equals(w)) widgetsPanel.addView(sunCard(widgetSizeFor(w)));
             else if ("matches".equals(w)) widgetsPanel.addView(matchesCard(widgetSizeFor(w)));
             else if ("toppicks".equals(w)) widgetsPanel.addView(topPicksCard(widgetSizeFor(w)));
-            else if ("care".equals(w)) widgetsPanel.addView(boxCareCard(widgetSizeFor(w)));
             else if ("timer".equals(w)) widgetsPanel.addView(timerCard(widgetSizeFor(w)));
             else if ("clock".equals(w)) widgetsPanel.addView(clockCard(widgetSizeFor(w)));
             else if ("nowplaying".equals(w)) {
@@ -3061,11 +3071,15 @@ public class MainActivity extends Activity {
             // lives in the header corner block now. Skip it even if an
             // old saved order still lists it, so it never comes back.
             if ("weather".equals(w)) continue;
+            // v1.1: Box Care is gone from the widgets row too (his ask
+            // 2026-11-30) -- it lives in Settings > Box now, bigger,
+            // with more functions. Skip it even if an old saved order
+            // still lists it.
+            if ("care".equals(w)) continue;
             int sz = widgetSizeFor(w);
             if ("sun".equals(w)) widgetsRow.addView(sunCard(sz));
             else if ("matches".equals(w)) widgetsRow.addView(matchesCard(sz));
             else if ("toppicks".equals(w)) widgetsRow.addView(topPicksCard(sz));
-            else if ("care".equals(w)) widgetsRow.addView(boxCareCard(sz));
             else if ("timer".equals(w)) widgetsRow.addView(timerCard(sz));
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
         }
@@ -4480,6 +4494,16 @@ public class MainActivity extends Activity {
 
     // Android TV Settings-style row: title left, current value right, a
     // subtle light background when focused (no gold border, no scaling).
+    void settingsSectionHeader(LinearLayout parent, String title) {
+        TextView h = new TextView(this);
+        h.setText(title);
+        h.setTextColor(Color.rgb(232, 200, 116));
+        h.setTextSize(15);
+        h.setTypeface(h.getTypeface(), android.graphics.Typeface.BOLD);
+        h.setPadding(dp(16), dp(14), dp(16), dp(4));
+        parent.addView(h);
+    }
+
     void settingsRow(LinearLayout parent, String title, String value, final Runnable act) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -4646,6 +4670,20 @@ public class MainActivity extends Activity {
                         })
                         .setNegativeButton("Cancel", null).show();
                 } });
+            // v1.1: Box Care lives here now (his ask 2026-11-30) -- moved
+            // from the home widgets row to Settings > Box, bigger (Large
+            // card) with more functions: the card's Clear RAM + Speed test,
+            // plus Storage settings and Manage apps rows below it.
+            settingsSectionHeader(settingsContentCol, "BOX CARE");
+            View careCard = boxCareCard(2);
+            LinearLayout.LayoutParams careLp = new LinearLayout.LayoutParams(hdp(340), hdp(Logic.widgetHeight(2)));
+            careLp.bottomMargin = hdp(10);
+            careCard.setLayoutParams(careLp);
+            settingsContentCol.addView(careCard);
+            settingsRow(settingsContentCol, "Storage settings", "See what is using the box storage",
+                new Runnable() { @Override public void run() { try { startActivity(new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { toast("Storage settings not available"); } } });
+            settingsRow(settingsContentCol, "Manage apps", "Uninstall or clear an app",
+                new Runnable() { @Override public void run() { try { startActivity(new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { toast("App settings not available"); } } });
             settingsRow(settingsContentCol, "Restart box", isPowerServiceEnabled() ? "Opens the power menu - pick Restart there" : "Off - tap to enable Cemba Power first",
                 new Runnable() { @Override public void run() {
                     if (isPowerServiceEnabled()) {
@@ -4697,6 +4735,9 @@ public class MainActivity extends Activity {
                 new Runnable() { @Override public void run() { launchPackage("com.android.vending"); } });
             settingsRow(settingsContentCol, "Google TV Home", "The box's original home screen",
                 new Runnable() { @Override public void run() { launchPackage("com.google.android.apps.tv.launcherx"); } });
+            // v1.1: Box Care lives in this section now -- fill its readouts
+            // (RAM / storage) so the card shows live values.
+            try { refreshBoxCare(); } catch (Throwable t) {}
         }
     }
 

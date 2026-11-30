@@ -872,7 +872,7 @@ public class Logic {
     // v1.1: the Weather card is gone (his ask 2026-11-30) -- the weather
     // lives in the corner block in the header now, so it is not a widget.
     // v1.1: Matches today + Top movies & series added (his ask 2026-11-30).
-    public static String widgetOrderDefault() { return "sun,care,nowplaying,matches,toppicks"; }
+    public static String widgetOrderDefault() { return "matches,toppicks,sun,nowplaying"; }
 
     /** Default widget order for the Kids profile (v3.60): the Timer first
      *  so the child always sees the time left, then the Clock (time + day).
