@@ -84,7 +84,7 @@ import java.util.Set;
  */
 public class MainActivity extends Activity {
     static final String GRANT_CMD = "pm grant com.bacem.launcher android.permission.READ_TV_LISTINGS";
-    LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow;
+    LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow, arabicRow;
     TextView clockTv, weatherTv, dateTv, wifiTv, headlineTv, clubLineTv, sublineTv;
     // v1.1: header corner block (his ask 2026-11-30) -- weather icon +
     // temperature + city, divider, then the clock + date. Tapping it opens
@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
     TextView cornerWxTemp;
     TextView wxCardBig, wxCardSub, wxCardDays, wxCardMeta;
     ScrollView mainSv;
-    View watchLabel, picksLabel, liveLabel, musicLabel, kidsLabel, newsLabel;
+    View watchLabel, picksLabel, liveLabel, musicLabel, kidsLabel, newsLabel, arabicLabel;
     LinearLayout catPanel, themePanel, searchPanel, searchResults, watchPanel, settingsPanel, appsPanel;
     // v4.53: Jannah's calendar panel (Kids only). Built lazily on first open,
     // like the theme panel -- see fillCalendarPanel().
@@ -145,6 +145,10 @@ public class MainActivity extends Activity {
     ImageView themePreviewIv;
     ImageView avatarIv;
     String navMode = "home";
+    // v1.1: the panel Back returns to. Box Care and Widgets are opened
+    // from inside Settings, so Back from them goes back to Settings
+    // (not to Home). Set when a sub-panel opens, cleared on use / Home.
+    View panelReturnTo = null;
     int accent = 0xFFE8C874;
     int lastTemp = 12;
     // v3.51: last fetched weather/sun values -- a rebuilt widget card starts
@@ -269,7 +273,9 @@ public class MainActivity extends Activity {
                 || "midnight".equals(t) || "crimson".equals(t) || "emerald".equals(t)
                 || "sunset".equals(t) || "violet".equals(t) || "sport".equals(t)
                 || "forest".equals(t) || "royal".equals(t) || "coral".equals(t)
-                || "vicesunset".equals(t) || "sky".equals(t) || "rose".equals(t)) {
+                || "vicesunset".equals(t) || "sky".equals(t) || "rose".equals(t)
+                || "sunshine".equals(t) || "candy".equals(t) || "aqua".equals(t)
+                || "lime".equals(t)) {
             int[] ids = new int[4];
             int n = 0;
             for (int i = 1; i <= 4; i++) {
@@ -587,7 +593,7 @@ public class MainActivity extends Activity {
         corner.setBackground(cg);
         cornerWxIcon = new android.widget.ImageView(this);
         cornerWxIcon.setImageResource(R.drawable.wx_ic_sun);
-        LinearLayout.LayoutParams cilp = new LinearLayout.LayoutParams(hdp(44), hdp(44));
+        LinearLayout.LayoutParams cilp = new LinearLayout.LayoutParams(hdp(36), hdp(36));
         cilp.rightMargin = hdp(10);
         corner.addView(cornerWxIcon, cilp);
         LinearLayout wxCol = new LinearLayout(this);
@@ -596,7 +602,9 @@ public class MainActivity extends Activity {
         cornerWxTemp = new TextView(this);
         cornerWxTemp.setText("...");
         cornerWxTemp.setTextColor(Color.WHITE);
-        cornerWxTemp.setTextSize(hsp(30));
+        // v1.1 (2026-11-30, his ask): smaller corner fonts, like Tizen --
+        // the clock / temp / date were reading too big on the box.
+        cornerWxTemp.setTextSize(hsp(22));
         cornerWxTemp.setTypeface(cornerWxTemp.getTypeface(), android.graphics.Typeface.BOLD);
         cornerWxTemp.setShadowLayer(8, 0, 2, Color.BLACK);
         // v1.1: start from the last fetched values on a rebuild, not "...".
@@ -608,15 +616,15 @@ public class MainActivity extends Activity {
         TextView cornerCity = new TextView(this);
         cornerCity.setText("Kitchener");
         cornerCity.setTextColor(Color.rgb(190, 195, 205));
-        cornerCity.setTextSize(hsp(15));
+        cornerCity.setTextSize(hsp(13));
         cornerCity.setShadowLayer(6, 0, 2, Color.BLACK);
         wxCol.addView(cornerCity);
         corner.addView(wxCol);
         View div = new View(this);
         div.setBackgroundColor(Color.rgb(120, 130, 150));
-        LinearLayout.LayoutParams divlp = new LinearLayout.LayoutParams(hdp(2), hdp(52));
-        divlp.leftMargin = hdp(16);
-        divlp.rightMargin = hdp(16);
+        LinearLayout.LayoutParams divlp = new LinearLayout.LayoutParams(hdp(2), hdp(40));
+        divlp.leftMargin = hdp(12);
+        divlp.rightMargin = hdp(12);
         corner.addView(div, divlp);
         LinearLayout timeCol = new LinearLayout(this);
         timeCol.setOrientation(LinearLayout.VERTICAL);
@@ -624,13 +632,13 @@ public class MainActivity extends Activity {
         clockTv = new TextView(this);
         clockTv.setTextColor(Color.WHITE);
         clockTv.setShadowLayer(8, 0, 2, Color.BLACK);
-        clockTv.setTextSize(hsp(40));
+        clockTv.setTextSize(hsp(28));
         clockTv.setTypeface(clockTv.getTypeface(), android.graphics.Typeface.BOLD);
         timeCol.addView(clockTv);
         dateTv = new TextView(this);
         dateTv.setTextColor(Color.rgb(190, 195, 205));
         dateTv.setShadowLayer(6, 0, 2, Color.BLACK);
-        dateTv.setTextSize(hsp(16));
+        dateTv.setTextSize(hsp(13));
         timeCol.addView(dateTv);
         corner.addView(timeCol);
         corner.setContentDescription("Weather and time - tap for the full forecast");
@@ -653,7 +661,8 @@ public class MainActivity extends Activity {
         pills.setOrientation(LinearLayout.HORIZONTAL);
         pills.setGravity(Gravity.LEFT);
         wifiTv = pill("Wi-Fi");
-        // v3.52: Wi-Fi + Settings sit slightly right of the nav pills.
+        // v3.52: Wi-Fi + Settings sit slightly right of the nav pills,
+        // in the same line as the other tabs (his ask 2026-11-30).
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-2, -2);
         wlp.leftMargin = hdp(24);
         wifiTv.setLayoutParams(wlp);
@@ -798,6 +807,19 @@ public class MainActivity extends Activity {
         watchSecs.get("news").addView(newsLabel);
         newsRow = newRow();
         watchSecs.get("news").addView(scrollOf(newsRow));
+
+        // v1.1: Arabic tab in Watching (his ask 2026-11-30) -- Netfly's
+        // Arabic movies & series, as real cards (tap to watch in
+        // Netfly). No bare app-launcher card: he does not want a card
+        // that just opens an app. Ostora is out for now -- it shares
+        // nothing with the TV home, so it cannot show titles; it comes
+        // back as real Live / Movies / Series shortcuts once the
+        // activity list is known (dumpsys, pending his output).
+        arabicLabel = label(t("arabic"));
+        watchSecs.get("arabic").addView(arabicLabel);
+        arabicRow = newRow();
+        watchSecs.get("arabic").addView(scrollOf(arabicRow));
+        refreshArabicRow(null);
 
         // v3.50: the old Shortcuts bar lives under Settings now; the row stays
         // only as the Kids-mode grown-ups exit (empty in normal mode).
@@ -1353,7 +1375,22 @@ public class MainActivity extends Activity {
         // or to a background app like YouTube (his ask: "not put youtube
         // or any other app back"). The Google TV Home row in Settings >
         // Box stays the way to open Google Home on purpose.
-        if (isAnyPanelVisible()) { showHome(); return; }
+        if (isAnyPanelVisible()) {
+            // v1.1: Back from a sub-panel (Box Care, Widgets) goes back
+            // to the panel it was opened from (Settings), not to Home
+            // (his report 2026-11-30: "click back puts me on home
+            // directly not really back").
+            boolean inSubPanel = (boxCarePanel != null && boxCarePanel.getVisibility() == View.VISIBLE)
+                || (widgetsPanel != null && widgetsPanel.getVisibility() == View.VISIBLE);
+            if (inSubPanel && panelReturnTo != null) {
+                View back = panelReturnTo;
+                panelReturnTo = null;
+                showPanel(back);
+                if (back == settingsPanel) fillSettingsPanel();
+                return;
+            }
+            showHome(); return;
+        }
         if (!"home".equals(navMode)) { showHome(); return; }
         // Already on the Cemba home: do nothing.
     }
@@ -1451,6 +1488,7 @@ public class MainActivity extends Activity {
 
     void showHome() {
         navMode = "home";
+        panelReturnTo = null;
         stopPickAuto();
         // v3.83: move focus to the Home pill. Going back to Home (or any
         // tab) was opening YouTube by itself because focus stayed on a
@@ -1628,6 +1666,9 @@ public class MainActivity extends Activity {
         {"Sport", "sport"}, {"Forest", "forest"}, {"Royal", "royal"}, {"Coral", "coral"},
         {"Vice Sunset", "vicesunset"},
         {"Sky", "sky"}, {"Rose", "rose"},
+        // v1.1: bright happy themes (his ask 2026-11-30 -- the old ones
+        // are all dark). One bright picture each, vivid accent.
+        {"Sunshine", "sunshine"}, {"Candy", "candy"}, {"Aqua", "aqua"}, {"Lime", "lime"},
     };
     static String themeDisplayName(String key) {
         for (String[] th : THEMES) if (th[1].equals(key)) return th[0];
@@ -1779,6 +1820,8 @@ public class MainActivity extends Activity {
         } else if ("beja".equals(name) || "arsenal".equals(name) || "psg".equals(name)
                 || "realmadrid".equals(name) || "barca".equals(name)
                 || "vicesunset".equals(name) || "sky".equals(name) || "rose".equals(name)
+                || "sunshine".equals(name) || "candy".equals(name) || "aqua".equals(name)
+                || "lime".equals(name)
                 || "nightmosque".equals(name) || "mosquesunset".equals(name)
                 || "mosqueblue".equals(name) || "mosquedesert".equals(name)
                 || "eid".equals(name) || "ramadan".equals(name) || "mouled".equals(name)
@@ -2552,7 +2595,7 @@ public class MainActivity extends Activity {
 
     // ---------- Top movies & series widget (his ask 2026-11-30) ----------
     // "Top movies & series" card: the top trending titles from Tubi
-    // (English + Arabic). Tap opens the full list (TopPicksActivity).
+    // (English + Arabic). Tap opens the Top picks tab in Watching.
     void fetchTopPicks() {
         new Thread(new Runnable() {
             @Override public void run() {
@@ -2631,12 +2674,11 @@ public class MainActivity extends Activity {
         card.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { cycleWidgetSizeFor("toppicks"); return true; } });
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                try {
-                    Intent i = new Intent();
-                    i.setClassName("com.bacem.launcher", "com.bacem.launcher.TopPicksActivity");
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(i);
-                } catch (Exception e) { fetchTopPicks(); }
+                // v1.1: opens the Top picks tab in Watching (his ask
+                // 2026-11-30 -- "shouldn't top picks widget open the top
+                // picks tab"), not a separate activity.
+                showWatchPanel();
+                showWatchSection("picks");
             }
         });
         return card;
@@ -3031,7 +3073,7 @@ public class MainActivity extends Activity {
     // move it up/down, change its own size, or hide it. Hidden widgets show
     // an OFF row so they can come back. Caps/rings are recolored at the end
     // (applyTheme touches the live cards through the field refs).
-    void openWidgetsPanel() { showPanel(widgetsPanel); fillWidgetsPanel(); fetchWeather(); try { refreshBoxCare(); } catch (Throwable t) {} }
+    void openWidgetsPanel() { panelReturnTo = settingsPanel; showPanel(widgetsPanel); fillWidgetsPanel(); fetchWeather(); try { refreshBoxCare(); } catch (Throwable t) {} }
 
     void fillWidgetsPanel() {
         while (widgetsPanel.getChildCount() > 1) widgetsPanel.removeViewAt(1);
@@ -3095,7 +3137,13 @@ public class MainActivity extends Activity {
         if (homeNowPlayingBar != null && homeNowPlayingBar.getParent() instanceof ViewGroup)
             ((ViewGroup) homeNowPlayingBar.getParent()).removeView(homeNowPlayingBar);
         widgetsRow = newRow();
-        boolean seenMatches = false;
+        // v1.1 (2026-11-30, his ask): Matches + Top movies live in a
+        // right-hand column, one under the other as rectangles, instead
+        // of side by side across the row. Timer / Clock (Kids) stay on
+        // the left; the column is pushed to the right edge.
+        LinearLayout rightCol = new LinearLayout(this);
+        rightCol.setOrientation(LinearLayout.VERTICAL);
+        View mCard = null, tCard = null;
         for (String w : widgetOrder().split(",")) {
             if (widgetOff(w)) continue;
             // v1.1: the Weather card is gone (his ask 2026-11-30) -- it
@@ -3111,21 +3159,36 @@ public class MainActivity extends Activity {
             // sunrise + sunset live under the greeting now, as one line.
             if ("sun".equals(w)) continue;
             int sz = widgetSizeFor(w);
-            if ("matches".equals(w)) { widgetsRow.addView(matchesCard(sz)); seenMatches = true; }
-            else if ("toppicks".equals(w)) {
-                // v1.1: one widget on the left, one on the right (his ask
-                // 2026-11-30) -- if Matches is already in the row, a
-                // weighted spacer pushes Top movies to the right edge.
-                // (scrollOf fills the viewport, so the spacer has room.)
-                if (seenMatches) {
-                    View spacer = new View(this);
-                    spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-                    widgetsRow.addView(spacer);
-                }
-                widgetsRow.addView(topPicksCard(sz));
-            }
+            if ("matches".equals(w)) { mCard = matchesCard(sz); }
+            else if ("toppicks".equals(w)) { tCard = topPicksCard(sz); }
             else if ("timer".equals(w)) widgetsRow.addView(timerCard(sz));
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
+        }
+        if (mCard != null || tCard != null) {
+            // Both cards the same width, so the column is two neat
+            // rectangles, one under the other.
+            int w1 = mCard != null ? ((LinearLayout.LayoutParams) mCard.getLayoutParams()).width : 0;
+            int w2 = tCard != null ? ((LinearLayout.LayoutParams) tCard.getLayoutParams()).width : 0;
+            int colW = Math.max(w1, w2);
+            if (mCard != null) {
+                int h1 = ((LinearLayout.LayoutParams) mCard.getLayoutParams()).height;
+                LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(colW, h1);
+                if (tCard != null) lp1.bottomMargin = hdp(12);
+                mCard.setLayoutParams(lp1);
+                rightCol.addView(mCard);
+            }
+            if (tCard != null) {
+                int h2 = ((LinearLayout.LayoutParams) tCard.getLayoutParams()).height;
+                tCard.setLayoutParams(new LinearLayout.LayoutParams(colW, h2));
+                rightCol.addView(tCard);
+            }
+            View spacer = new View(this);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            widgetsRow.addView(spacer);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+            clp.rightMargin = hdp(12);
+            rightCol.setLayoutParams(clp);
+            widgetsRow.addView(rightCol);
         }
         int idx = homeCol.indexOfChild(sublineTv) + 1;
         homeCol.addView(scrollOf(widgetsRow), idx);
@@ -3165,8 +3228,8 @@ public class MainActivity extends Activity {
         // v4.18: Continue watching Kids sits right after Continue
         // watching Family (his ask) -- order is now picks, family,
         // kids, music, news.
-        String[] keys = {"picks", "watch", "kids", "music", "news"};
-        String[] labels = {t("top_picks"), t("continue_watching"), t("kids"), t("music"), t("news")};
+        String[] keys = {"picks", "watch", "kids", "music", "news", "arabic"};
+        String[] labels = {t("top_picks"), t("continue_watching"), t("kids"), t("music"), t("news"), t("arabic")};
         watchChipsRow = newRow();
         for (int i = 0; i < keys.length; i++) {
             final String k = keys[i];
@@ -3240,6 +3303,10 @@ public class MainActivity extends Activity {
         if (picksChip != null) picksChip.setVisibility(View.VISIBLE);
         TextView newsChip = watchChips.get("news");
         if (newsChip != null) newsChip.setVisibility(View.VISIBLE);
+        // v1.1: the Arabic tab is an app shortcut (needs no TV provider),
+        // so it shows on every box like Top picks and News.
+        TextView arabicChip = watchChips.get("arabic");
+        if (arabicChip != null) arabicChip.setVisibility(View.VISIBLE);
         if (kidsAppChip != null) kidsAppChip.setVisibility(simple ? View.VISIBLE : View.GONE);
         // v4.42: Kids mode -- the Watching panel shows only Continue
         // watching Kids (his ask: only kids content in the Kids profile;
@@ -3252,7 +3319,7 @@ public class MainActivity extends Activity {
         // chip takes its place, so the move-to-Kids only runs when the
         // Kids tab is available.
         if (kidsMode()) {
-            for (String k : new String[]{"picks", "watch", "music", "news"}) {
+            for (String k : new String[]{"picks", "watch", "music", "news", "arabic"}) {
                 TextView chip = watchChips.get(k);
                 if (chip != null) chip.setVisibility(View.GONE);
                 LinearLayout sec = watchSecs.get(k);
@@ -4773,6 +4840,8 @@ public class MainActivity extends Activity {
     // Clear RAM, Speed test) -- Storage settings and Manage apps stay in
     // the Settings > Box list, they are not in here.
     void openBoxCarePanel() {
+        // v1.1: opened from Settings > Box, so Back returns there.
+        panelReturnTo = settingsPanel;
         showPanel(boxCarePanel);
         fillBoxCarePanel();
     }
@@ -6348,6 +6417,55 @@ public class MainActivity extends Activity {
     }
 
 
+    // v1.1: Arabic tab -- Netfly Arabic content only (his ask
+    // 2026-11-30). Netfly publishes its titles to the TV home
+    // (PreviewPrograms); this keeps only the Arabic ones and shows
+    // them as real cards -- tap one and it plays in Netfly. No
+    // bare app-launcher card: he does not want a card that just
+    // opens an app.
+    boolean isNetflyPkg(String pkg) {
+        return "xyz.netfly".equals(pkg) || "org.drive_hunter".equals(pkg);
+    }
+
+    boolean isArabicWatch(WatchItem wi) {
+        if (wi == null) return false;
+        if (wi.title != null) {
+            for (int i = 0; i < wi.title.length(); i++) {
+                char c = wi.title.charAt(i);
+                if (c >= 0x0600 && c <= 0x06FF) return true;
+            }
+        }
+        String g = (wi.genre == null ? "" : wi.genre) + " " + (wi.desc == null ? "" : wi.desc);
+        return g.toLowerCase(java.util.Locale.US).contains("arab");
+    }
+
+    void refreshArabicRow(java.util.List<WatchItem> items) {
+        if (arabicRow == null) return;
+        arabicRow.removeAllViews();
+        int added = 0;
+        if (items != null) {
+            java.util.Set<String> seen = new java.util.HashSet<String>();
+            for (final WatchItem wi : items) {
+                if (!isNetflyPkg(wi.pkg)) continue;
+                if (!isArabicWatch(wi)) continue;
+                if (!hasArt(wi)) continue;
+                if (!seen.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
+                View t = pickTile(wi, true);
+                Integer upId = watchChipIds.get("arabic");
+                if (upId != null) t.setNextFocusUpId(upId);
+                arabicRow.addView(t);
+                if (++added >= 30) break;
+            }
+        }
+        if (added == 0) {
+            TextView t = new TextView(this);
+            t.setText("No Arabic titles from Netfly yet - watch something Arabic in Netfly and it will show up here.");
+            t.setTextColor(Color.rgb(170, 170, 180));
+            t.setTextSize(20);
+            arabicRow.addView(t);
+        }
+    }
+
     void fillPicks(List<WatchItem> items) {
         // v3.28: drop utility status cards (Send Files to TV's "Transfer Service Active")
         List<WatchItem> kept = new ArrayList<WatchItem>();
@@ -6463,6 +6581,11 @@ public class MainActivity extends Activity {
                 }
             }
         }
+
+        // v1.1: Arabic tab -- Netfly Arabic titles from this same feed
+        // (PreviewPrograms). Ostora is not in here: it publishes
+        // nothing, so there is nothing to show for it.
+        refreshArabicRow(items);
 
         // v3.91: the row was just rebuilt -- if the focused card was
         // destroyed, put focus back on the section chip, not on a card.

@@ -791,6 +791,12 @@ public class Logic {
             if ("ar".equals(l)) return "\u0627\u0644\u0623\u062e\u0628\u0627\u0631";
             return "News";
         }
+        // v1.1: the Arabic tab in Watching (Al Ostora).
+        if ("arabic".equals(key)) {
+            if ("fr".equals(l)) return "Arabe";
+            if ("ar".equals(l)) return "\u0627\u0644\u0639\u0631\u0628\u064a\u0629";
+            return "Arabic";
+        }
         if ("shortcuts".equals(key)) {
             if ("fr".equals(l)) return "Raccourcis";
             if ("ar".equals(l)) return "\u0627\u062e\u062a\u0635\u0627\u0631\u0627\u062a";
@@ -990,6 +996,11 @@ public class Logic {
         if ("vicesunset".equals(key)) return 0xFFFF4081;
         if ("sky".equals(key)) return 0xFF29B6F6;
         if ("rose".equals(key)) return 0xFFF48FB1;
+        // v1.1: bright happy themes -- vivid accents to match the pictures.
+        if ("sunshine".equals(key)) return 0xFFFFC107;
+        if ("candy".equals(key)) return 0xFFFF4081;
+        if ("aqua".equals(key)) return 0xFF00E5FF;
+        if ("lime".equals(key)) return 0xFF76FF03;
         if ("nightmosque".equals(key)) return 0xFF8AB4F8;
         if ("mosquesunset".equals(key)) return 0xFFFF9E57;
         if ("mosqueblue".equals(key)) return 0xFF7FB3FF;
@@ -1028,6 +1039,9 @@ public class Logic {
                 || "sunset".equals(key) || "violet".equals(key) || "sport".equals(key)
                 || "forest".equals(key) || "royal".equals(key) || "coral".equals(key)
                 || "vicesunset".equals(key) || "sky".equals(key) || "rose".equals(key)) return 4;
+        // v1.1: the bright happy themes have one bright picture each.
+        if ("sunshine".equals(key) || "candy".equals(key) || "aqua".equals(key)
+                || "lime".equals(key)) return 1;
         if ("esperance".equals(key) || "africain".equals(key) || "beja".equals(key)
                 || "arsenal".equals(key) || "psg".equals(key) || "realmadrid".equals(key)
                 || "barca".equals(key) || "nightmosque".equals(key) || "mosquesunset".equals(key)
