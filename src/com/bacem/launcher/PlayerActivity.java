@@ -19,6 +19,7 @@ import android.widget.VideoView;
 public class PlayerActivity extends Activity {
     VideoView vv;
     TextView status;
+    boolean isRadio = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -26,6 +27,7 @@ public class PlayerActivity extends Activity {
         String url = getIntent().getStringExtra("url");
         String name = getIntent().getStringExtra("name");
         String ua = getIntent().getStringExtra("ua");
+        isRadio = getIntent().getBooleanExtra("radio", false);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         vv = new VideoView(this);
@@ -48,7 +50,15 @@ public class PlayerActivity extends Activity {
         }
         vv.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(MediaPlayer mp) {
-                status.setVisibility(View.GONE);
+                if (isRadio) {
+                    // v1.1: radio is audio-only -- the VideoView stays
+                    // black, so keep the station name on screen instead
+                    // of hiding it. OK still pauses/resumes.
+                    status.setText((name != null ? name : "Radio") + "\n\u266B Radio \u2014 press OK to pause");
+                    status.setVisibility(View.VISIBLE);
+                } else {
+                    status.setVisibility(View.GONE);
+                }
                 vv.start();
             }
         });
@@ -69,7 +79,13 @@ public class PlayerActivity extends Activity {
                 status.setText("Paused \u2014 press OK to resume");
                 status.setVisibility(View.VISIBLE);
             } else {
-                status.setVisibility(View.GONE);
+                if (isRadio) {
+                    String name = getIntent().getStringExtra("name");
+                    status.setText((name != null ? name : "Radio") + "\n\u266B Radio \u2014 press OK to pause");
+                    status.setVisibility(View.VISIBLE);
+                } else {
+                    status.setVisibility(View.GONE);
+                }
                 vv.start();
             }
             return true;

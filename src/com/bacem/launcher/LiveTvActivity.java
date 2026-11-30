@@ -32,6 +32,8 @@ public class LiveTvActivity extends Activity {
     // kind 4 = series season, opens the Cemba episode list (v4.36).
     // kind 5 = series title, opens the season list (v4.38).
     // kind 6 = web site, opens the built-in WebViewActivity (v4.44).
+    // kind 7 = radio, audio stream in PlayerActivity with the station
+    // name kept on screen (v1.1).
     // ua = optional User-Agent override for the player (L'Equipe needs a
     // desktop Chrome UA); null means the default.
     static class Ch {
@@ -194,6 +196,65 @@ public class LiveTvActivity extends Activity {
         new Ch("Stingray 90s", "90s music - English - free", "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8", 0xFF00897B, R.drawable.lg_stingray90s, "S9", 1),
         new Ch("Stingray 80s", "80s music - English - free", "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8", 0xFF7B1FA2, R.drawable.lg_stingray80s, "S8", 1),
     };
+    // v1.1: Radio -- free live radio stations, kind 7 = audio stream
+    // opened in PlayerActivity with the station name kept on screen
+    // (audio has no video, so a black screen alone would say nothing).
+    // Tunisian is the must-have (his ask): IFM, Diwan FM, Mosaique FM
+    // and more. Streams verified 2026-11-29 by GET (audio/mpeg, 200):
+    // Diwan, Mosaique (+Tarab/Gold), Jawhara, Express FM, Radio Tunisie
+    // Nationale, RTCI, Zitouna, KnOOz, Radio Misk. IFM's official URL
+    // did NOT answer from this datacenter (proxy CONNECT ok, no data)
+    // -- it may be geo/IP-filtered; on-box test is the verdict.
+    // French Radio France streams also did not answer here (likely
+    // datacenter IP block); they are the official URLs and should work
+    // from a home connection. CBC / ICI HLS verified 200 (m3u8).
+    static final Ch[] RADIO_TN = {
+        new Ch("IFM", "Tunisia - talk & humour - 100.6 FM", "https://live.ifm.tn/radio/8000/ifmlive", 0xFFC62828, 0, "IFM", 7),
+        new Ch("Diwan FM", "Tunisia - news & talk - Sfax", "https://streaming.diwanfm.net/stream", 0xFF1565C0, 0, "DM", 7),
+        new Ch("Mosaique FM", "Tunisia - music & talk", "https://radio.mosaiquefm.net/mosalive", 0xFFEF6C00, 0, "MF", 7),
+        new Ch("Mosaique FM Tarab", "Tunisia - tarab music", "https://radio.mosaiquefm.net/mosatarab", 0xFFAD1457, 0, "MT", 7),
+        new Ch("Mosaique FM Gold", "Tunisia - oldies", "https://radio.mosaiquefm.net/mosagold", 0xFF6A1B9A, 0, "MG", 7),
+        new Ch("Mosaique FM Tounsi", "Tunisia - tunisian music", "https://radio.mosaiquefm.net/mosatounsi", 0xFF00897B, 0, "MU", 7),
+        new Ch("Mosaique FM DJ", "Tunisia - DJ mixes", "https://radio.mosaiquefm.net/mosadj", 0xFF37474F, 0, "DJ", 7),
+        new Ch("Jawhara FM", "Tunisia - music & talk - Sousse", "https://streaming2.toutech.net/jawharafm", 0xFF1B7A3D, 0, "JF", 7),
+        new Ch("Express FM", "Tunisia - business & talk", "https://expressfm.ice.infomaniak.ch/expressfm-64.mp3", 0xFF0F2A44, 0, "EF", 7),
+        new Ch("Radio Tunisie Nationale", "Tunisia - national radio", "http://rtstream.tanitweb.com/nationale", 0xFF5D4037, 0, "TN", 7),
+        new Ch("RTCI", "Tunisia - international, French", "http://rtstream.tanitweb.com/rtci", 0xFF003DA5, 0, "RT", 7),
+        new Ch("Zitouna FM", "Tunisia - coran & religion", "https://radio.radiotunisienne.tn/radiozaitouna", 0xFF2E7D32, 0, "ZF", 7),
+        new Ch("KnOOz FM", "Tunisia - music", "http://streaming.knoozfm.net:8000/knoozfm", 0xFF7B1FA2, 0, "KZ", 7),
+        new Ch("Radio Misk", "Tunisia - music", "https://live.misk.art/stream", 0xFFC62828, 0, "MK", 7),
+        new Ch("Sabra FM", "Tunisia - music & talk", "https://manager5.streamradio.fr:1905/stream", 0xFFEF6C00, 0, "SB", 7),
+    };
+    static final Ch[] RADIO_AR = {
+        new Ch("Rotana FM", "Arabic - music - Saudi", "http://philae.shoutca.st:8250/stream", 0xFFC62828, 0, "RF", 7),
+        new Ch("MBC FM", "Arabic - music & talk - Saudi", "https://minisw.imbc.com/dsfm/_definst_/sfm.stream/playlist.m3u8", 0xFF1565C0, 0, "MB", 7),
+        new Ch("Al Arabiya FM", "Arabic - news - Saudi", "https://fm.alarabiya.net/fm/myStream/playlist.m3u8", 0xFF0F2A44, 0, "AA", 7),
+        new Ch("Radio 9090", "Arabic - music & talk - Egypt", "http://9090streaming.mobtada.com/9090FMEGYPT", 0xFFAD1457, 0, "90", 7),
+    };
+    static final Ch[] RADIO_WORLD = {
+        new Ch("BBC World Service", "World - news - English", "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service", 0xFFB71C1C, 0, "BBC", 7),
+        new Ch("BBC World Service (alt)", "World - news - English", "http://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8", 0xFFB71C1C, 0, "BBC", 7),
+        new Ch("Voice of America", "World - news - English", "https://voa-28.akacast.akamaized.net/hls/live/2022349/voa-28-en/voa-28-en_720p/chunklist.m3u8", 0xFF1565C0, 0, "VOA", 7),
+    };
+    static final Ch[] RADIO_CA = {
+        new Ch("CBC Radio 1 Toronto", "Canada - news & talk - English", "https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8", 0xFFC62828, 0, "CBC", 7),
+        new Ch("ICI Radio-Canada Premi\u00e8re", "Canada - news & talk - French", "https://rcavliveaudio.akamaized.net/hls/live/2006635/P-2QMTL0_MTL/master.m3u8", 0xFF1565C0, 0, "SRC", 7),
+        new Ch("CFRB News/Talk 1010", "Canada - news & talk - Toronto", "http://18303.live.streamtheworld.com/CFRBAMAAC_SC", 0xFF0F2A44, 0, "1010", 7),
+    };
+    static final Ch[] RADIO_FR = {
+        new Ch("France Inter", "France - news & talk", "https://stream.radiofrance.fr/franceinter/franceinter.m3u8", 0xFFC62828, 0, "FI", 7),
+        new Ch("France Info", "France - news 24/7", "http://icecast.radiofrance.fr/franceinfo-hifi.aac", 0xFF1565C0, 0, "FI", 7),
+        new Ch("France Culture", "France - culture & talk", "http://icecast.radiofrance.fr/franceculture-hifi.aac", 0xFF6A1B9A, 0, "FC", 7),
+        new Ch("France Musique", "France - classical music", "http://direct.francemusique.fr/live/francemusique-midfi.mp3", 0xFF00897B, 0, "FM", 7),
+        new Ch("RFI Afrique", "France - news - Africa", "http://live02.rfi.fr/rfiafrique-96k.mp3", 0xFF0F2A44, 0, "RFI", 7),
+        new Ch("Chante France", "France - french songs", "http://stream.chantefrance.com/Chante_France", 0xFFAD1457, 0, "CF", 7),
+    };
+    static final Ch[] RADIO_US = {
+        new Ch("NPR 24 Hour", "USA - news & talk", "http://npr-ice.streamguys1.com/live.mp3", 0xFFC62828, 0, "NPR", 7),
+        new Ch("WOSU 89.7 NPR News", "USA - news - Ohio", "https://wosu.streamguys1.com/NPR_128", 0xFF1565C0, 0, "WOSU", 7),
+        new Ch("SomaFM Groove Salad", "USA - ambient music", "https://ice2.somafm.com/groovesalad-128-mp3", 0xFF00897B, 0, "SF", 7),
+        new Ch("Radio Paradise", "USA - music mix", "http://stream-uk1.radioparadise.com/aac-320", 0xFF6A1B9A, 0, "RP", 7),
+    };
     // v4.39: Kids Movies -- Conan long movies (his ask, a section like
     // Series). Full-length movies on YouTube, kind 0 = opens in Cobalt.
     // All 8 verified public (oEmbed 200) on 2026-11-17. These are fan
@@ -282,11 +343,19 @@ public class LiveTvActivity extends Activity {
         // a full-screen web view; the site's own player plays the video.
         new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, R.drawable.lg_cartoony, "CT", 6),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids" };
+    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio \u2014 Tunisian", "Radio \u2014 Arabic", "Radio \u2014 World", "Radio \u2014 Canadian", "Radio \u2014 French", "Radio \u2014 USA" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
     // mode shows all 14. v4.58: Music added after Movies, shifting Kids +1.
+    // v1.1: Radio categories appended at the end (14-19) so the Kids
+    // indices above never shift. Radio is Family only (see buildCats).
+    static final int RADIO_TN_CAT = 14;
+    static final int RADIO_AR_CAT = 15;
+    static final int RADIO_WORLD_CAT = 16;
+    static final int RADIO_CA_CAT = 17;
+    static final int RADIO_FR_CAT = 18;
+    static final int RADIO_US_CAT = 19;
     static final int KIDS_MOVIES_CAT = 11;
     static final int KIDS_SERIES_CAT = 12;
     static final int KIDS_CAT = 13;
@@ -489,6 +558,13 @@ public class LiveTvActivity extends Activity {
         else if (cat == 10) { addAll(MUSIC); }
         else if (cat == 11) { addAll(KIDS_MOVIES); }
         else if (cat == 12) { addAll(KIDS_SERIES); }
+        else if (cat == 13) { addAll(KIDS_LIVE); }
+        else if (cat == RADIO_TN_CAT) { addAll(RADIO_TN); }
+        else if (cat == RADIO_AR_CAT) { addAll(RADIO_AR); }
+        else if (cat == RADIO_WORLD_CAT) { addAll(RADIO_WORLD); }
+        else if (cat == RADIO_CA_CAT) { addAll(RADIO_CA); }
+        else if (cat == RADIO_FR_CAT) { addAll(RADIO_FR); }
+        else if (cat == RADIO_US_CAT) { addAll(RADIO_US); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
         // whose name contains it (case-insensitive), across the category.
@@ -568,6 +644,21 @@ public class LiveTvActivity extends Activity {
                     LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(dp(30), dp(22));
                     ylp.rightMargin = dp(8);
                     nrow.addView(yb, ylp);
+                }
+                // v1.1: Radio stations get a small amber RADIO badge
+                // before the name, so they are not mistaken for TV.
+                if (ch.kind == 7) {
+                    TextView rb = new TextView(this);
+                    rb.setText("RADIO");
+                    rb.setTextColor(Color.WHITE);
+                    rb.setTextSize(11);
+                    rb.setTypeface(rb.getTypeface(), android.graphics.Typeface.BOLD);
+                    rb.setGravity(Gravity.CENTER);
+                    rb.setBackground(rounded(0xFFFF8F00, 6));
+                    rb.setPadding(dp(6), dp(2), dp(6), dp(2));
+                    LinearLayout.LayoutParams rblp = new LinearLayout.LayoutParams(-2, dp(22));
+                    rblp.rightMargin = dp(8);
+                    nrow.addView(rb, rblp);
                 }
                 TextView n = new TextView(this);
                 n.setText(ch.name);
@@ -912,6 +1003,16 @@ public class LiveTvActivity extends Activity {
             if (kidsMode()) {
                 if (!openYouTube(c.url)) Toast.makeText(this, "YouTube is not installed", Toast.LENGTH_SHORT).show();
             } else if (!tryCobalt(c.url)) Toast.makeText(this, "TizenTube Cobalt not installed", Toast.LENGTH_SHORT).show();
+        } else if (c.kind == 7) {
+            // v1.1: Radio -- audio stream in PlayerActivity. The "radio"
+            // flag keeps the station name on screen (audio has no video,
+            // so a black screen alone would say nothing) and OK pauses.
+            Intent i = new Intent(this, PlayerActivity.class);
+            i.putExtra("url", c.url);
+            i.putExtra("name", c.name);
+            i.putExtra("radio", true);
+            if (c.ua != null) i.putExtra("ua", c.ua);
+            startActivity(i);
         } else {
             Intent i = new Intent(this, PlayerActivity.class);
             i.putExtra("url", c.url);
