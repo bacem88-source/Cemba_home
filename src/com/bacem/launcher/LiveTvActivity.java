@@ -1145,18 +1145,17 @@ public class LiveTvActivity extends Activity {
         return false;
     }
 
-    // v4.44 Back fix: a YouTube watch URL opens in the YouTube TV
-    // format (Cobalt's own base is youtube.com/tv) with a fresh
-    // Cobalt, so the video is the FIRST page in its history and one
-    // Back press exits to Cemba. Non-video URLs keep the old launch.
+    // v1.1 fix (his report 2026-11-29: tapping a Conan movie opens
+    // YouTube home instead of the movie): do NOT convert a watch URL
+    // to the youtube.com/tv#/watch?v= form. The video ID lives after
+    // the "#" fragment there, and Cobalt does not route it -- it lands
+    // on the TV home page with recommended videos instead of playing
+    // the video. The plain watch URL (ID in the query string) is passed
+    // through unchanged, like every other URL Cobalt opens (channels,
+    // search, live) -- those all work. Cobalt is a TV client, so it
+    // serves the TV watch page for a plain watch URL.
     static String cobaltTvUrl(String url) {
-        if (url == null) return null;
-        int q = url.indexOf("v=");
-        if (q < 0) return null;
-        int end = url.indexOf('&', q);
-        String id = end < 0 ? url.substring(q + 2) : url.substring(q + 2, end);
-        if (id.length() == 0) return null;
-        return "https://www.youtube.com/tv#/watch?v=" + id;
+        return url;
     }
 
     // v4.57: REVERTED the v4.56 always-CLEAR_TASK. CLEAR_TASK makes
