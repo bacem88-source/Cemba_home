@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
     RingView wxRingV, storageRingV;
     TextView storagePctTv, deviceTv;
     ImageView wxIconIv;
-    TextView sunRiseTv, sunSetTv, sunLenTv, ramTv, storageTv;
+    TextView sunRiseTv, sunSetTv, sunLenTv, ramTv, storageTv, sunLineTv;
     View ramFillV, ramRestV;
     LinearLayout newsRow, pills, scRow;
     long lastWx = 0;
@@ -531,6 +531,18 @@ public class MainActivity extends Activity {
         greet.setTextSize(hsp(15));
         try { greet.setLetterSpacing(0.25f); } catch (Exception e) { /* older tv */ }
         hLeft.addView(greet);
+        // v1.1: sunrise + sunset as one line under the greeting (his ask
+        // 2026-11-30) -- "Sunrise 07:12 - Sunset 16:48". The Sun widget
+        // is gone (its content lives here now), so this line is fed by the
+        // same weather fetch that used to feed the Sun card.
+        sunLineTv = new TextView(this);
+        sunLineTv.setTextColor(Color.rgb(190, 195, 205));
+        sunLineTv.setShadowLayer(6, 0, 2, Color.BLACK);
+        sunLineTv.setTextSize(hsp(15));
+        LinearLayout.LayoutParams slp2 = new LinearLayout.LayoutParams(-2, -2);
+        slp2.topMargin = hdp(2);
+        hLeft.addView(sunLineTv, slp2);
+        updateSunLine();
 
         avatarIv = new ImageView(this);
         avatarIv.setImageResource(R.drawable.avatar);
@@ -2168,6 +2180,8 @@ public class MainActivity extends Activity {
                         lastWxLab = fflab; lastWxHi = ffhi; lastWxLo = fflo;
                         lastWxMeta = fmetaF; lastSunrise = fsunrise;
                         lastSunset = fsunset; lastSunLen = fsunlen; lastWxOk = true;
+                        // v1.1: sunrise + sunset one-liner under the greeting.
+                        updateSunLine();
                         if (wxRingV != null) wxRingV.setRing(Logic.wxRingColorFor(fft, accent), Logic.wxRingFrac(fft));
                         if (wxIconIv != null) wxIconIv.setImageResource(ficon);
                         // v1.1: header corner block (his ask 2026-11-30).
@@ -2391,6 +2405,17 @@ public class MainActivity extends Activity {
     }
 
     // Sun card: sunrise, sunset and day length for Kitchener (from the weather feed).
+    // v1.1: sunrise + sunset as one line under the greeting (his ask
+    // 2026-11-30). lastSunrise is "Sunrise  07:12", lastSunset is
+    // "Sunset  16:48" -- joined with a dot, one line.
+    void updateSunLine() {
+        if (sunLineTv == null) return;
+        if (lastSunrise.length() > 0 && lastSunset.length() > 0)
+            sunLineTv.setText(lastSunrise + "  \u00B7  " + lastSunset);
+        else
+            sunLineTv.setText("");
+    }
+
     View sunCard(int size) {
         FrameLayout card = photoCard(size == 0 ? 150 : size == 2 ? 210 : 180, Logic.widgetHeight(size), 12);
         LinearLayout texts = new LinearLayout(this);
@@ -3005,8 +3030,8 @@ public class MainActivity extends Activity {
 
     void fillWidgetsPanel() {
         while (widgetsPanel.getChildCount() > 1) widgetsPanel.removeViewAt(1);
-        final String[] names = {"sun", "nowplaying", "timer", "clock", "matches", "toppicks"};
-        final String[] labels = {"Sun", "Now Playing", "Timer", "Clock", "Matches today", "Top movies & series"};
+        final String[] names = {"nowplaying", "timer", "clock", "matches", "toppicks"};
+        final String[] labels = {"Now Playing", "Timer", "Clock", "Matches today", "Top movies & series"};
         for (int i = 0; i < names.length; i++) {
             final String w = names[i];
             final String label = labels[i];
@@ -3018,9 +3043,9 @@ public class MainActivity extends Activity {
             // v1.1: the Weather card is gone (his ask 2026-11-30) -- it
             // lives in the header corner block now, not in Widgets.
             // Box Care is gone from Widgets too -- it lives in
-            // Settings > Box now.
-            if ("sun".equals(w)) widgetsPanel.addView(sunCard(widgetSizeFor(w)));
-            else if ("matches".equals(w)) widgetsPanel.addView(matchesCard(widgetSizeFor(w)));
+            // Settings > Box now. The Sun card is gone too -- sunrise
+            // + sunset live under the greeting now, as one line.
+            if ("matches".equals(w)) widgetsPanel.addView(matchesCard(widgetSizeFor(w)));
             else if ("toppicks".equals(w)) widgetsPanel.addView(topPicksCard(widgetSizeFor(w)));
             else if ("timer".equals(w)) widgetsPanel.addView(timerCard(widgetSizeFor(w)));
             else if ("clock".equals(w)) widgetsPanel.addView(clockCard(widgetSizeFor(w)));
@@ -3076,9 +3101,11 @@ public class MainActivity extends Activity {
             // with more functions. Skip it even if an old saved order
             // still lists it.
             if ("care".equals(w)) continue;
+            // v1.1: the Sun card is gone too (his ask 2026-11-30) --
+            // sunrise + sunset live under the greeting now, as one line.
+            if ("sun".equals(w)) continue;
             int sz = widgetSizeFor(w);
-            if ("sun".equals(w)) widgetsRow.addView(sunCard(sz));
-            else if ("matches".equals(w)) widgetsRow.addView(matchesCard(sz));
+            if ("matches".equals(w)) widgetsRow.addView(matchesCard(sz));
             else if ("toppicks".equals(w)) widgetsRow.addView(topPicksCard(sz));
             else if ("timer".equals(w)) widgetsRow.addView(timerCard(sz));
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
