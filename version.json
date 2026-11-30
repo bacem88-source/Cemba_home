@@ -1,6 +1,6 @@
 {
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk",
-  "notes": "Version 1.1 (code 206). Now Playing moves UP into the widgets row, on the left, parallel to the two banners -- a bit shorter than the column (130dp) and vertically centred between them, not crossing above or below. Matches REMOVED from the Kids home (Jannah now only has Timer + Clock). Includes all of 205: wide short banner widgets, Wi-Fi + Settings far right, Sport theme hero picture.",
-  "versionCode": 206,
+  "notes": "Version 1.1 (code 207). Your apps sits lower again -- a bigger gap above the apps label (the old Now Playing bar height) puts them back where they were before Now Playing moved up into the widgets row. Includes all of 206: Now Playing up parallel to banners (shorter, centred) + Matches removed from Kids.",
+  "versionCode": 207,
   "versionName": "1.1"
 }

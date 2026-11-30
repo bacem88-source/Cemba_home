@@ -763,14 +763,17 @@ public class MainActivity extends Activity {
         buildWidgetsRow();
         startClockTick();
 
-        // v3.51: compact "Your apps" label (see the fit note above).
+        // v1.1 (2026-11-30, his ask): "Your apps" sits lower -- Now
+        // Playing moved UP into the widgets row, so the bar below it is
+        // gone and the apps rode up. A bigger top gap (the old bar's
+        // height) puts them back where they were.
         TextView appsLab = new TextView(this);
         appsLab.setText(t("your_apps"));
         appsLab.setTextColor(Color.WHITE);
         appsLab.setTextSize(hsp(20));
         appsLab.setTypeface(appsLab.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
-        alp.topMargin = hdp(8);
+        alp.topMargin = hdp(64);
         alp.bottomMargin = hdp(6);
         col.addView(appsLab, alp);
         appsRow = newRow();
