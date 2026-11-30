@@ -1,6 +1,6 @@
 {
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk",
-  "notes": "Version 1.1 (code 207). Your apps sits lower again -- a bigger gap above the apps label (the old Now Playing bar height) puts them back where they were before Now Playing moved up into the widgets row. Includes all of 206: Now Playing up parallel to banners (shorter, centred) + Matches removed from Kids.",
-  "versionCode": 207,
+  "notes": "Version 1.1 (code 208). Your apps gap pulled back to a small 24dp -- 207s 64dp pushed the app circles off the bottom of the screen on the Xiaomi, so the apps now sit just a bit lower than before but fully on screen on any TV size. Includes all of 207/206: Now Playing up parallel to banners (shorter, centred) + Matches removed from Kids.",
+  "versionCode": 208,
   "versionName": "1.1"
 }

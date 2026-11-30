@@ -763,17 +763,19 @@ public class MainActivity extends Activity {
         buildWidgetsRow();
         startClockTick();
 
-        // v1.1 (2026-11-30, his ask): "Your apps" sits lower -- Now
-        // Playing moved UP into the widgets row, so the bar below it is
-        // gone and the apps rode up. A bigger top gap (the old bar's
-        // height) puts them back where they were.
+        // v1.1 (2026-11-30, his ask): "Your apps" sits a little lower --
+        // Now Playing moved UP into the widgets row, so the bar below it
+        // is gone and the apps rode up. A modest top gap puts them a bit
+        // lower again. 64dp was too much on the Xiaomi -- the circles ran
+        // off the bottom of the screen -- so this stays small enough to
+        // fit on any TV size.
         TextView appsLab = new TextView(this);
         appsLab.setText(t("your_apps"));
         appsLab.setTextColor(Color.WHITE);
         appsLab.setTextSize(hsp(20));
         appsLab.setTypeface(appsLab.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
-        alp.topMargin = hdp(64);
+        alp.topMargin = hdp(24);
         alp.bottomMargin = hdp(6);
         col.addView(appsLab, alp);
         appsRow = newRow();
