@@ -1,1 +1,6 @@
-{"apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk", "notes": "Version 1.1 (code 205). Wide short banner widgets: Matches + Top movies are wide rectangles (300dp x 90dp at small, like his first example photo), stacked on the right, shorter column so the home is not pushed down. Wi-Fi + Settings at the FAR RIGHT of the tabs line (same line, pushed right like Tizen). Sport theme hero: clean player + lion picture (no gorilla, no text/ads) as the Sport theme background, first in the rolling set. Includes all of 204: Back fix, 4 bright themes, Top picks widget opens Top picks tab, Arabic tab in Watching, smaller corner fonts.", "versionCode": 205, "versionName": "1.1"}
+{
+  "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk",
+  "notes": "Version 1.1 (code 206). Now Playing moves UP into the widgets row, on the left, parallel to the two banners -- a bit shorter than the column (130dp) and vertically centred between them, not crossing above or below. Matches REMOVED from the Kids home (Jannah now only has Timer + Clock). Includes all of 205: wide short banner widgets, Wi-Fi + Settings far right, Sport theme hero picture.",
+  "versionCode": 206,
+  "versionName": "1.1"
+}

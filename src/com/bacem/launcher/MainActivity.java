@@ -3185,12 +3185,23 @@ public class MainActivity extends Activity {
             // v1.1: the Sun card is gone too (his ask 2026-11-30) --
             // sunrise + sunset live under the greeting now, as one line.
             if ("sun".equals(w)) continue;
+            // v1.1: Matches is NOT in Kids (his ask 2026-11-30) -- sports
+            // matches are not for the kids' home. Skip it even if an old
+            // saved Kids order still lists it, so it never comes back.
+            if ("matches".equals(w) && kidsMode()) continue;
             int sz = widgetSizeFor(w);
             if ("matches".equals(w)) { mCard = matchesCard(sz); }
             else if ("toppicks".equals(w)) { tCard = topPicksCard(sz); }
             else if ("timer".equals(w)) widgetsRow.addView(timerCard(sz));
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
         }
+        // v1.1 (2026-11-30, his ask): Now Playing goes UP, in parallel
+        // with the two banners -- on the left of the widgets row, the
+        // same height as the right column, instead of a bar below the row.
+        boolean showNp = false;
+        for (String w : widgetOrder().split(",")) if ("nowplaying".equals(w)) showNp = true;
+        showNp = showNp && !widgetOff("nowplaying");
+        int colH = 0;
         if (mCard != null || tCard != null) {
             // v1.1 (2026-11-30, his ask): wide SHORT banners, like his
             // first example photo -- much wider than tall (about 4.5:1),
@@ -3206,6 +3217,7 @@ public class MainActivity extends Activity {
             // (his ask 2026-11-30) -- the 300dp preview looked too big.
             int banW = bSz == 0 ? 240 : bSz == 2 ? 320 : 280;
             int banH = bSz == 0 ? 75 : bSz == 2 ? 95 : 85;
+            colH = (mCard != null ? banH : 0) + (tCard != null ? banH : 0) + ((mCard != null && tCard != null) ? 12 : 0);
             if (mCard != null) {
                 LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(hdp(banW), hdp(banH));
                 if (tCard != null) lp1.bottomMargin = hdp(12);
@@ -3216,9 +3228,23 @@ public class MainActivity extends Activity {
                 tCard.setLayoutParams(new LinearLayout.LayoutParams(hdp(banW), hdp(banH)));
                 rightCol.addView(tCard);
             }
-            View spacer = new View(this);
-            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-            widgetsRow.addView(spacer);
+            if (showNp) {
+                // Now Playing on the left, just a bit shorter than the
+                // banners column (his ask 2026-11-30), vertically centred
+                // between the two banners, not crossing above or below.
+                homeNowPlayingBar = nowPlayingBar();
+                homeNowPlayingTitleTv = nowPlayingTitleTv;
+                if (np != null) homeNowPlayingTitleTv.setText(np);
+                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, hdp(colH - 32), 1f);
+                nlp.gravity = Gravity.CENTER_VERTICAL;
+                nlp.rightMargin = hdp(12);
+                homeNowPlayingBar.setLayoutParams(nlp);
+                widgetsRow.addView(homeNowPlayingBar);
+            } else {
+                View spacer = new View(this);
+                spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+                widgetsRow.addView(spacer);
+            }
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
             clp.rightMargin = hdp(12);
             rightCol.setLayoutParams(clp);
@@ -3230,12 +3256,14 @@ public class MainActivity extends Activity {
         // The Kids default order is Timer + Clock + Weather, so the music bar
         // is gone from Jannah's home; Family keeps it (it is in the Family
         // order). Hiding it in the Widgets panel hides it here too.
-        homeNowPlayingBar = nowPlayingBar();
-        homeNowPlayingTitleTv = nowPlayingTitleTv;
-        if (np != null) homeNowPlayingTitleTv.setText(np);
-        boolean showNp = false;
-        for (String w : widgetOrder().split(",")) if ("nowplaying".equals(w)) showNp = true;
-        if (showNp && !widgetOff("nowplaying")) homeCol.addView(homeNowPlayingBar, idx + 1);
+        // If there is no banners column, Now Playing stays a full-width
+        // bar below the widgets row, as before.
+        if (showNp && mCard == null && tCard == null) {
+            homeNowPlayingBar = nowPlayingBar();
+            homeNowPlayingTitleTv = nowPlayingTitleTv;
+            if (np != null) homeNowPlayingTitleTv.setText(np);
+            homeCol.addView(homeNowPlayingBar, idx + 1);
+        }
         // v3.51: fill the Box Care readouts right away (live local read, no
         // network) so the rebuilt card never shows "RAM free --".
         try { refreshBoxCare(); } catch (Throwable t) {}

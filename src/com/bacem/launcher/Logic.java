@@ -887,7 +887,7 @@ public class Logic {
      *  Matches today is in (football scores are fine for kids); Top
      *  movies & series stays Family-only (Tubi trending is not
      *  kids-filtered). */
-    public static String widgetOrderDefaultKids() { return "timer,clock,matches"; }
+    public static String widgetOrderDefaultKids() { return "timer,clock"; }
 
     /** Move one widget one step left (-1) or right (+1) inside a comma order; no-op at the ends. */
     public static String moveWidget(String orderCsv, String widget, int dir) {
