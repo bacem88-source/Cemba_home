@@ -769,6 +769,18 @@ public class MainActivity extends Activity {
         buildWidgetsRow();
         startClockTick();
 
+        // v1.1 (2026-11-30, his ask): FLEXIBLE spacer -- the home must
+        // FIT the screen on any box. The N5 Max renders everything
+        // smaller (lower density), so the apps sat high up with a big
+        // empty gap below them; on the Xiaomi the same layout fills the
+        // screen. This spacer (height 0, weight 1) stretches to take
+        // whatever vertical room is left and pushes the apps to the
+        // bottom, so the home fills the screen on both. On a screen
+        // that is already full it collapses to nothing.
+        View fillSpacer = new View(this);
+        fillSpacer.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1f));
+        col.addView(fillSpacer);
+
         // v1.1 (2026-11-30, his ask): "Your apps" sits a little lower --
         // Now Playing moved UP into the widgets row, so the bar below it
         // is gone and the apps rode up. A modest top gap puts them a bit
@@ -4831,6 +4843,27 @@ public class MainActivity extends Activity {
                 settingsRow(settingsContentCol, "Remove provider", "Clear the saved provider details",
                     new Runnable() { @Override public void run() { getSharedPreferences("ui", MODE_PRIVATE).edit().remove("iptv_type").remove("iptv_server").remove("iptv_user").remove("iptv_pass").remove("iptv_m3u").apply(); toast("Provider removed"); fillSettingsPanel(); } });
             }
+            // v1.1 (2026-11-30, his ask): TMDB API key -- the Arabic tab
+            // in Watching pulls the latest Arabic movies and series (last
+            // 30 days) from TMDB. Free key at themoviedb.org > Settings >
+            // API. Saving it fetches the titles and refreshes the tab.
+            settingsRow(settingsContentCol, "TMDB API key", tmdbKey().length() > 0 ? "Set -- tap to change" : "Tap to enter your free TMDB key (Arabic tab)",
+                new Runnable() { @Override public void run() {
+                    final android.widget.EditText in = new android.widget.EditText(MainActivity.this);
+                    in.setHint("TMDB API key");
+                    in.setText(tmdbKey());
+                    new android.app.AlertDialog.Builder(MainActivity.this).setTitle("TMDB API key").setView(in)
+                        .setPositiveButton("Save", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int w) {
+                                String v = in.getText().toString().trim();
+                                iptvPut("tmdb_key", v);
+                                toast(v.length() == 0 ? "TMDB key cleared" : "TMDB key saved");
+                                fillSettingsPanel();
+                                fetchTmdbArabic();
+                            }
+                        })
+                        .setNegativeButton("Cancel", null).show();
+                } });
         } else {
             // Box
             // v3.82: Widgets lives here now (his ask) -- moved from the home
@@ -6528,31 +6561,117 @@ public class MainActivity extends Activity {
         return g.toLowerCase(java.util.Locale.US).contains("arab");
     }
 
-    void refreshArabicRow(java.util.List<WatchItem> items) {
+    // v1.1 (2026-11-30, his ask): the Arabic tab proposes Arabic movies
+    // and series from the internet -- always the latest month -- and
+    // keeps updating. TMDB (The Movie Database) is the source: the
+    // latest Arabic releases from the last 30 days, newest first, with
+    // posters. The TMDB cards come first; Netfly's Arabic titles fill
+    // the row up to 30. Tapping a TMDB card opens a YouTube search for
+    // that title in Cobalt (the intent is a youtube.com URL, so the
+    // card click routes it there). No TMDB key = Netfly only.
+    java.util.List<WatchItem> lastArabicNetfly;
+    boolean tmdbFetchRunning = false;
+
+    Tmdb.Store tmdbStore() {
+        final android.content.SharedPreferences sp = getSharedPreferences("tmdb", MODE_PRIVATE);
+        return new Tmdb.Store() {
+            public String getString(String k, String d) { try { return sp.getString(k, d); } catch (Throwable t) { return d; } }
+            public void putString(String k, String v) { try { sp.edit().putString(k, v).apply(); } catch (Throwable t) { } }
+            public long getLong(String k, long d) { try { return sp.getLong(k, d); } catch (Throwable t) { return d; } }
+            public void putLong(String k, long v) { try { sp.edit().putLong(k, v).apply(); } catch (Throwable t) { } }
+        };
+    }
+
+    String tmdbKey() { return iptvPref("tmdb_key"); }
+
+    /** Fetch the latest Arabic TMDB titles on a background thread, then
+     *  re-render the Arabic row. Runs at most once at a time; a stale
+     *  cache (older than the TMDB TTL) triggers it, a fresh cache does
+     *  not. Any failure leaves the cached titles in place. */
+    void fetchTmdbArabic() {
+        final String key = tmdbKey();
+        if (key == null || key.trim().length() == 0) return;
+        if (tmdbFetchRunning) return;
+        // Only fetch when the cache is stale or empty -- a fresh cache
+        // is already on screen, so a background thread on every home
+        // rebuild would be pure waste.
+        long cachedAt = tmdbStore().getLong("tmdb_cached_at", 0);
+        if (System.currentTimeMillis() - cachedAt < Tmdb.TITLES_TTL_MS
+                && !Tmdb.cachedTitles(tmdbStore()).isEmpty()) return;
+        tmdbFetchRunning = true;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                java.util.List<Tmdb.Title> ts = new java.util.ArrayList<Tmdb.Title>();
+                try { ts = Tmdb.fetchLatestArabic(tmdbStore(), key); }
+                catch (Exception e) { ts = Tmdb.cachedTitles(tmdbStore()); }
+                final java.util.List<Tmdb.Title> out = ts;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        tmdbFetchRunning = false;
+                        renderArabicRow(out, lastArabicNetfly);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** The row, rebuilt from the TMDB titles (first) plus the Netfly
+     *  Arabic titles (filling up to 30). */
+    void renderArabicRow(java.util.List<Tmdb.Title> tmdb, java.util.List<WatchItem> netfly) {
         if (arabicRow == null) return;
         arabicRow.removeAllViews();
         int added = 0;
-        if (items != null) {
+        if (tmdb != null) {
+            for (final Tmdb.Title t : tmdb) {
+                if (added >= 30) break;
+                WatchItem wi = new WatchItem();
+                wi.title = t.title;
+                wi.poster = t.poster;
+                wi.desc = t.overview;
+                wi.genre = t.isSeries() ? "Arabic series" : "Arabic movie";
+                wi.intentUri = ytSearch(t.title);
+                wi.pkg = "";
+                View v = pickTile(wi, true);
+                Integer upId = watchChipIds.get("arabic");
+                if (upId != null) v.setNextFocusUpId(upId);
+                arabicRow.addView(v);
+                added++;
+            }
+        }
+        if (netfly != null) {
             java.util.Set<String> seen = new java.util.HashSet<String>();
-            for (final WatchItem wi : items) {
+            for (final WatchItem wi : netfly) {
+                if (added >= 30) break;
                 if (!isNetflyPkg(wi.pkg)) continue;
                 if (!isArabicWatch(wi)) continue;
                 if (!hasArt(wi)) continue;
                 if (!seen.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
-                View t = pickTile(wi, true);
+                View v = pickTile(wi, true);
                 Integer upId = watchChipIds.get("arabic");
-                if (upId != null) t.setNextFocusUpId(upId);
-                arabicRow.addView(t);
-                if (++added >= 30) break;
+                if (upId != null) v.setNextFocusUpId(upId);
+                arabicRow.addView(v);
+                added++;
             }
         }
         if (added == 0) {
             TextView t = new TextView(this);
-            t.setText("No Arabic titles from Netfly yet - watch something Arabic in Netfly and it will show up here.");
+            if (tmdbKey() == null || tmdbKey().trim().length() == 0)
+                t.setText("No Arabic titles yet - add your free TMDB API key in Settings > My IPTV > TMDB API key, and the latest Arabic movies and series will show up here.");
+            else
+                t.setText("No Arabic titles from Netfly yet - watch something Arabic in Netfly and it will show up here.");
             t.setTextColor(Color.rgb(170, 170, 180));
             t.setTextSize(20);
             arabicRow.addView(t);
         }
+    }
+
+    void refreshArabicRow(java.util.List<WatchItem> items) {
+        if (arabicRow == null) return;
+        if (items != null) lastArabicNetfly = items;
+        // Show the cached TMDB titles now; a stale cache refreshes in
+        // the background and re-renders when it lands.
+        renderArabicRow(Tmdb.cachedTitles(tmdbStore()), lastArabicNetfly);
+        fetchTmdbArabic();
     }
 
     void fillPicks(List<WatchItem> items) {

@@ -103,6 +103,15 @@ public class LiveTvActivity extends Activity {
         new Ch("Elyssa TV", "Tunisia - general - free", "https://tv.elyssatv.com/live/master.m3u8", 0xFF6A1B9A, R.drawable.lg_elyssatv, "EL", 1),
         new Ch("StoryChannel TV", "Tunisia - stories - free", "https://136044159.r.cdnsun.net/storychannel.m3u8", 0xFF1565C0, R.drawable.lg_storychannel, "SC", 1),
         new Ch("Mosaique FM", "Tunisia - radio studio TV - free", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
+        // v1.1 (2026-11-30, his ask): more Tunisian radios WITH VIDEO --
+        // the big radios all stream their studio live on YouTube. IFM
+        // (@radioifmtunisia, 1.39M subs, channel UCvPW0VhnTcxYjWIxCvMlw2Q)
+        // and Diwan FM Live (@diwanfmlive, 1M subs, channel
+        // UCOvTt3b378hpuUXgb46UdMQ) join Mosaique FM's studio cam here.
+        // Kind 0 opens the live stream in TizenTube Cobalt. Both show
+        // the YouTube logo (lg_youtube.png) -- his call.
+        new Ch("IFM", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
+        new Ch("Diwan FM Live", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
         new Ch("Sharjah TV", "UAE - general - free", "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_sharjahtv, "SH", 1),
         new Ch("Al Saudiya", "Saudi - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8", 0xFF00695C, R.drawable.lg_alsaudiya, "SA", 1),
         new Ch("KTV 1", "Kuwait - general - free", "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8", 0xFF5D4037, R.drawable.lg_ktv1, "K1", 1),

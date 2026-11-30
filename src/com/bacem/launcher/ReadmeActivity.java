@@ -115,7 +115,8 @@ public class ReadmeActivity extends Activity {
         s.append("- Time-up app blocker - allow \"Display over other apps\" so the timer can close apps when time is up.\n");
         s.append("- App PIN - the 4-digit PIN that locks apps and Kids mode.\n");
         s.append("- Backup setup / Restore setup - save and bring back your Cemba settings.\n");
-        s.append("- Box Settings - the box's own system settings. Play Store - get and update apps.\n");
+        s.append("- Box Settings - the box's own system settings. Play Store - get and update apps.\n\n");
+        s.append("Developed by Bacem Sellami\n");
         return s.toString();
     }
 }
