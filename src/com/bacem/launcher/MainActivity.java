@@ -674,6 +674,9 @@ public class MainActivity extends Activity {
         // v1.1: Retro Games panel (Family only) -- content built lazily on
         // first open by fillGamesPanel(), like the calendar panel.
         gamesPanel = makePanel("Games");
+        // v1.1: Kids Games panel -- Android games for Jannah, built
+        // lazily on first open by fillKidsGamesPanel().
+        kidsGamesPanel = makePanel("Games");
 
         // v3.50: the content rows live in the Watching tab, one section at a
         // time (chips switch it) -- home is one screen, no scrolling down.
@@ -827,18 +830,16 @@ public class MainActivity extends Activity {
         // v4.53: Calendar pill -- Kids only (see applyKidsMode). Opens
         // Jannah's week with today highlighted; Family never sees it.
         navCalendar = navPill(t("calendar"), new Runnable() { @Override public void run() { if (!calendarPanelFilled) { calendarPanelFilled = true; fillCalendarPanel(); } showPanel(calendarPanel); } });
-        // Games pill REMOVED 2026-11-29 (his ask: "remove the game tab
-        // for now"). The Games code stays in place -- openGamesHdmi(),
-        // fillGamesPanel(), gamesConfigDialog() and the Settings row --
-        // so the tab comes back with one line: recreate the pill here
-        // and add it to the pills row below. navGames is left null and
-        // guarded wherever it is referenced.
-        // navGames = navPill("Games", new Runnable() { @Override public void run() { openGamesHdmi(); } });
-        // v3.82: Widgets pill removed from the header (his ask) -- it now
+        // Games pill -- Kids only now (his ask 2026-11-29: "in kids
+        // profile add back games tab"). Family had the HDMI stick tab
+        // (removed 2026-11-29); Kids gets Android games instead.
+        // The Family Games code stays in place (openGamesHdmi etc.)
+        // for when the tab comes back there.
+        navGames = navPill("Games", new Runnable() { @Override public void run() { if (kidsMode()) openKidsGames(); else openGamesHdmi(); } });
         // lives under Settings > Box as a plain row, so the header stays
         // short and the widgets are one tap away in Settings.
         navApps = navPill(t("apps"), new Runnable() { @Override public void run() { openAppsPanel(); } });
-        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navApps, 5);
+        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navGames, 5); pills.addView(navApps, 6);
         applyTheme(getSharedPreferences("ui", MODE_PRIVATE).getString("theme", "gold"), false);
         refreshNav();
         // v3.50: the pills stay in the home column (photo layout) -- they are
@@ -1325,7 +1326,7 @@ public class MainActivity extends Activity {
         setNavState(navWatch, "watching".equals(navMode));
         setNavState(navTheme, "theme".equals(navMode));
         setNavState(navCalendar, "calendar".equals(navMode));
-        if (navGames != null) setNavState(navGames, "games".equals(navMode));
+        setNavState(navGames, "games".equals(navMode));
         setNavState(navApps, "apps".equals(navMode));
         setNavState(navSettings, "settings".equals(navMode));
         // v4.14: Live TV is a launcher, never active, but its text must
@@ -1376,6 +1377,7 @@ public class MainActivity extends Activity {
         setPanelVis(themePanel, false);
         setPanelVis(calendarPanel, false);
         setPanelVis(gamesPanel, false);
+        setPanelVis(kidsGamesPanel, false);
         setPanelVis(widgetsPanel, false);
         setPanelVis(watchPanel, false);
         setPanelVis(settingsPanel, false);
@@ -1407,12 +1409,13 @@ public class MainActivity extends Activity {
         // interfere with a tab switch.
         hidePickBg();
         stopPickAuto();
-        navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == gamesPanel) ? "games" : (p == widgetsPanel) ? "widgets" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
+        navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == gamesPanel) ? "games" : (p == kidsGamesPanel) ? "games" : (p == widgetsPanel) ? "widgets" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
         if (mainSv != null) mainSv.setVisibility(View.GONE);
         setPanelVis(catPanel, p == catPanel);
         setPanelVis(themePanel, p == themePanel);
         setPanelVis(calendarPanel, p == calendarPanel);
         setPanelVis(gamesPanel, p == gamesPanel);
+        setPanelVis(kidsGamesPanel, p == kidsGamesPanel);
         setPanelVis(widgetsPanel, p == widgetsPanel);
         setPanelVis(watchPanel, p == watchPanel);
         setPanelVis(settingsPanel, p == settingsPanel);
@@ -3233,6 +3236,86 @@ public class MainActivity extends Activity {
         // one-off dialog.
         if (!gamesPanelFilled) { gamesPanelFilled = true; fillGamesPanel(); }
         showPanel(gamesPanel);
+    }
+
+    // v1.1: Kids Games -- Android games for Jannah (his ask 2026-11-29).
+    // Remote-friendly TV games first (Crossy Road, Red Ball 4, Beach
+    // Buggy, Minion Rush, PAC-MAN), then the learning apps she already
+    // uses on her tablet (Starfall, PBS Kids, ABC, ScratchJr -- no Khan
+    // Academy Kids, his call). Tap a game: if it is installed it opens;
+    // Play Store search for it opens so he can install it. Package
+    // names are best-effort -- the Play Store search works even if one
+    // is wrong, and installed games are found by package.
+    static final String[][] KIDS_GAMES = {
+        { "Crossy Road", "com.yodo1.crossyroad", "Hop across roads and rivers - remote friendly" },
+        { "Red Ball 4", "com.FDGEntertainment.redball4", "Roll and jump platformer" },
+        { "Beach Buggy Racing", "com.vectorunit.cobalt", "Kart racing - remote friendly" },
+        { "Minion Rush", "com.gameloft.android.ANMP.GloftDMHM", "Endless runner - Despicable Me" },
+        { "PAC-MAN 256", "com.bandainamcoent.pacman256", "Arcade maze game" },
+        { "Starfall", "com.starfall.starfall", "Learn to read" },
+        { "PBS Kids Games", "org.pbskids.gamesapp", "Games with PBS characters - free" },
+        { "Duolingo ABC", "com.duolingo.abc", "Learn to read - ABC" },
+        { "ScratchJr", "org.scratchjr.android", "First coding - ages 5-7" },
+    };
+
+    void openKidsGames() {
+        if (!kidsGamesPanelFilled) { kidsGamesPanelFilled = true; fillKidsGamesPanel(); }
+        showPanel(kidsGamesPanel);
+    }
+
+    boolean kidsGamesPanelFilled = false;
+    LinearLayout kidsGamesPanel;
+
+    void fillKidsGamesPanel() {
+        if (kidsGamesPanel == null) return;
+        kidsGamesPanel.removeAllViews();
+        TextView title = new TextView(this);
+        title.setText("Games");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(28);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        title.setPadding(dp(16), dp(8), dp(16), dp(8));
+        kidsGamesPanel.addView(title);
+        TextView hint = new TextView(this);
+        hint.setText("Tap a game to play. If it is not installed, the Play Store opens so you can get it.");
+        hint.setTextColor(0xFFB0B0B0);
+        hint.setTextSize(16);
+        hint.setPadding(dp(16), dp(0), dp(16), dp(12));
+        kidsGamesPanel.addView(hint);
+        for (int i = 0; i < KIDS_GAMES.length; i++) {
+            final String gname = KIDS_GAMES[i][0];
+            final String gpkg = KIDS_GAMES[i][1];
+            final String gdesc = KIDS_GAMES[i][2];
+            final boolean installed = isPkgInstalled(gpkg);
+            String label = gname + (installed ? "" : "  (not installed)");
+            panelRow(kidsGamesPanel, label, gdesc, new Runnable() {
+                @Override public void run() { openKidsGame(gname, gpkg); }
+            });
+        }
+    }
+
+    boolean isPkgInstalled(String pkg) {
+        try { getPackageManager().getPackageInfo(pkg, 0); return true; }
+        catch (Exception e) { return false; }
+    }
+
+    void openKidsGame(String gname, String gpkg) {
+        try {
+            Intent li = getPackageManager().getLaunchIntentForPackage(gpkg);
+            if (li != null) {
+                li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(li);
+                return;
+            }
+        } catch (Exception e) { /* fall through to Play Store */ }
+        // Not installed: open the Play Store search for the game name.
+        try {
+            Intent pi = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/search?q=" + android.net.Uri.encode(gname) + "&c=apps"));
+            pi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(pi);
+        } catch (Exception e) {
+            Toast.makeText(this, "Play Store not available", Toast.LENGTH_SHORT).show();
+        }
     }
 
     java.util.List<android.media.tv.TvInputInfo> findHdmiInputs() {
@@ -5376,8 +5459,9 @@ public class MainActivity extends Activity {
         setPillVis(navTheme, true);
         // v4.53: Calendar is Kids only -- Jannah's week. Family never sees it.
         setPillVis(navCalendar, kids);
-        // Games pill removed 2026-11-29 (his ask) -- navGames is null.
-        if (navGames != null) setPillVis(navGames, !kids);
+        // v1.1: Games is Kids only now -- Android games for Jannah.
+        // Family had the HDMI stick tab (removed 2026-11-29).
+        setPillVis(navGames, kids);
         setPillVis(navApps, !kids);
         setPillVis(wifiTv, !kids);
         setPillVis(navSettings, !kids);
