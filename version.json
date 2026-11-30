@@ -1,6 +1,6 @@
 {
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk",
-  "notes": "Version 1.1 (code 209). Headline fix: focusing the profile picture no longer writes its accessibility label (\"Account - tap to switch profile\") into the big headline and hides the greeting -- the picture still highlights on focus and tapping it still switches profile. Includes all of 208: Your apps gap back to small 24dp.",
-  "versionCode": 209,
+  "notes": "Version 1.1 (code 210). Now Playing is a fixed 520dp (was stretching ~690dp and squeezing the banners off the right edge); banners wider at 280dp so \"Top picks for you\" fits whole; headline 38->28sp, team hero titles 54->34sp, club line tightened, apps gap 24->16dp so app names stay on screen on themes with text; banner titles 14sp, Now Playing text + buttons smaller, long titles cut with ellipsis.",
+  "versionCode": 210,
   "versionName": "1.1"
 }

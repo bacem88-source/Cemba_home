@@ -731,13 +731,19 @@ public class MainActivity extends Activity {
         try { clubLineTv.setLetterSpacing(0.25f); } catch (Exception e) { /* older tv */ }
         clubLineTv.setVisibility(View.GONE);
         LinearLayout.LayoutParams cllp = new LinearLayout.LayoutParams(-2, -2);
-        cllp.topMargin = hdp(14);
+        // v1.1 (2026-11-30): tightened to 8dp -- on hero themes the club
+        // line + big title + subline pushed the apps down until their
+        // names ran off the bottom (his photo, Beja theme).
+        cllp.topMargin = hdp(8);
         col.addView(clubLineTv, cllp);
 
         headlineTv = new TextView(this);
         headlineTv.setTextColor(Color.WHITE);
         headlineTv.setShadowLayer(8, 0, 2, Color.BLACK);
-        headlineTv.setTextSize(hsp(38));
+        // v1.1 (2026-11-30, his ask): smaller headline -- 38sp shouted
+        // and, on themes with text, pushed the apps down until their
+        // names ran off the bottom.
+        headlineTv.setTextSize(hsp(28));
         headlineTv.setTypeface(headlineTv.getTypeface(), android.graphics.Typeface.BOLD);
         // v3.51: a long focused title ran off the right edge -- cut it with "..." instead.
         headlineTv.setSingleLine(true);
@@ -775,7 +781,10 @@ public class MainActivity extends Activity {
         appsLab.setTextSize(hsp(20));
         appsLab.setTypeface(appsLab.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
-        alp.topMargin = hdp(24);
+        // v1.1 (2026-11-30): 16dp -- 24dp (code 208) plus the hero title
+        // pushed the app names off the bottom on themes with text (his
+        // photo, Beja theme). Still lower than the original 8dp.
+        alp.topMargin = hdp(16);
         alp.bottomMargin = hdp(6);
         col.addView(appsLab, alp);
         appsRow = newRow();
@@ -1874,29 +1883,29 @@ public class MainActivity extends Activity {
         // Leaving a hero theme clears the slogan back to the focus headline.
         if ("esperance".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("Esp\u00e9rance Sportive de Tunis \u00b7 Tunis \u00b7 Founded in 1919"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Esp\u00e9rance Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("esperance"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Esp\u00e9rance Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("esperance"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else if ("africain".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("Club Africain \u00b7 Tunis \u00b7 Founded in 1920"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Club Africain Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("africain"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Club Africain Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("africain"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else if ("beja".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("Olympique de B\u00e9ja \u00b7 B\u00e9ja \u00b7 Founded in 1929"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Olympique Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("beja"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Olympique Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("beja"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else if ("arsenal".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("Arsenal FC \u00b7 London \u00b7 Founded in 1886"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Arsenal Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("arsenal"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Arsenal Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("arsenal"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else if ("psg".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("Paris Saint-Germain \u00b7 Paris \u00b7 Founded in 1970"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Paris Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("psg"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Paris Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("psg"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else if ("realmadrid".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("Real Madrid CF \u00b7 Madrid \u00b7 Founded in 1902"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Real Madrid Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("realmadrid"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Real Madrid Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("realmadrid"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else if ("barca".equals(name)) {
             if (clubLineTv != null) { clubLineTv.setText("FC Barcelona \u00b7 Barcelona \u00b7 Founded in 1899"); clubLineTv.setVisibility(View.VISIBLE); }
-            if (headlineTv != null) { headlineTv.setText("Barcelona Above All"); headlineTv.setTextSize(hsp(54)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("barca"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
+            if (headlineTv != null) { headlineTv.setText("Barcelona Above All"); headlineTv.setTextSize(hsp(34)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); if (sublineTv != null) { String sl = Logic.heroSubline("barca"); sublineTv.setText(sl); sublineTv.setVisibility(sl.length() == 0 ? View.GONE : View.VISIBLE); } }
         } else {
             if (clubLineTv != null) clubLineTv.setVisibility(View.GONE);
             if (sublineTv != null) sublineTv.setVisibility(View.GONE);
-            if (headlineTv != null) { headlineTv.setText(""); headlineTv.setTextSize(hsp(38)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); }
+            if (headlineTv != null) { headlineTv.setText(""); headlineTv.setTextSize(hsp(28)); headlineTv.getLayoutParams().height = -2; headlineTv.requestLayout(); }
         }
         if (themePreviewTv != null) updateThemePreview(name);
         if (announce) toast("Theme applied: " + themeDisplayName(name));
@@ -2584,7 +2593,7 @@ public class MainActivity extends Activity {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(hdp(14), hdp(10), hdp(12), hdp(8));
         TextView cap = cardCap(t("matches_today"), Color.WHITE);
-        cap.setTextSize(hsp(16));
+        cap.setTextSize(hsp(14));
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
         texts.addView(cap);
         matchesLine1Tv = cardLine(13, Color.rgb(225, 225, 230));
@@ -2682,7 +2691,7 @@ public class MainActivity extends Activity {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(hdp(14), hdp(10), hdp(12), hdp(8));
         TextView cap = cardCap(t("top_picks"), Color.rgb(232, 200, 116));
-        cap.setTextSize(hsp(16));
+        cap.setTextSize(hsp(14));
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
         cap.setShadowLayer(8, 0, 2, Color.BLACK);
         texts.addView(cap);
@@ -3015,13 +3024,18 @@ public class MainActivity extends Activity {
         TextView cap = new TextView(this);
         cap.setText(t("now_playing"));
         cap.setTextColor(0xFFFF0000);
-        cap.setTextSize(hsp(12));
+        cap.setTextSize(hsp(11));
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
         bar.addView(cap);
         nowPlayingTitleTv = new TextView(this);
         nowPlayingTitleTv.setText("YouTube - tap to start");
         nowPlayingTitleTv.setTextColor(Color.WHITE);
-        nowPlayingTitleTv.setTextSize(hsp(15));
+        nowPlayingTitleTv.setTextSize(hsp(13));
+        // v1.1 (2026-11-30): single line, cut with "..." -- the bar is a
+        // fixed 520dp now, so a long playing title must not wrap or push
+        // the buttons out.
+        nowPlayingTitleTv.setSingleLine(true);
+        nowPlayingTitleTv.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
         tlp.leftMargin = hdp(14);
         nowPlayingTitleTv.setLayoutParams(tlp);
@@ -3060,10 +3074,12 @@ public class MainActivity extends Activity {
         TextView b = new TextView(this);
         b.setText(label);
         b.setTextColor(Color.WHITE);
-        b.setTextSize(hsp(14));
+        // v1.1 (2026-11-30): smaller buttons -- the Now Playing bar is a
+        // fixed 480dp now, so the buttons leave room for the title.
+        b.setTextSize(hsp(12));
         b.setTypeface(b.getTypeface(), android.graphics.Typeface.BOLD);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(hdp(12), hdp(8), hdp(12), hdp(8));
+        b.setPadding(hdp(8), hdp(8), hdp(8), hdp(8));
         GradientDrawable g = new GradientDrawable();
         g.setColor(0xB3141824);
         g.setCornerRadius(hdp(12));
@@ -3216,11 +3232,10 @@ public class MainActivity extends Activity {
             int mSz = mCard != null ? widgetSizeFor("matches") : 0;
             int tSz = tCard != null ? widgetSizeFor("toppicks") : 0;
             int bSz = Math.max(mSz, tSz);
-            // Wide banner: 240dp is ~25% of the 960dp-wide screen, so
-            // the column stays on the right and the card is ~3.2x wider
-            // than tall, like his first example photo. Smaller again
-            // (his ask 2026-11-30) -- the 300dp preview looked too big.
-            int banW = bSz == 0 ? 240 : bSz == 2 ? 320 : 280;
+            // Wide banner: 280dp at small, so "Top picks for you" fits
+            // whole (his ask 2026-11-30 -- at 240dp it was cut to "Top
+            // picks for yo"). Still ~3.7x wider than tall.
+            int banW = bSz == 0 ? 280 : bSz == 2 ? 340 : 310;
             int banH = bSz == 0 ? 75 : bSz == 2 ? 95 : 85;
             colH = (mCard != null ? banH : 0) + (tCard != null ? banH : 0) + ((mCard != null && tCard != null) ? 12 : 0);
             if (mCard != null) {
@@ -3234,17 +3249,23 @@ public class MainActivity extends Activity {
                 rightCol.addView(tCard);
             }
             if (showNp) {
-                // Now Playing on the left, just a bit shorter than the
-                // banners column (his ask 2026-11-30), vertically centred
-                // between the two banners, not crossing above or below.
+                // Now Playing on the left, SMALL and fixed-width (his ask
+                // 2026-11-30) -- the weight-1 version filled ~690dp and
+                // squeezed the two banners off the right edge ("Top picks
+                // for yo"). A fixed 520dp keeps the row inside the screen
+                // so the banners stay whole, and a spacer in the middle
+                // pushes the column to the right edge.
                 homeNowPlayingBar = nowPlayingBar();
                 homeNowPlayingTitleTv = nowPlayingTitleTv;
                 if (np != null) homeNowPlayingTitleTv.setText(np);
-                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, hdp(colH - 32), 1f);
+                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(hdp(520), hdp(colH - 32));
                 nlp.gravity = Gravity.CENTER_VERTICAL;
                 nlp.rightMargin = hdp(12);
                 homeNowPlayingBar.setLayoutParams(nlp);
                 widgetsRow.addView(homeNowPlayingBar);
+                View spacer = new View(this);
+                spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+                widgetsRow.addView(spacer);
             } else {
                 View spacer = new View(this);
                 spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
