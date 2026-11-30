@@ -137,6 +137,7 @@ public class MainActivity extends Activity {
     // shows the dialog once the home is back.
     boolean resumed = false;
     TextView navHome, navLive, navWatch, navTheme, navWidgets, navApps, navSettings, navCalendar, navGames;
+    View pillSpacer;
     LinearLayout widgetsPanel, widgetsRow, homeCol, boxCarePanel;
     boolean boxCarePanelFilled;
     View nowPlayingBar, homeNowPlayingBar;
@@ -241,6 +242,9 @@ public class MainActivity extends Activity {
         if ("conan".equals(t)) return "bg_conan_hero";
         if ("spongebob".equals(t)) return "bg_spongebob_hero";
         if ("pawpatrol".equals(t)) return "bg_pawpatrol_hero";
+        // v1.1: Sport theme hero -- the clean player + lion picture
+        // (his ask 2026-11-30). bg_sport_1 stays the Matches widget photo.
+        if ("sport".equals(t)) return "bg_sport_theme";
         return null;
     }
 
@@ -265,6 +269,22 @@ public class MainActivity extends Activity {
     // fall back to his photo slideshow / palette).
     int[] themePicIds(String t) {
         if (t == null) return new int[0];
+        // v1.1: Sport rolls the clean player + lion picture first, then
+        // the three other stadium pictures. bg_sport_1 stays the Matches
+        // widget photo and is not in the rolling set.
+        if ("sport".equals(t)) {
+            int hero = bgRes("bg_sport_theme");
+            int[] rest = new int[3];
+            int n = 0;
+            for (int i = 2; i <= 4; i++) {
+                int id = bgRes("bg_sport_" + i);
+                if (id != 0) rest[n++] = id;
+            }
+            int[] out = new int[1 + n];
+            out[0] = hero;
+            System.arraycopy(rest, 0, out, 1, n);
+            return out;
+        }
         if ("eid".equals(t) || "ramadan".equals(t) || "mouled".equals(t)
                 || "christmas".equals(t) || "halloween".equals(t) || "eidadha".equals(t)
                 || "hijri".equals(t) || "ashura".equals(t) || "hajj".equals(t)
@@ -948,6 +968,12 @@ public class MainActivity extends Activity {
         // short and the widgets are one tap away in Settings.
         navApps = navPill(t("apps"), new Runnable() { @Override public void run() { openAppsPanel(); } });
         pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navGames, 5); pills.addView(navApps, 6);
+        // v1.1 (2026-11-30, his ask): Wi-Fi + Settings stay in the same
+        // line as the other tabs, but pushed to the FAR RIGHT edge, like
+        // Tizen -- a weighted spacer pushes them there.
+        pillSpacer = new View(this);
+        pillSpacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+        pills.addView(pillSpacer, 7);
         applyTheme(getSharedPreferences("ui", MODE_PRIVATE).getString("theme", "gold"), false);
         refreshNav();
         // v3.50: the pills stay in the home column (photo layout) -- they are
@@ -2529,7 +2555,8 @@ public class MainActivity extends Activity {
             matchesLine1Tv.setText("No matches today");
             return;
         }
-        // v1.1: compact card -- one line only (the next / live match).
+        // v1.1: one line only (the next / live match) -- the card is a
+        // short wide banner, like his first example photo.
         matchesLine1Tv.setText(Matches.lineFor(lastMatches.get(0)));
     }
 
@@ -2582,9 +2609,9 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { fetchMatches(); }
             }
         });
-        // v1.1: really smaller (his ask 2026-11-30) -- 180dp, not 320dp,
-        // one line only, and first in the row (leftmost). The full list
-        // is a tap away.
+        // v1.1: wide rectangle, like the first example (his ask
+        // 2026-11-30) -- the size is set by the right column, which
+        // overrides this to a wide rectangle; this is the fallback.
         int wh = Logic.widgetHeight(size);
         int ww = size == 0 ? 180 : size == 2 ? 260 : 220;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(hdp(ww), hdp(wh));
@@ -3165,21 +3192,28 @@ public class MainActivity extends Activity {
             else if ("clock".equals(w)) widgetsRow.addView(clockCard(sz));
         }
         if (mCard != null || tCard != null) {
-            // Both cards the same width, so the column is two neat
-            // rectangles, one under the other.
-            int w1 = mCard != null ? ((LinearLayout.LayoutParams) mCard.getLayoutParams()).width : 0;
-            int w2 = tCard != null ? ((LinearLayout.LayoutParams) tCard.getLayoutParams()).width : 0;
-            int colW = Math.max(w1, w2);
+            // v1.1 (2026-11-30, his ask): wide SHORT banners, like his
+            // first example photo -- much wider than tall (about 4.5:1),
+            // not near-square cards. Both the same size, so the column
+            // is two neat banners, one under the other, and the column
+            // stays short instead of pushing the home down.
+            int mSz = mCard != null ? widgetSizeFor("matches") : 0;
+            int tSz = tCard != null ? widgetSizeFor("toppicks") : 0;
+            int bSz = Math.max(mSz, tSz);
+            // Wide banner: 240dp is ~25% of the 960dp-wide screen, so
+            // the column stays on the right and the card is ~3.2x wider
+            // than tall, like his first example photo. Smaller again
+            // (his ask 2026-11-30) -- the 300dp preview looked too big.
+            int banW = bSz == 0 ? 240 : bSz == 2 ? 320 : 280;
+            int banH = bSz == 0 ? 75 : bSz == 2 ? 95 : 85;
             if (mCard != null) {
-                int h1 = ((LinearLayout.LayoutParams) mCard.getLayoutParams()).height;
-                LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(colW, h1);
+                LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(hdp(banW), hdp(banH));
                 if (tCard != null) lp1.bottomMargin = hdp(12);
                 mCard.setLayoutParams(lp1);
                 rightCol.addView(mCard);
             }
             if (tCard != null) {
-                int h2 = ((LinearLayout.LayoutParams) tCard.getLayoutParams()).height;
-                tCard.setLayoutParams(new LinearLayout.LayoutParams(colW, h2));
+                tCard.setLayoutParams(new LinearLayout.LayoutParams(hdp(banW), hdp(banH)));
                 rightCol.addView(tCard);
             }
             View spacer = new View(this);
@@ -5919,6 +5953,7 @@ public class MainActivity extends Activity {
         setPillVis(navApps, !kids);
         setPillVis(wifiTv, !kids);
         setPillVis(navSettings, !kids);
+        setPillVis(pillSpacer, !kids);
         showHome();
         if (kids && navLive != null) navLive.requestFocus();
         setSection(watchLabel, watchRow, !kids);
