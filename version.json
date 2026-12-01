@@ -1,6 +1,6 @@
 {
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.1/CembaHome.apk",
   "notes": "Version 1.1 (code 211). Home fits any screen: a flexible spacer pushes the apps to the bottom on boxes that render smaller (N5 Max) and collapses on full screens (Xiaomi); Read Me ends with 'Developed by Bacem Sellami'; two more Tunisian radios with video (IFM 24/7 live and Diwan FM Live on YouTube, both with the YouTube logo) next to Mosaique FM's studio cam; Arabic tab in Watching now pulls the latest Arabic movies and series from the last month via TMDB and refreshes on its own (free TMDB API key in Settings > My IPTV > TMDB API key).",
-  "versionCode": 211,
+  "versionCode": 212,
   "versionName": "1.1"
 }

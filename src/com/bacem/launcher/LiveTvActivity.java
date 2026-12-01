@@ -38,6 +38,11 @@ public class LiveTvActivity extends Activity {
     // desktop Chrome UA); null means the default.
     static class Ch {
         String name, sub, url, init, ua, series, alt; int color, logo, kind;
+        // v1.1: radio sub-category cards (kind 9) carry their
+        // sub-category index here, so OK opens the right one even if
+        // the list is filtered by a search.
+        int subCat = -1;
+        Ch subCat(int s) { subCat = s; return this; }
         Ch(String n, String s, String u, int c, int l, String i, int k) { this(n, s, u, c, l, i, k, null, null); }
         Ch(String n, String s, String u, int c, int l, String i, int k, String ua) {
             this(n, s, u, c, l, i, k, ua, null);
@@ -275,6 +280,16 @@ public class LiveTvActivity extends Activity {
         new Ch("Radio Paradise", "USA - music mix", "http://stream-uk1.radioparadise.com/aac-320", 0xFF6A1B9A, 0, "RP", 7),
         new Ch("SomaFM Groove Salad", "USA - ambient music", "https://ice2.somafm.com/groovesalad-128-mp3", 0xFF00897B, 0, "SF", 7),
     };
+    // v1.1 (2026-11-30, his ask): radios WITH VIDEO -- the Tunisian
+    // radios that stream their studio live. IFM and Diwan FM Live are
+    // YouTube live streams (kind 0, Cobalt); Mosaique FM is the studio
+    // cam HLS (kind 1). They stay in AR_GEN too (the Arabic TV list)
+    // and live here as the "Live radio streaming" radio sub-category.
+    static final Ch[] RADIO_LIVE = {
+        new Ch("IFM", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
+        new Ch("Diwan FM Live", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
+        new Ch("Mosaique FM", "Tunisia - radio studio TV - free", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
+    };
     // v1.1: YouTube podcasts (his ask 2026-11-29). Kind 8: tapping a
     // podcast opens its YouTube channel in Cobalt (Family) so he picks
     // an episode there -- podcasts are series, not a single live
@@ -391,26 +406,23 @@ public class LiveTvActivity extends Activity {
         // a full-screen web view; the site's own player plays the video.
         new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, R.drawable.lg_cartoony, "CT", 6),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio \u2014 Tunisian", "Radio \u2014 Arabic", "Radio \u2014 World", "Radio \u2014 Canadian", "Radio \u2014 French", "Radio \u2014 USA", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French" };
+    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
     // mode shows all 14. v4.58: Music added after Movies, shifting Kids +1.
-    // v1.1: Radio categories appended at the end (14-19) so the Kids
-    // indices above never shift. Radio is Family only (see buildCats).
-    static final int RADIO_TN_CAT = 14;
-    static final int RADIO_AR_CAT = 15;
-    static final int RADIO_WORLD_CAT = 16;
-    static final int RADIO_CA_CAT = 17;
-    static final int RADIO_FR_CAT = 18;
-    static final int RADIO_US_CAT = 19;
-    // v1.1: YouTube podcasts appended at the end (20-22) so the Kids
-    // indices above never shift. Podcasts are Family only (see
-    // buildCats). Kind 8 = a YouTube channel (opens in Cobalt like
-    // kind 0) with a PODCAST badge.
-    static final int PODCAST_TN_CAT = 20;
-    static final int PODCAST_EN_CAT = 21;
-    static final int PODCAST_FR_CAT = 22;
+    // v1.1 (2026-11-30, his ask): Radio is ONE sidebar entry now --
+    // the six separate Radio categories were a long flat list. Radio
+    // opens into sub-categories (Live radio streaming, Tunisian,
+    // Arabic, World, Canadian, French, USA); OK opens a sub-category,
+    // OK on a station plays it. Podcasts shift down (15-17); Kids
+    // (11-13) are unchanged.
+    static final int RADIO_CAT = 14;
+    // v1.1: YouTube podcasts (his ask 2026-11-29). Kind 8 = a YouTube
+    // channel (opens in Cobalt like kind 0) with a PODCAST badge.
+    static final int PODCAST_TN_CAT = 15;
+    static final int PODCAST_EN_CAT = 16;
+    static final int PODCAST_FR_CAT = 17;
     static final int KIDS_MOVIES_CAT = 11;
     static final int KIDS_SERIES_CAT = 12;
     static final int KIDS_CAT = 13;
@@ -431,6 +443,14 @@ public class LiveTvActivity extends Activity {
     String searchQuery = null;
     ArrayList<Ch> shown = new ArrayList<Ch>();
     int cat = 0, chSel = 0, col = 1; // col 0 = categories, 1 = grid
+    // v1.1: Radio drill-down -- -1 = the grid shows the radio
+    // sub-categories; 0-6 = the grid shows that sub-category's
+    // stations. Reset whenever the category changes (see
+    // buildChannels).
+    int radioSub = -1;
+    static final String[] RADIO_SUBS = { "Live radio streaming", "Tunisian", "Arabic", "World", "Canadian", "French", "USA" };
+    static final int[] RADIO_SUB_COLORS = { 0xFFE62832, 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00 };
+    static final String[] RADIO_SUB_INITS = { "LIVE", "TN", "AR", "W", "CA", "FR", "US" };
     TextView[] catViews = new TextView[CATS.length];
     ArrayList<View> cardViews = new ArrayList<View>();
     // v3.54: the user's own provider channels (kind 2 = provider HLS).
@@ -597,7 +617,25 @@ public class LiveTvActivity extends Activity {
 
     void addAll(Ch[] a) { for (Ch c : a) shown.add(c); }
 
+    /** The stations of one radio sub-category, by its index in
+     *  RADIO_SUBS. Pure lookup, no UI. */
+    static Ch[] radioSubStations(int sub) {
+        switch (sub) {
+            case 0: return RADIO_LIVE;
+            case 1: return RADIO_TN;
+            case 2: return RADIO_AR;
+            case 3: return RADIO_WORLD;
+            case 4: return RADIO_CA;
+            case 5: return RADIO_FR;
+            case 6: return RADIO_US;
+            default: return RADIO_TN;
+        }
+    }
+
     void buildChannels() {
+        // v1.1: leaving Radio drops the drill-down, so coming back to
+        // Radio always shows the sub-categories first.
+        if (cat != RADIO_CAT) radioSub = -1;
         shown.clear();
         if (cat == 0) {
             addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
@@ -621,12 +659,20 @@ public class LiveTvActivity extends Activity {
         else if (cat == 11) { addAll(KIDS_MOVIES); }
         else if (cat == 12) { addAll(KIDS_SERIES); }
         else if (cat == 13) { addAll(KIDS_LIVE); }
-        else if (cat == RADIO_TN_CAT) { addAll(RADIO_TN); }
-        else if (cat == RADIO_AR_CAT) { addAll(RADIO_AR); }
-        else if (cat == RADIO_WORLD_CAT) { addAll(RADIO_WORLD); }
-        else if (cat == RADIO_CA_CAT) { addAll(RADIO_CA); }
-        else if (cat == RADIO_FR_CAT) { addAll(RADIO_FR); }
-        else if (cat == RADIO_US_CAT) { addAll(RADIO_US); }
+        else if (cat == RADIO_CAT) {
+            // v1.1: Radio drill-down. With no sub-category chosen, the
+            // grid shows the 7 sub-categories as cards (kind 9); OK on
+            // one opens its stations. With one chosen, the grid shows
+            // that sub-category's stations.
+            if (radioSub < 0) {
+                for (int i = 0; i < RADIO_SUBS.length; i++) {
+                    Ch[] arr = radioSubStations(i);
+                    shown.add(new Ch(RADIO_SUBS[i], arr.length + " stations", "", RADIO_SUB_COLORS[i], 0, RADIO_SUB_INITS[i], 9).subCat(i));
+                }
+            } else {
+                addAll(radioSubStations(radioSub));
+            }
+        }
         else if (cat == PODCAST_TN_CAT) { addAll(PODCAST_TN); }
         else if (cat == PODCAST_EN_CAT) { addAll(PODCAST_EN); }
         else if (cat == PODCAST_FR_CAT) { addAll(PODCAST_FR); }
@@ -683,13 +729,17 @@ public class LiveTvActivity extends Activity {
                     init.setGravity(Gravity.CENTER);
                     logo.addView(init, new FrameLayout.LayoutParams(-1, -1));
                 }
-                View rdot = new View(this);
-                rdot.setBackground(redDotBg());
-                FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(20), dp(20));
-                dlp.gravity = Gravity.TOP | Gravity.END;
-                dlp.topMargin = dp(10);
-                dlp.rightMargin = dp(10);
-                logo.addView(rdot, dlp);
+                // v1.1: no red live dot on a radio sub-category card
+                // (kind 9) -- it is a folder, not a live channel.
+                if (ch.kind != 9) {
+                    View rdot = new View(this);
+                    rdot.setBackground(redDotBg());
+                    FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(20), dp(20));
+                    dlp.gravity = Gravity.TOP | Gravity.END;
+                    dlp.topMargin = dp(10);
+                    dlp.rightMargin = dp(10);
+                    logo.addView(rdot, dlp);
+                }
                 // Name row: YouTube channels get a small red YouTube
                 // badge (play triangle) before the name, so it is clear
                 // they open in YouTube and Back behaves differently.
@@ -751,6 +801,16 @@ public class LiveTvActivity extends Activity {
                 n.setMaxLines(1);
                 n.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 nrow.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
+                // v1.1: a radio sub-category card opens -- a ">" at the
+                // end of the name says so.
+                if (ch.kind == 9) {
+                    TextView chev = new TextView(this);
+                    chev.setText("\u203A");
+                    chev.setTextColor(Color.rgb(255, 210, 0));
+                    chev.setTextSize(28);
+                    chev.setTypeface(chev.getTypeface(), android.graphics.Typeface.BOLD);
+                    nrow.addView(chev, new LinearLayout.LayoutParams(-2, -2));
+                }
                 TextView s = new TextView(this);
                 s.setText(ch.sub);
                 s.setTextColor(Color.rgb(175, 180, 200));
@@ -793,10 +853,13 @@ public class LiveTvActivity extends Activity {
             }
             card.setBackground(g);
         }
-        topTitle.setText(CATS[cat]);
-        topSub.setText(shown.size() + " titles \u2014 choose a channel to play"
-            + ((searchQuery != null && searchQuery.length() > 0) ? ("  \u2022  searching: " + searchQuery) : ""));
-        footCount.setText(shown.size() + " channels \u2022 free");
+        topTitle.setText(cat == RADIO_CAT && radioSub >= 0 ? "Radio \u2014 " + RADIO_SUBS[radioSub] : CATS[cat]);
+        if (cat == RADIO_CAT && radioSub < 0)
+            topSub.setText(RADIO_SUBS.length + " categories \u2014 choose one to open");
+        else
+            topSub.setText(shown.size() + " titles \u2014 choose a channel to play"
+                + ((searchQuery != null && searchQuery.length() > 0) ? ("  \u2022  searching: " + searchQuery) : ""));
+        footCount.setText(shown.size() + (cat == RADIO_CAT && radioSub < 0 ? " categories" : " channels") + " \u2022 free");
         if (searchPill != null) searchPill.setText((searchQuery != null && searchQuery.length() > 0) ? ("X  " + searchQuery) : "Search");
         // v1.1: scroll to the ACTUAL selected row, not a hardcoded 270dp
         // per row. The real row is ~253dp (card ~233dp + 20dp margin),
@@ -878,6 +941,15 @@ public class LiveTvActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        // v1.1: in Radio, Back from a station list goes up to the
+        // sub-category list first; Back from there goes to the sidebar.
+        if (col == 1 && cat == RADIO_CAT && radioSub >= 0) {
+            radioSub = -1;
+            chSel = 0;
+            buildChannels();
+            refresh();
+            return;
+        }
         // v3.67: Back from the grid goes to the sidebar first; Back from
         // the sidebar exits the guide. (Before, Back exited straight away.)
         if (col == 1) { col = 0; refresh(); return; }
@@ -1044,6 +1116,17 @@ public class LiveTvActivity extends Activity {
     void playSelected() {
         if (shown.isEmpty()) return;
         Ch c = shown.get(chSel);
+        if (c.kind == 9) {
+            // v1.1: a radio sub-category card -- OK opens it, showing
+            // its stations. The index travels on the card itself, so a
+            // search filter cannot shift it.
+            int sub = c.subCat;
+            if (sub >= 0 && sub < RADIO_SUBS.length) radioSub = sub;
+            chSel = 0;
+            buildChannels();
+            refresh();
+            return;
+        }
         if (c.kind == 3) { Toast.makeText(this, "Add your provider in Settings > My IPTV", Toast.LENGTH_SHORT).show(); return; }
         if (c.kind == 6) {
             // v4.52: Cemba's own WebView is the default again (it has the
