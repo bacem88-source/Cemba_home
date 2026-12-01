@@ -6582,7 +6582,18 @@ public class MainActivity extends Activity {
         };
     }
 
-    String tmdbKey() { return iptvPref("tmdb_key"); }
+    // v1.1 (2026-11-30, his call): the Arabic tab always uses his
+    // TMDB key, so he never has to type it in. The key is his own and
+    // he approved embedding it ("It can always use my api"). It stays
+    // changeable in Settings > My IPTV > TMDB API key, which wins over
+    // this default when set.
+    static final String DEFAULT_TMDB_KEY = "8d35d493d5a07e4a1511b8cc7b36f2f7";
+
+    String tmdbKey() {
+        String k = iptvPref("tmdb_key");
+        if (k != null && k.trim().length() > 0) return k;
+        return DEFAULT_TMDB_KEY;
+    }
 
     /** Fetch the latest Arabic TMDB titles on a background thread, then
      *  re-render the Arabic row. Runs at most once at a time; a stale
