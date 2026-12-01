@@ -67,6 +67,16 @@ public class TmdbTest {
         isTrue("TV URL caps at today (no unreleased titles)", tu.contains("first_air_date.lte=2026-11-30"));
         isTrue("TV URL sorts newest first", tu.contains("sort_by=first_air_date.desc"));
 
+        // ---------- external_ids / IMDb ----------
+        String eu = Tmdb.externalIdsUrl("KEY123", "movie", "12345");
+        isTrue("External IDs URL is TMDB", eu.startsWith("https://api.themoviedb.org/3/movie/12345/external_ids?"));
+        isTrue("External IDs URL carries the key", eu.contains("api_key=KEY123"));
+        eq("IMDb id out of external_ids",
+            Tmdb.imdbIdFromJson("{\"id\":12345,\"imdb_id\":\"tt1234567\",\"tvdb_id\":null}"), "tt1234567");
+        eq("IMDb id empty when null",
+            Tmdb.imdbIdFromJson("{\"id\":12345,\"imdb_id\":null}"), "");
+        eq("IMDb id empty for bad JSON", Tmdb.imdbIdFromJson("not json"), "");
+
         // ---------- parseDiscover: movies ----------
         String movieJson = "{\"page\":1,\"results\":["
             + "{\"id\":101,\"title\":\"\u0641\u064a\u0644\u0645 \u062c\u062f\u064a\u062f\",\"release_date\":\"2026-11-20\",\"poster_path\":\"/m1.jpg\",\"overview\":\"A new film.\"},"

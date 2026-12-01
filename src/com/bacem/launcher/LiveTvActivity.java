@@ -135,7 +135,7 @@ public class LiveTvActivity extends Activity {
         // v4.37: beIN Sports 1 first in Sport (his ask).
         new Ch("beIN Sports 1", "Sport - beIN - free restream", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1),
         new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1),
-        new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTSNews/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
+        new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTS/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
         new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_ktvsport, "KS", 1),
         new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, R.drawable.lg_ktvsportplus, "KP", 1),
         new Ch("Jordan Sport", "Jordan - sport - free", "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8", 0xFF1565C0, R.drawable.lg_jordansport, "JS", 1),
@@ -298,7 +298,7 @@ public class LiveTvActivity extends Activity {
     // Mestkouzi (@Mistkouzi), Diaspora Talks (@diasporainaction40),
     // ZanZanA metal talk show (/c/ZanZanA).
     static final Ch[] PODCAST_TN = {
-        new Ch("Inikass", "Tunisia - talk & interviews - Hedi Zayem", "https://www.youtube.com/@inikaspodcast", 0xFFC62828, 0, "IN", 8),
+        new Ch("Inikass", "Tunisia - talk & interviews - Hedi Zayem", "https://www.youtube.com/@podcastin3ikas", 0xFFC62828, 0, "IN", 8),
         new Ch("Mestkouzi", "Tunisia - conversations & culture - Omar Saoudi", "https://www.youtube.com/@Mistkouzi", 0xFF1565C0, 0, "MK", 8),
         new Ch("Diaspora Talks", "Tunisia - diaspora ideas & books - derja", "https://www.youtube.com/@diasporainaction40", 0xFF00897B, 0, "DT", 8),
         new Ch("Saad Jmal", "Tunisia - talk & debates - Saad Jmal", "https://www.youtube.com/@SaadJmal", 0xFFAD1457, 0, "SJ", 8),

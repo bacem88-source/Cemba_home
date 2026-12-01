@@ -6345,6 +6345,11 @@ public class MainActivity extends Activity {
     static class WatchItem {
         long id; String title, poster, intentUri, pkg, genre, rating, desc;
         long pos, dur;
+        // v1.1: a TMDB Arabic title carries its TMDB id + media type
+        // ("movie" / "tv") so tapping it opens its IMDb details page
+        // (fetched on tap via TMDB external_ids). Empty for every other
+        // card, which keeps the old YouTube / intent behaviour.
+        String tmdbId = "", tmdbMedia = "";
         // v4.16: memoized kids/music class (0 = not classified yet; bit 1
         // = kids, bit 2 = music, 4 = neither). The inputs never change
         // after the card is built, so classify once and reuse.
@@ -6641,6 +6646,8 @@ public class MainActivity extends Activity {
                 wi.desc = t.overview;
                 wi.genre = t.isSeries() ? "Arabic series" : "Arabic movie";
                 wi.intentUri = ytSearch(t.title);
+                wi.tmdbId = t.id;
+                wi.tmdbMedia = t.mediaType;
                 wi.pkg = "";
                 View v = pickTile(wi, true);
                 Integer upId = watchChipIds.get("arabic");
@@ -7280,6 +7287,11 @@ public class MainActivity extends Activity {
             @Override public void onClick(View v) {
                 try {
                     noteOpened(wi); // v4.19: remember it for Continue watching
+                    // v1.1: a TMDB Arabic title opens its IMDb details
+                    // page (rating, cast, plot) instead of a YouTube
+                    // search. The IMDb id is fetched on tap via TMDB
+                    // external_ids; no IMDb page falls back to YouTube.
+                    if (wi.tmdbId != null && wi.tmdbId.length() > 0) { openTmdbImdb(wi); return; }
                     // v3.92: route ANY YouTube card to Cobalt, not just ones
                     // whose package is the YouTube app. Some publishers
                     // (YouTube Movies, kids videos) leave the package
@@ -7889,6 +7901,32 @@ public class MainActivity extends Activity {
 
     void openCobaltUrl(String url) {
         if (!tryCobalt(url)) toast("TizenTube Cobalt not installed");
+    }
+
+    /** Open one TMDB Arabic title's IMDb details page (rating, cast,
+     *  plot) in the built-in WebView. The IMDb id is fetched on tap via
+     *  TMDB external_ids; when there is no IMDb page (or the fetch
+     *  fails) it falls back to a YouTube search for the title, the
+     *  old behaviour. Runs the lookup off the UI thread. */
+    void openTmdbImdb(final WatchItem wi) {
+        toast("Opening IMDb...");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final String imdbId = Tmdb.fetchImdbId(tmdbKey(), wi.tmdbMedia, wi.tmdbId);
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (imdbId != null && imdbId.length() > 0) {
+                            Intent i = new Intent(MainActivity.this, WebViewActivity.class);
+                            i.putExtra("url", "https://www.imdb.com/title/" + imdbId + "/");
+                            i.putExtra("name", wi.title);
+                            startActivity(i);
+                        } else {
+                            openCobaltUrl(ytSearch(wi.title));
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     View watchTile(final WatchItem wi) { return watchTile(wi, false); }

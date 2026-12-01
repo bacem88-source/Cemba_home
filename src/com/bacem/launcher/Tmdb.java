@@ -117,6 +117,33 @@ public class Tmdb {
             + "&include_null_first_air_dates=false&language=en-US&page=1";
     }
 
+    // ---------- IMDb id ----------
+    /** The external_ids URL for one title (movie or tv). */
+    static String externalIdsUrl(String apiKey, String mediaType, String tmdbId) {
+        return API_BASE + "/" + mediaType + "/" + enc(tmdbId)
+            + "/external_ids?api_key=" + enc(apiKey);
+    }
+
+    /** The IMDb id (tt...) for one TMDB title, via the external_ids
+     *  endpoint. Returns "" when there is none or the fetch fails.
+     *  A network call -- the caller runs it off the UI thread. */
+    public static String fetchImdbId(String apiKey, String mediaType, String tmdbId) {
+        try {
+            return imdbIdFromJson(httpGet(externalIdsUrl(apiKey, mediaType, tmdbId)));
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** The imdb_id out of one external_ids response, or "". Pure,
+     *  unit-tested. */
+    public static String imdbIdFromJson(String json) {
+        Object v = Iptv.parseJson(json);
+        if (!(v instanceof Map)) return "";
+        Object imdb = ((Map<String, Object>) v).get("imdb_id");
+        return imdb instanceof String ? (String) imdb : "";
+    }
+
     // ---------- HTTP ----------
     static String readBody(HttpURLConnection c) throws Exception {
         BufferedReader r = new BufferedReader(
