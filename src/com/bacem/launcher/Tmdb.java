@@ -78,6 +78,14 @@ public class Tmdb {
         return ymd(nowMs - (long) WINDOW_DAYS * 24L * 3600L * 1000L);
     }
 
+    /** The last day of the "latest month" window: today. Without this
+     *  upper bound TMDB sorts far-future unreleased titles first
+     *  (verified live 2026-11-30: the top hits were dated 2027-2028),
+     *  so the Arabic tab would show movies that are not out yet. */
+    public static String windowEnd(long nowMs) {
+        return ymd(nowMs);
+    }
+
     static String enc(String s) {
         try { return URLEncoder.encode(s == null ? "" : s, "UTF-8"); }
         catch (Exception e) { return s == null ? "" : s; }
@@ -91,18 +99,20 @@ public class Tmdb {
     }
 
     // ---------- discover URLs ----------
-    static String discoverMovieUrl(String apiKey, String since) {
+    static String discoverMovieUrl(String apiKey, String since, String until) {
         return API_BASE + "/discover/movie?api_key=" + enc(apiKey)
             + "&with_original_language=ar"
             + "&primary_release_date.gte=" + enc(since)
+            + "&primary_release_date.lte=" + enc(until)
             + "&sort_by=primary_release_date.desc"
             + "&include_adult=false&language=en-US&page=1";
     }
 
-    static String discoverTvUrl(String apiKey, String since) {
+    static String discoverTvUrl(String apiKey, String since, String until) {
         return API_BASE + "/discover/tv?api_key=" + enc(apiKey)
             + "&with_original_language=ar"
             + "&first_air_date.gte=" + enc(since)
+            + "&first_air_date.lte=" + enc(until)
             + "&sort_by=first_air_date.desc"
             + "&include_null_first_air_dates=false&language=en-US&page=1";
     }
@@ -206,8 +216,9 @@ public class Tmdb {
             if (!fromCache.isEmpty()) return fromCache;
         }
         String since = windowStart(now);
-        String movieJson = httpGet(discoverMovieUrl(apiKey.trim(), since));
-        String tvJson = httpGet(discoverTvUrl(apiKey.trim(), since));
+        String until = windowEnd(now);
+        String movieJson = httpGet(discoverMovieUrl(apiKey.trim(), since, until));
+        String tvJson = httpGet(discoverTvUrl(apiKey.trim(), since, until));
         List<Title> out = mergeLatest(parseDiscover(movieJson, "movie"),
             parseDiscover(tvJson, "tv"));
         if (!out.isEmpty()) {

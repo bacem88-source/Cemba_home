@@ -53,16 +53,18 @@ public class TmdbTest {
         eq("Poster URL empty for blank", Tmdb.posterUrl(""), "");
 
         // ---------- discover URLs ----------
-        String mu = Tmdb.discoverMovieUrl("KEY123", "2026-10-31");
+        String mu = Tmdb.discoverMovieUrl("KEY123", "2026-10-31", "2026-11-30");
         isTrue("Movie URL is TMDB discover", mu.startsWith("https://api.themoviedb.org/3/discover/movie?"));
         isTrue("Movie URL carries the key", mu.contains("api_key=KEY123"));
         isTrue("Movie URL filters Arabic", mu.contains("with_original_language=ar"));
         isTrue("Movie URL filters the last month", mu.contains("primary_release_date.gte=2026-10-31"));
+        isTrue("Movie URL caps at today (no unreleased titles)", mu.contains("primary_release_date.lte=2026-11-30"));
         isTrue("Movie URL sorts newest first", mu.contains("sort_by=primary_release_date.desc"));
-        String tu = Tmdb.discoverTvUrl("KEY123", "2026-10-31");
+        String tu = Tmdb.discoverTvUrl("KEY123", "2026-10-31", "2026-11-30");
         isTrue("TV URL is TMDB discover", tu.startsWith("https://api.themoviedb.org/3/discover/tv?"));
         isTrue("TV URL filters Arabic", tu.contains("with_original_language=ar"));
         isTrue("TV URL filters the last month", tu.contains("first_air_date.gte=2026-10-31"));
+        isTrue("TV URL caps at today (no unreleased titles)", tu.contains("first_air_date.lte=2026-11-30"));
         isTrue("TV URL sorts newest first", tu.contains("sort_by=first_air_date.desc"));
 
         // ---------- parseDiscover: movies ----------
