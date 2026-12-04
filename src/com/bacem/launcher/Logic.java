@@ -284,6 +284,35 @@ public class Logic {
         return "Anniversaire de Jannah";
     }
 
+    /** L'Harmonie December 2026 school events, from the school's
+     *  December newsletter (added Dec 2026), plus back to school
+     *  Mon Jan 4, 2027. French text, shown as a built-in event on
+     *  those days (a saved custom event still wins). Returns "" when
+     *  there is no school event that day. Dec 7 carries two: the
+     *  Scholastic Book Fair opens AND ornament orders are due. */
+    public static String schoolEventText(int year, int month, int day) {
+        if (year == 2026 && month == 12) {
+            if (day == 7) return "Salon du livre Scholastic \u00b7 Ornements \u2014 date limite";
+            if (day == 8 || day == 9 || day == 10) return "Salon du livre Scholastic";
+            if (day == 14) return "Journ\u00e9e pyjama + cin\u00e9ma et popcorn";
+            if (day == 15) return "Jumeaux / groupe \u2014 habillez-vous pareil";
+            if (day == 16) return "Rouge, vert et blanc + spectacle d'hiver";
+            if (day == 17) return "V\u00eatements de sport";
+            if (day == 18) return "Journ\u00e9e chic (or et argent) \u2014 dernier jour avant les vacances";
+            return "";
+        }
+        if (year == 2027 && month == 1 && day == 4) return "Retour \u00e0 l'\u00e9cole";
+        return "";
+    }
+
+    /** Built-in event text for a date: Jannah's birthday (Dec 29)
+     *  or a school event, or "" when neither. A saved custom event
+     *  wins over this in the UI. */
+    public static String builtinEventText(int year, int month, int day) {
+        if (isJannahBirthday(month, day)) return birthdayText();
+        return schoolEventText(year, month, day);
+    }
+
     // v4.56: calendar navigation + custom events (port of tablet v1.13).
     // One anchor date; Week shows the anchor's week (Monday first),
     // Month shows the anchor's month. < > moves a week / a month;
@@ -427,6 +456,8 @@ public class Logic {
             if (h.contains("Summer break")) return "summer";
             return "family";
         }
+        // v1.1: a school-event day shows the school picture.
+        if (schoolEventText(year, month, day).length() > 0) return "school";
         return calendarPicture(dayOfWeek(year, month, day));
     }
 

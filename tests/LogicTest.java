@@ -372,6 +372,24 @@ public class LogicTest {
         eq("August is Summer break", Logic.schoolHolidayName(2027, 8, 20), "Summer break");
         eq("July 2028 is Summer break too", Logic.schoolHolidayName(2028, 7, 4), "Summer break");
         eq("June is NOT Summer break", Logic.schoolHolidayName(2027, 6, 15), null);
+        // v1.1: L'Harmonie December 2026 school events + back to school.
+        eq("Dec 7 2026 is Book Fair + ornament deadline", Logic.schoolEventText(2026, 12, 7), "Salon du livre Scholastic \u00b7 Ornements \u2014 date limite");
+        eq("Dec 8 2026 is Book Fair", Logic.schoolEventText(2026, 12, 8), "Salon du livre Scholastic");
+        eq("Dec 10 2026 is Book Fair", Logic.schoolEventText(2026, 12, 10), "Salon du livre Scholastic");
+        eq("Dec 14 2026 is pajama day", Logic.schoolEventText(2026, 12, 14), "Journ\u00e9e pyjama + cin\u00e9ma et popcorn");
+        eq("Dec 15 2026 is twin dress-up", Logic.schoolEventText(2026, 12, 15), "Jumeaux / groupe \u2014 habillez-vous pareil");
+        eq("Dec 16 2026 is winter show", Logic.schoolEventText(2026, 12, 16), "Rouge, vert et blanc + spectacle d'hiver");
+        eq("Dec 17 2026 is sportswear", Logic.schoolEventText(2026, 12, 17), "V\u00eatements de sport");
+        eq("Dec 18 2026 is chic day", Logic.schoolEventText(2026, 12, 18), "Journ\u00e9e chic (or et argent) \u2014 dernier jour avant les vacances");
+        eq("Jan 4 2027 is back to school", Logic.schoolEventText(2027, 1, 4), "Retour \u00e0 l'\u00e9cole");
+        eq("Dec 3 2026 has no school event (passed)", Logic.schoolEventText(2026, 12, 3), "");
+        eq("Dec 11 2026 has no school event", Logic.schoolEventText(2026, 12, 11), "");
+        eq("Dec 29 builtin event is still the birthday", Logic.builtinEventText(2026, 12, 29), "Anniversaire de Jannah");
+        eq("Dec 16 builtin event is the school event", Logic.builtinEventText(2026, 12, 16), "Rouge, vert et blanc + spectacle d'hiver");
+        eq("A plain day has no builtin event", Logic.builtinEventText(2026, 12, 11), "");
+        eq("Book Fair day gets the school picture", Logic.calendarPictureForDate(2026, 12, 8), "school");
+        eq("Pajama day gets the school picture", Logic.calendarPictureForDate(2026, 12, 14), "school");
+        eq("Back to school gets the school picture", Logic.calendarPictureForDate(2027, 1, 4), "school");
         eq("September is NOT Summer break", Logic.schoolHolidayName(2027, 9, 15), null);
         eq("Summer break gets the beach picture", Logic.calendarPictureForDate(2027, 7, 15), "summer");
         eq("Summer is a valid picture key", Logic.isPictureKey("summer"), true);

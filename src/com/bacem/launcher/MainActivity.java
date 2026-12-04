@@ -4163,7 +4163,7 @@ public class MainActivity extends Activity {
                 // v4.57: the day's event -- a saved event wins; otherwise
                 // Jannah's birthday (Dec 29) shows as a built-in event.
                 final String displayEvent = savedEvent.length() > 0 ? savedEvent
-                        : (Logic.isJannahBirthday(cm, cd) ? Logic.birthdayText() : "");
+                        : Logic.builtinEventText(cy, cm, cd);
                 String picKey = savedEvent.length() > 0 && Logic.isPictureKey(savedPic) ? savedPic
                         : (Logic.isJannahBirthday(cm, cd) ? "cake" : Logic.calendarPictureForDate(cy, cm, cd));
                 final int picRes = calPicRes(picKey);
@@ -4303,7 +4303,7 @@ public class MainActivity extends Activity {
                 // Jannah's birthday cake on Dec 29, else the agreed activity
                 // picture for that weekday / holiday.
                 final String displayEvent = savedEvent.length() > 0 ? savedEvent
-                        : (Logic.isJannahBirthday(cm, cd) ? Logic.birthdayText() : "");
+                        : Logic.builtinEventText(cy, cm, cd);
                 String picKey = savedEvent.length() > 0 && Logic.isPictureKey(savedPic) ? savedPic
                         : (Logic.isJannahBirthday(cm, cd) ? "cake" : Logic.calendarPictureForDate(cy, cm, cd));
                 final int picRes = calPicRes(picKey);
@@ -5855,7 +5855,7 @@ public class MainActivity extends Activity {
     // v3.60: profiles -- Family and Kids. The Kids profile is Kids mode made
     // explicit: its own avatar picture and its own theme, so the home looks
     // different the moment you switch. Family gets his photo and whatever
-    // theme he picked; Kids gets the lion cub avatar and the Kids theme.
+    // theme he picked; Kids gets Jannah's yellow avatar and the Kids theme.
     // v4.54: either profile picture can be replaced with a photo picked
     // from the box (long-press the picture). The picked photo is saved in
     // the app's files (avatar_family.jpg / avatar_kids.jpg) and wins over

@@ -1258,6 +1258,18 @@ public class LiveTvActivity extends Activity {
     // episodes the same way (his report: Conan / Kids Series opens
     // YouTube home instead of the episode). Plain launch opens the
     // video right; Back walks YouTube as before.
+    // v1.1: Back from a YouTube live channel should return to the
+    // Live TV list in one press, not walk through Cobalt's screens.
+    // Cobalt owns its own Back button, so Cemba cannot force it --
+    // the only lever is the launch. NO_HISTORY finishes Cobalt's
+    // MainActivity as soon as the user leaves it, so Back in the
+    // player has no Cobalt screen to go back to and exits to Cemba.
+    // CANDIDATE (Dec 4, 2026): resolving the /live URL to a video ID
+    // was the first idea, but it does not work -- YouTube loads the
+    // live video ID dynamically (the /live page HTML only carries
+    // other videos, no redirect, oEmbed returns Not Found), so there
+    // is no watch URL to open. If Back still walks YouTube on the
+    // box, or a /live channel stops opening, revert this flag.
     boolean tryCobalt(String url) {
         String[] pkgs = { "io.gh.reisxd.tizentube.cobalt", "io.gh.reisxd.tizentube.cobalt.ab" };
         String tv = cobaltTvUrl(url);
@@ -1267,7 +1279,7 @@ public class LiveTvActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(open));
                 i.setComponent(new ComponentName(pk, "dev.cobalt.app.MainActivity"));
                 i.putExtra("url", open);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY);
                 startActivity(i);
                 return true;
             } catch (Exception e) { /* try next */ }
