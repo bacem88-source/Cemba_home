@@ -12,6 +12,9 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.ImageDecoder;
+import android.graphics.Outline;
+import android.graphics.drawable.AnimatedImageDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.tv.TvContract;
@@ -27,6 +30,7 @@ import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -573,6 +577,16 @@ public class MainActivity extends Activity {
 
         avatarIv = new ImageView(this);
         avatarIv.setImageResource(R.drawable.avatar);
+        // v1.1 (2026-12-05, his ask): the picture itself is a CIRCLE, not
+        // a square -- before, only the focus ring was oval and the image
+        // stayed square. Clip the view to an oval outline, so the built-in
+        // picture, the moving avatar and a picked photo all show round.
+        avatarIv.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) {
+                o.setOval(0, 0, v.getWidth(), v.getHeight());
+            }
+        });
+        avatarIv.setClipToOutline(true);
         applyProfileAvatar();
         avatarIv.setScaleType(ImageView.ScaleType.CENTER_CROP);
         LinearLayout.LayoutParams avlp = new LinearLayout.LayoutParams(hdp(56), hdp(56));
@@ -1094,6 +1108,8 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        // v1.1: restart the moving profile avatar (it stops on pause).
+        try { startAvatarAnim(); } catch (Throwable t) {}
         try { applyTabVisibility(); } catch (Throwable t) {}
         // v3.61: if her time ran out while she was inside another app, the
         // go-home already pulled her back -- now show the Time's up box.
@@ -1160,6 +1176,8 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         resumed = false;
+        // v1.1: stop the moving profile avatar while the home is hidden.
+        try { pauseAvatarAnim(); } catch (Throwable t) {}
         try {
             if (kidsMode()) {
                 startService(new Intent(this, KidsTimerService.class)
@@ -5860,13 +5878,55 @@ public class MainActivity extends Activity {
     // from the box (long-press the picture). The picked photo is saved in
     // the app's files (avatar_family.jpg / avatar_kids.jpg) and wins over
     // the built-in picture; delete the file to go back to the built-in one.
+    // v1.1 (2026-12-05, his ask): the profile picture MOVES -- Family
+    // plays his Cemba avatar idle clip (blinks), Kids plays Jannah's
+    // waving clip, both looping in the circle. The clips are small
+    // animated WebPs built from their videos (avatar_anim.webp,
+    // avatar_kids_anim.webp). ImageDecoder needs API 28+ and the
+    // X96mini is API 24, so any failure (old box, bad file) falls
+    // back to the still picture. A picked photo still wins and stays
+    // still (a JPEG cannot move); delete it to get the moving avatar.
+    AnimatedImageDrawable avatarAnim;
     void applyProfileAvatar() {
         if (avatarIv == null) return;
         try {
+            stopAvatarAnim();
             Bitmap custom = loadAvatarBitmap(kidsMode());
             if (custom != null) { avatarIv.setImageBitmap(custom); return; }
+            if (loadAnimatedAvatar()) return;
             avatarIv.setImageResource(kidsMode() ? R.drawable.avatar_kids : R.drawable.avatar);
         } catch (Exception e) {}
+    }
+
+    // v1.1: decode the profile's animated WebP and start it looping.
+    // Returns true when the moving avatar is showing.
+    boolean loadAnimatedAvatar() {
+        try {
+            int res = kidsMode() ? R.drawable.avatar_kids_anim : R.drawable.avatar_anim;
+            ImageDecoder.Source src = ImageDecoder.createSource(getResources(), res);
+            Drawable d = ImageDecoder.decodeDrawable(src);
+            if (!(d instanceof AnimatedImageDrawable)) return false;
+            avatarAnim = (AnimatedImageDrawable) d;
+            avatarAnim.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
+            avatarIv.setImageDrawable(avatarAnim);
+            avatarAnim.start();
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
+    void stopAvatarAnim() {
+        try { if (avatarAnim != null) avatarAnim.stop(); } catch (Throwable t) {}
+        avatarAnim = null;
+    }
+
+    // v1.1: pause keeps the drawable (so resume can restart it); stop
+    // clears it (the drawable is being replaced).
+    void pauseAvatarAnim() {
+        try { if (avatarAnim != null) avatarAnim.stop(); } catch (Throwable t) {}
+    }
+
+    void startAvatarAnim() {
+        try { if (avatarAnim != null && !avatarAnim.isRunning()) avatarAnim.start(); } catch (Throwable t) {}
     }
 
     // v4.54: the picked profile photo for one profile, in the app's files.
