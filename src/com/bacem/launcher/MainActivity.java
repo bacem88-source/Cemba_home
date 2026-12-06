@@ -3754,16 +3754,20 @@ public class MainActivity extends Activity {
     // Remote-friendly TV games first (Crossy Road, Red Ball 4, Beach
     // Buggy, Minion Rush, PAC-MAN), then the learning apps she already
     // uses on her tablet (Starfall, PBS Kids, ABC, ScratchJr -- no Khan
-    // Academy Kids, his call). Tap a game: if it is installed it opens;
-    // Play Store search for it opens so he can install it. Package
-    // names are best-effort -- the Play Store search works even if one
-    // is wrong, and installed games are found by package.
+    // Academy Kids, his call). RetroArch (his call 2026-12-06) is the
+    // emulator for his classic arcade fighters (Street Fighter, Mortal
+    // Kombat) -- it opens empty until he adds games to it. Tap a game:
+    // if it is installed it opens; Play Store search for it opens so he
+    // can install it. Package names are best-effort -- the Play Store
+    // search works even if one is wrong, and installed games are found
+    // by package.
     static final String[][] KIDS_GAMES = {
         { "Crossy Road", "com.yodo1.crossyroad", "Hop across roads and rivers - remote friendly" },
         { "Red Ball 4", "com.FDGEntertainment.redball4", "Roll and jump platformer" },
         { "Beach Buggy Racing", "com.vectorunit.cobalt", "Kart racing - remote friendly" },
         { "Minion Rush", "com.gameloft.android.ANMP.GloftDMHM", "Endless runner - Despicable Me" },
         { "PAC-MAN 256", "com.bandainamcoent.pacman256", "Arcade maze game" },
+        { "RetroArch", "com.retroarch", "Classic arcade games - Street Fighter, Mortal Kombat" },
         { "Starfall", "com.starfall.starfall", "Learn to read" },
         { "PBS Kids Games", "org.pbskids.gamesapp", "Games with PBS characters - free" },
         { "Duolingo ABC", "com.duolingo.abc", "Learn to read - ABC" },
@@ -3777,12 +3781,19 @@ public class MainActivity extends Activity {
 
     boolean kidsGamesPanelFilled = false;
     LinearLayout kidsGamesPanel;
-    View firstKidsGameRow = null;
+    View firstKidsGameCircle = null;
+    static final int GAMES_PER_ROW = 5;
 
+    // v1.1 (2026-12-06, his call): Games is a GRID with pictures, not a
+    // text list -- 5 circles per row, each showing the game's own icon
+    // when installed (a coloured initial when not installed, same as the
+    // app circles). Tap opens the game, or the Play Store if it is not
+    // installed. D-pad Up/Down moves one row (gridNeighbour, like the
+    // Apps panel grid).
     void fillKidsGamesPanel() {
         if (kidsGamesPanel == null) return;
         kidsGamesPanel.removeAllViews();
-        firstKidsGameRow = null;
+        firstKidsGameCircle = null;
         TextView title = new TextView(this);
         title.setText("Games");
         title.setTextColor(Color.WHITE);
@@ -3796,40 +3807,104 @@ public class MainActivity extends Activity {
         hint.setTextSize(16);
         hint.setPadding(dp(16), dp(0), dp(16), dp(12));
         kidsGamesPanel.addView(hint);
+        LinearLayout row = null;
         for (int i = 0; i < KIDS_GAMES.length; i++) {
-            final String gname = KIDS_GAMES[i][0];
-            final String gpkg = KIDS_GAMES[i][1];
-            final String gdesc = KIDS_GAMES[i][2];
-            final boolean installed = isPkgInstalled(gpkg);
-            String label = gname + (installed ? "" : "  (not installed)");
-            // v1.1 fix: remember the first row so Down from the panel
-            // can focus it (see the OnKeyListener below).
-            int before = kidsGamesPanel.getChildCount();
-            panelRow(kidsGamesPanel, label, gdesc, new Runnable() {
-                @Override public void run() { openKidsGame(gname, gpkg); }
-            });
-            if (firstKidsGameRow == null && kidsGamesPanel.getChildCount() > before) {
-                firstKidsGameRow = kidsGamesPanel.getChildAt(before);
+            if (i % GAMES_PER_ROW == 0) {
+                row = newRow();
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+                rlp.topMargin = dp(14);
+                kidsGamesPanel.addView(row, rlp);
             }
+            View cell = gameCell(KIDS_GAMES[i][0], KIDS_GAMES[i][1]);
+            row.addView(cell);
+            // The focusable view is the circle (child 0 of the cell),
+            // not the cell itself.
+            if (firstKidsGameCircle == null) firstKidsGameCircle = ((LinearLayout) cell).getChildAt(0);
         }
         // v1.1 fix: the panel itself takes focus when it opens
         // (showPanel), and a focused container's children are NOT
         // reachable by D-pad -- they sit inside the panel's rect, so
         // Android's focus search never picks them. Same trap the
         // Calendar panel hit (v4.57) and the Apps panel (v4.34): catch
-        // Down on the panel and send it to the first game row; Up stays
+        // Down on the panel and send it to the first game cell; Up stays
         // put. Without this, Up/Down do nothing in the Games tab.
         kidsGamesPanel.setOnKeyListener(new View.OnKeyListener() {
             @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
                 if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
                 if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    if (firstKidsGameRow != null) { firstKidsGameRow.requestFocus(); return true; }
+                    if (firstKidsGameCircle != null) { firstKidsGameCircle.requestFocus(); return true; }
                     return false;
                 }
                 if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
                 return false;
             }
         });
+    }
+
+    // One game cell for the Games grid: a big circle with the game's own
+    // picture (its app icon when installed, first letter when not) and
+    // its name below. Tap opens the game, or the Play Store when it is
+    // not installed (openKidsGame).
+    View gameCell(final String gname, final String gpkg) {
+        final LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        final FrameLayout circle = new FrameLayout(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        int hc = Math.abs(gpkg.hashCode());
+        g.setColor(CIRCLE_COLORS[hc % CIRCLE_COLORS.length]);
+        circle.setBackground(g);
+        Drawable icon = null;
+        try { icon = getPackageManager().getApplicationIcon(gpkg); } catch (Exception e) { icon = null; }
+        if (icon != null) {
+            ImageView iv = new ImageView(this);
+            iv.setImageDrawable(icon);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
+            });
+            iv.setClipToOutline(true);
+            circle.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            TextView letter = new TextView(this);
+            letter.setText(gname.length() > 0 ? gname.substring(0, 1).toUpperCase(Locale.getDefault()) : "?");
+            letter.setTextColor(Color.WHITE);
+            letter.setTextSize(hsp(30));
+            letter.setGravity(Gravity.CENTER);
+            circle.addView(letter, new FrameLayout.LayoutParams(-1, -1));
+        }
+        circle.setContentDescription(gname);
+        focusableOval(circle);
+        // Grid navigation: Down/Up moves exactly one row, like the Apps
+        // panel grid (v4.33) -- Android's default focus search jumps
+        // Down straight to the last cell instead of the row below.
+        circle.setOnKeyListener(new View.OnKeyListener() {
+            @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
+                if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
+                if (keyCode != KeyEvent.KEYCODE_DPAD_DOWN && keyCode != KeyEvent.KEYCODE_DPAD_UP) return false;
+                View target = gridNeighbour(v, keyCode == KeyEvent.KEYCODE_DPAD_DOWN ? GAMES_PER_ROW : -GAMES_PER_ROW);
+                if (target != null) { target.requestFocus(); return true; }
+                return true; // first/last row: stay, never jump to the end
+            }
+        });
+        circle.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openKidsGame(gname, gpkg); }
+        });
+        cell.addView(circle, new LinearLayout.LayoutParams(hdp(92), hdp(92)));
+        TextView lab = new TextView(this);
+        lab.setText(gname);
+        lab.setTextColor(Color.rgb(232, 232, 236));
+        lab.setTextSize(hsp(14));
+        lab.setGravity(Gravity.CENTER);
+        lab.setMaxLines(1);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(hdp(110), -2);
+        llp.topMargin = hdp(7);
+        cell.addView(lab, llp);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.rightMargin = hdp(16);
+        cell.setLayoutParams(clp);
+        return cell;
     }
 
     boolean isPkgInstalled(String pkg) {
