@@ -5111,7 +5111,6 @@ public class MainActivity extends Activity {
         // query if the home row has never loaded (first seconds after
         // startup).
         List<AppItem> all = lastApps.isEmpty() ? queryApps() : lastApps;
-        Set<String> hidden = csvSet("hidden_apps");
         Set<String> kids = kidsMode() ? csvSet("kids_apps") : null;
         // Play Store first (the shortcut he asked for).
         List<AppItem> ordered = new ArrayList<AppItem>();
@@ -5128,9 +5127,12 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception e) {}
         }
+        // v1.1 (2026-12-06, his call): the Apps tab shows ALL apps -- hiding
+        // only hides from the home "Your apps" row, never from here, so a
+        // hidden app can always be found and shown again (tap it -> "Show
+        // app"). The home row (loadApps) still skips hidden_apps.
         for (AppItem ai : all) {
             if (store != null && ai == store) continue;
-            if (hidden.contains(ai.comp.getPackageName())) continue;
             if (kids != null && !kids.contains(ai.comp.getPackageName())) continue;
             ordered.add(ai);
         }
