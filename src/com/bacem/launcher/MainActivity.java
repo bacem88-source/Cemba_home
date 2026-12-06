@@ -3754,20 +3754,19 @@ public class MainActivity extends Activity {
     // Remote-friendly TV games first (Crossy Road, Red Ball 4, Beach
     // Buggy, Minion Rush, PAC-MAN), then the learning apps she already
     // uses on her tablet (Starfall, PBS Kids, ABC, ScratchJr -- no Khan
-    // Academy Kids, his call). RetroArch (his call 2026-12-06) is the
-    // emulator for his classic arcade fighters (Street Fighter, Mortal
-    // Kombat) -- it opens empty until he adds games to it. Tap a game:
-    // if it is installed it opens; Play Store search for it opens so he
-    // can install it. Package names are best-effort -- the Play Store
-    // search works even if one is wrong, and installed games are found
-    // by package.
+    // Academy Kids, his call). Tap a game: if it is installed it opens;
+    // Play Store search for it opens so he can install it. Package
+    // names are best-effort -- the Play Store search works even if one
+    // is wrong, and installed games are found by package. RetroArch was
+    // added 2026-12-06 and removed the same day (his "cancel that"):
+    // its games can't come from the Play Store, so it can't work for
+    // him that way.
     static final String[][] KIDS_GAMES = {
         { "Crossy Road", "com.yodo1.crossyroad", "Hop across roads and rivers - remote friendly" },
         { "Red Ball 4", "com.FDGEntertainment.redball4", "Roll and jump platformer" },
         { "Beach Buggy Racing", "com.vectorunit.cobalt", "Kart racing - remote friendly" },
         { "Minion Rush", "com.gameloft.android.ANMP.GloftDMHM", "Endless runner - Despicable Me" },
         { "PAC-MAN 256", "com.bandainamcoent.pacman256", "Arcade maze game" },
-        { "RetroArch", "com.retroarch", "Classic arcade games - Street Fighter, Mortal Kombat" },
         { "Starfall", "com.starfall.starfall", "Learn to read" },
         { "PBS Kids Games", "org.pbskids.gamesapp", "Games with PBS characters - free" },
         { "Duolingo ABC", "com.duolingo.abc", "Learn to read - ABC" },
