@@ -92,9 +92,10 @@ public class MainActivity extends Activity {
     TextView clockTv, weatherTv, dateTv, headlineTv, clubLineTv, sublineTv;
     // v1.1: header logo pills (his ask 2026-12-11) -- small Wi-Fi +
     // Bluetooth icons replacing the Wi-Fi text pill. The tints are the
-    // state at a glance: white when on/connected, dim when off.
+    // state at a glance: Wi-Fi green when connected, Bluetooth blue when
+    // on, grey when off (his ask 2026-12-11).
     ImageView wifiIv, btIv;
-    int wifiIconTint = Color.WHITE, btIconTint = Color.WHITE;
+    int wifiIconTint = Color.rgb(96, 210, 130), btIconTint = Color.rgb(0, 130, 252);
     boolean btHasAdapter = false;
     // v1.1: header corner block (his ask 2026-11-30) -- weather icon +
     // temperature + city, divider, then the clock + date. Tapping it opens
@@ -732,12 +733,14 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
         plp.topMargin = hdp(4);
         col.addView(pills, plp);
-        // v1.1: icon state tints. Wi-Fi white when connected to a known
-        // network, dim when not -- the same read the old text pill used
-        // (SSID, "unknown" means not connected). Bluetooth white when on,
-        // dim when off -- Settings.Global read, no permission needed, same
-        // as the Settings > Box row. No adapter at all (X96mini) -> the
-        // pill is hidden, not dimmed.
+        // v1.1: icon state tints (his ask 2026-12-11). Wi-Fi green when
+        // connected to a known network, grey when not -- the same read
+        // the old text pill used (SSID, "unknown" means not connected).
+        // The green is the old dot green, rgb(96, 210, 130). Bluetooth
+        // blue when on, grey when off -- Settings.Global read, no
+        // permission needed, same as the Settings > Box row. The blue is
+        // the Bluetooth brand blue, rgb(0, 130, 252). No adapter at all
+        // (X96mini) -> the pill is hidden, not dimmed.
         wifiIconTint = 0x66FFFFFF;
         try {
             android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager)
@@ -747,7 +750,7 @@ public class MainActivity extends Activity {
                 if (ssid != null) {
                     ssid = ssid.replace("\"", "");
                     if (ssid.length() > 0 && !ssid.toLowerCase(Locale.getDefault()).contains("unknown")) {
-                        wifiIconTint = Color.WHITE;
+                        wifiIconTint = Color.rgb(96, 210, 130);
                     }
                 }
             }
@@ -757,7 +760,7 @@ public class MainActivity extends Activity {
         try {
             btHasAdapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter() != null;
             if (btHasAdapter && android.provider.Settings.Global.getInt(getContentResolver(), "bluetooth_on", 0) == 1) {
-                btIconTint = Color.WHITE;
+                btIconTint = Color.rgb(0, 130, 252);
             }
         } catch (Exception e) { /* dim */ }
         if (!btHasAdapter && btIv != null) btIv.setVisibility(View.GONE);
@@ -5635,8 +5638,8 @@ public class MainActivity extends Activity {
         return iv;
     }
 
-    // v1.1: re-apply the Wi-Fi / Bluetooth state tints (white when
-    // on/connected, dim when off) after a focus change restores them.
+    // v1.1: re-apply the Wi-Fi / Bluetooth state tints (green/blue when
+    // on, grey when off) after a focus change restores them.
     void refreshIconTints() {
         if (wifiIv != null) wifiIv.setColorFilter(wifiIconTint);
         if (btIv != null) btIv.setColorFilter(btIconTint);

@@ -1,3 +1,8 @@
+<!-- v1.1 (2026-12-11): the real Bluetooth logo, the bind rune of
+     H and B: an upper-right triangle and a lower-left triangle sharing
+     the centre, with a vertical stroke through them. The first version
+     was a plain diamond with a line, which did not read as Bluetooth.
+     (XML comments cannot contain a double hyphen.) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,5 +13,5 @@
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M12,3 L19,12 L12,21 M12,3 L5,12 L12,21 M12,3 L12,21"/>
+        android:pathData="M12,3 L19,12 L12,12 M12,21 L5,12 L12,12 M12,3 L12,21"/>
 </vector>
