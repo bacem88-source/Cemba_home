@@ -1044,9 +1044,14 @@ public class MainActivity extends Activity {
         // v1.1 (2026-11-30, his ask): Wi-Fi + Settings stay in the same
         // line as the other tabs, but pushed to the FAR RIGHT edge, like
         // Tizen -- a weighted spacer pushes them there.
+        // v1.1 (2026-12-11, his photo): the spacer was at index 7, BEFORE
+        // Apps, so Apps ended up on the right with Wi-Fi and Settings.
+        // Apps is a nav tab -- it belongs with the other tabs on the
+        // left. Spacer goes at index 8, after Apps, so only Wi-Fi,
+        // Bluetooth and Settings are pushed right.
         pillSpacer = new View(this);
         pillSpacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-        pills.addView(pillSpacer, 7);
+        pills.addView(pillSpacer, 8);
         applyTheme(getSharedPreferences("ui", MODE_PRIVATE).getString("theme", "gold"), false);
         refreshNav();
         // v3.50: the pills stay in the home column (photo layout) -- they are
