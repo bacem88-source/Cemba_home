@@ -89,7 +89,13 @@ import java.util.Set;
 public class MainActivity extends Activity {
     static final String GRANT_CMD = "pm grant com.bacem.launcher android.permission.READ_TV_LISTINGS";
     LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow, arabicRow;
-    TextView clockTv, weatherTv, dateTv, wifiTv, headlineTv, clubLineTv, sublineTv;
+    TextView clockTv, weatherTv, dateTv, headlineTv, clubLineTv, sublineTv;
+    // v1.1: header logo pills (his ask 2026-12-11) -- small Wi-Fi +
+    // Bluetooth icons replacing the Wi-Fi text pill. The tints are the
+    // state at a glance: white when on/connected, dim when off.
+    ImageView wifiIv, btIv;
+    int wifiIconTint = Color.WHITE, btIconTint = Color.WHITE;
+    boolean btHasAdapter = false;
     // v1.1: header corner block (his ask 2026-11-30) -- weather icon +
     // temperature + city, divider, then the clock + date. Tapping it opens
     // the full forecast (WeatherActivity). Replaces the Weather widget card.
@@ -694,28 +700,45 @@ public class MainActivity extends Activity {
         pills = new LinearLayout(this);
         pills.setOrientation(LinearLayout.HORIZONTAL);
         pills.setGravity(Gravity.LEFT);
-        wifiTv = pill("Wi-Fi");
-        // v3.52: Wi-Fi + Settings sit slightly right of the nav pills,
-        // in the same line as the other tabs (his ask 2026-11-30).
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-2, -2);
+        // v1.1 (2026-12-11, his ask): the Wi-Fi text pill is gone -- two
+        // small logo pills instead, Wi-Fi + Bluetooth, in the same spot
+        // (right of the nav pills, pushed by the spacer). Same 6dp gaps
+        // as the other pills, so Wi-Fi and Settings no longer touch (his
+        // photo 2026-12-11): Wi-Fi keeps the 24dp group separation on its
+        // left, Bluetooth sits 6dp after it, Settings 6dp after that.
+        // v4.05 had removed the old Bluetooth pill (it could not open the
+        // Bluetooth page on this box); this one uses the same intent as
+        // the Settings > Box Bluetooth row, which does open it.
+        wifiIv = iconPill(R.drawable.ic_wifi, "Wi-Fi", new Runnable() { @Override public void run() {
+            try { startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { toast("Wi-Fi settings not available"); }
+        } });
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(hdp(28), hdp(28));
         wlp.leftMargin = hdp(24);
-        wifiTv.setLayoutParams(wlp);
-        wifiTv.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                try { startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-                catch (Exception e) { toast("Wi-Fi settings not available"); }
-            }
-        });
-        pills.addView(wifiTv);
-        // v4.05 (his ask 2026-11-14): Bluetooth pill REMOVED from the
-        // home header. Bluetooth is now only in Settings > Box (v4.02 row),
-        // which is the way to open Bluetooth settings and turn it on.
+        wlp.rightMargin = hdp(6);
+        wifiIv.setLayoutParams(wlp);
+        pills.addView(wifiIv);
+        btIv = iconPill(R.drawable.ic_bluetooth, "Bluetooth", new Runnable() { @Override public void run() {
+            try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { toast("Bluetooth settings not available"); }
+        } });
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(hdp(28), hdp(28));
+        blp.rightMargin = hdp(6);
+        btIv.setLayoutParams(blp);
+        pills.addView(btIv);
         navSettings = navPill(t("settings"), new Runnable() { @Override public void run() { openSettingsPanel(); } });
         pills.addView(navSettings);
         col.addView(header);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
         plp.topMargin = hdp(4);
         col.addView(pills, plp);
+        // v1.1: icon state tints. Wi-Fi white when connected to a known
+        // network, dim when not -- the same read the old text pill used
+        // (SSID, "unknown" means not connected). Bluetooth white when on,
+        // dim when off -- Settings.Global read, no permission needed, same
+        // as the Settings > Box row. No adapter at all (X96mini) -> the
+        // pill is hidden, not dimmed.
+        wifiIconTint = 0x66FFFFFF;
         try {
             android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager)
                 getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE);
@@ -724,18 +747,21 @@ public class MainActivity extends Activity {
                 if (ssid != null) {
                     ssid = ssid.replace("\"", "");
                     if (ssid.length() > 0 && !ssid.toLowerCase(Locale.getDefault()).contains("unknown")) {
-                        android.text.SpannableString sstr = new android.text.SpannableString("\u25CF " + ssid);
-                        sstr.setSpan(new android.text.style.ForegroundColorSpan(Color.rgb(96, 210, 130)), 0, 1, 0);
-                        wifiTv.setText(sstr);
+                        wifiIconTint = Color.WHITE;
                     }
                 }
             }
-        } catch (Exception e) { /* keep "Wi-Fi" */ }
-        if (wifiTv != null && "Wi-Fi".equals(String.valueOf(wifiTv.getText()))) {
-            android.text.SpannableString dstr = new android.text.SpannableString("\u25CF Wi-Fi");
-            dstr.setSpan(new android.text.style.ForegroundColorSpan(Color.rgb(96, 210, 130)), 0, 1, 0);
-            wifiTv.setText(dstr);
-        }
+        } catch (Exception e) { /* dim: not connected */ }
+        btIconTint = 0x66FFFFFF;
+        btHasAdapter = false;
+        try {
+            btHasAdapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter() != null;
+            if (btHasAdapter && android.provider.Settings.Global.getInt(getContentResolver(), "bluetooth_on", 0) == 1) {
+                btIconTint = Color.WHITE;
+            }
+        } catch (Exception e) { /* dim */ }
+        if (!btHasAdapter && btIv != null) btIv.setVisibility(View.GONE);
+        refreshIconTints();
 
         // v3.42 hero themes: small club line above the headline (MorphTV style).
         clubLineTv = new TextView(this);
@@ -5556,6 +5582,61 @@ public class MainActivity extends Activity {
         return t;
     }
 
+    // v1.1 (2026-12-11, his ask): small icon-only pill for the header row
+    // (Wi-Fi + Bluetooth logos, replacing the Wi-Fi text pill). Same dark
+    // rounded background and accent fill on focus as pill(), but the icon
+    // is 18dp inside a 28dp square -- the same height as a text pill, so
+    // the row stays even and the logos stay small, as he asked. Works on
+    // every box the launcher runs on (Xiaomi API 34, N5 Max API 28,
+    // X96mini API 24): the icons are vector drawables (native since
+    // API 21), no new permission, no hardware assumptions -- the
+    // Bluetooth pill is hidden outright when the box has no adapter.
+    ImageView iconPill(int res, String desc, final Runnable act) {
+        final ImageView iv = new ImageView(this);
+        iv.setImageResource(res);
+        iv.setContentDescription(desc);
+        iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        iv.setPadding(hdp(5), hdp(5), hdp(5), hdp(5));
+        final GradientDrawable g = new GradientDrawable();
+        g.setColor(0xA60E121C);
+        g.setCornerRadius(hdp(14));
+        g.setStroke(hdp(1), 0x6EFFFFFF);
+        iv.setBackground(g);
+        iv.setFocusable(true);
+        iv.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override public void onFocusChange(View v, boolean has) {
+                if (has) {
+                    g.setColor(accent);
+                    g.setStroke(hdp(1), accent);
+                    iv.setColorFilter(accentText());
+                    v.animate().scaleX(1.06f).scaleY(1.06f).setDuration(110).start();
+                } else {
+                    g.setColor(0xA60E121C);
+                    g.setStroke(hdp(1), 0x6EFFFFFF);
+                    refreshIconTints();
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(110).start();
+                }
+                if (has) {
+                    CharSequence cd = v.getContentDescription();
+                    if (cd != null && headlineTv != null && !heroTheme()) headlineTv.setText(cd);
+                }
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(hdp(28), hdp(28));
+        iv.setLayoutParams(lp);
+        iv.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { act.run(); }
+        });
+        return iv;
+    }
+
+    // v1.1: re-apply the Wi-Fi / Bluetooth state tints (white when
+    // on/connected, dim when off) after a focus change restores them.
+    void refreshIconTints() {
+        if (wifiIv != null) wifiIv.setColorFilter(wifiIconTint);
+        if (btIv != null) btIv.setColorFilter(btIconTint);
+    }
+
     // v3.58: section labels are smaller too (28sp was shouting) -- a compact
     // header, not a second title.
     TextView label(String s) {
@@ -6243,7 +6324,8 @@ public class MainActivity extends Activity {
         // Family had the HDMI stick tab (removed 2026-11-29).
         setPillVis(navGames, kids);
         setPillVis(navApps, !kids);
-        setPillVis(wifiTv, !kids);
+        setPillVis(wifiIv, !kids);
+        setPillVis(btIv, !kids && btHasAdapter);
         setPillVis(navSettings, !kids);
         setPillVis(pillSpacer, !kids);
         showHome();
