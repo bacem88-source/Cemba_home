@@ -160,6 +160,8 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -187,7 +189,12 @@ public class KidsTimerService extends Service {
     static final String ALARM_CHANNEL_ID = "kids_timer_alarm";
     static final int NOTIF_ID = 77;
     static final int ALARM_NOTIF_ID = 78;
-    static final long CHECK_MS = 30000L;
+    // v1.1 (2026-12-11): 5s, not 30s. The Kids app blocker must catch a
+    // non-Kids app within seconds of it opening, not half a minute in.
+    // The tick is cheap (one prefs-file read + one UsageStats query) and
+    // the service only runs while Kids mode is on, on a box on mains
+    // power. Time-up detection gets faster too, as a side effect.
+    static final long CHECK_MS = 5000L;
     public static final String ACTION_HIDE_OVERLAY = "com.bacem.launcher.HIDE_TIMEUP_OVERLAY";
     public static final String ACTION_HOME_PAUSED = "com.bacem.launcher.HOME_PAUSED";
 
@@ -250,6 +257,19 @@ public class KidsTimerService extends Service {
                     TimerPrefs p = readTimerPrefs();
                     if (isTimeUp(p)) {
                         bringHome(p);
+                    } else if (p.kidsMode && p.blockerOn) {
+                        // v1.1: Kids app blocker -- a non-Kids app in front
+                        // gets covered and pulled home, even with time left.
+                        // When the home is already in front, or an allowed
+                        // app is, the overlay comes down.
+                        String fg = foregroundPkg();
+                        if (fg != null && Logic.isBlockerTarget(fg, allowedSet(p))) {
+                            blockApp(fg, p);
+                        } else {
+                            removeOverlay();
+                            cancelAlarmNotification();
+                            abandonAudioFocus();
+                        }
                     } else {
                         removeOverlay();
                         cancelAlarmNotification();
@@ -313,6 +333,7 @@ public class KidsTimerService extends Service {
     // defaults (kidsMode false), so the timer just does nothing.
     static class TimerPrefs {
         boolean kidsMode;
+        boolean blockerOn;
         String bedtime = "";
         int limitMin;
         String usedDate = "";
@@ -350,6 +371,7 @@ public class KidsTimerService extends Service {
                 String v = p.getAttributeValue(null, "value");
                 if (v == null) continue;
                 if (tag.equals("boolean") && name.equals("kids_mode")) r.kidsMode = Boolean.parseBoolean(v);
+                else if (tag.equals("boolean") && name.equals("kids_blocker")) r.blockerOn = Boolean.parseBoolean(v);
                 else if (tag.equals("int") && name.equals("kids_limit_min")) r.limitMin = Integer.parseInt(v);
                 else if (tag.equals("int") && name.equals("kids_used_min")) r.usedMin = Integer.parseInt(v);
                 else if (tag.equals("long") && name.equals("kids_session_start")) r.sessionStart = Long.parseLong(v);
@@ -389,6 +411,65 @@ public class KidsTimerService extends Service {
 
     boolean timeUp() {
         return isTimeUp(readTimerPrefs());
+    }
+
+    // v1.1: the parent-picked Kids apps, as a set, for the blocker check.
+    static Set<String> allowedSet(TimerPrefs p) {
+        Set<String> s = new HashSet<String>();
+        if (p != null && p.kidsApps != null && p.kidsApps.length() > 0) {
+            for (String part : p.kidsApps.split(",")) {
+                String pkg = part.trim();
+                if (pkg.length() > 0) s.add(pkg);
+            }
+        }
+        return s;
+    }
+
+    // v1.1: which app is in front right now, via UsageStats. The last
+    // MOVE_TO_FOREGROUND event is the current foreground app. Returns
+    // null without the Usage-access permission (queryEvents gives
+    // nothing then) or on any error -- the blocker then stays inert
+    // instead of blocking blindly. This is why the accessibility route
+    // is not used: the box strips Cemba Power, so UsageStats is the
+    // only foreground signal left on it.
+    String foregroundPkg() {
+        try {
+            UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
+            if (usm == null) return null;
+            long now = System.currentTimeMillis();
+            UsageEvents evts = usm.queryEvents(now - 60000L, now);
+            if (evts == null) return null;
+            String fg = null;
+            while (evts.hasNextEvent()) {
+                UsageEvents.Event e = new UsageEvents.Event();
+                evts.getNextEvent(e);
+                if (e.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) fg = e.getPackageName();
+            }
+            return fg;
+        } catch (Throwable t) { return null; }
+    }
+
+    // v1.1: Kids app blocker -- a non-Kids app is in front. Cover it
+    // with the "Not for kids" overlay, stop its sound, and pull the
+    // home forward. If the overlay is already up, a previous block is
+    // already handling it, so do nothing (no repeated home launches).
+    // The blocked app is killed once the home is in front, like the
+    // time-up path does. No alarm notification here: its text says
+    // "Time's up", which is the wrong message for a blocked app.
+    void blockApp(final String pkg, TimerPrefs p) {
+        if (overlayView != null) return;
+        stopPlayback();
+        showOverlayIfNeeded("Not for kids", "This app is not allowed in Kids.");
+        launchMainActivity();
+        handler.postDelayed(new Runnable() {
+            @Override public void run() {
+                try {
+                    ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+                    if (am != null && pkg != null && pkg.length() > 0
+                            && !getPackageName().equals(pkg)) am.killBackgroundProcesses(pkg);
+                } catch (Throwable t) { /* ignore */ }
+            }
+        }, 1200L);
     }
 
     void stopPlayback() {
@@ -437,7 +518,10 @@ public class KidsTimerService extends Service {
         } catch (Exception e) { /* ignore */ }
     }
 
-    void showOverlayIfNeeded() {
+    // v1.1: the overlay now takes its title and message -- the time-up
+    // blocker and the Kids app blocker share this one overlay slot, so
+    // whichever shows first stays until the home comes forward.
+    void showOverlayIfNeeded(String titleText, String msgText) {
         if (homeVisible || overlayView != null) return;
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return;
         try {
@@ -472,7 +556,7 @@ public class KidsTimerService extends Service {
             card.setBackground(cardBg);
 
             TextView title = new TextView(this);
-            title.setText("Time's up");
+            title.setText(titleText);
             title.setTextColor(Color.WHITE);
             title.setTextSize(34f);
             title.setTypeface(null, Typeface.BOLD);
@@ -480,7 +564,7 @@ public class KidsTimerService extends Service {
             card.addView(title);
 
             TextView msg = new TextView(this);
-            msg.setText("Ask a grown-up to continue.");
+            msg.setText(msgText);
             msg.setTextColor(0xFFD0D8E8);
             msg.setTextSize(20f);
             msg.setGravity(Gravity.CENTER);
@@ -578,7 +662,7 @@ public class KidsTimerService extends Service {
 
     void bringHome(TimerPrefs p) {
         stopPlayback();
-        showOverlayIfNeeded();
+        showOverlayIfNeeded("Time's up", "Ask a grown-up to continue.");
         launchMainActivity();
         if (!homeVisible) sendFullScreenAlarmNotification();
         killKidsApps(p);

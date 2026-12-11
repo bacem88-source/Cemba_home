@@ -434,6 +434,42 @@ public class LogicTest {
            Logic.visibleSidebarRows(lv, gp, gid, par, allOpen, -1)[0], 0);
         eq("First Kids row is the Kids header",
            Logic.visibleSidebarRows(lv, gp, gid, par, allOpen, 4)[0], 21);
+        // v1.1: Kids app blocker -- true means block this package.
+        // The parent-picked set holds the apps he allowed in Kids.
+        java.util.Set<String> allowed = new java.util.HashSet<String>();
+        allowed.add("com.google.android.apps.youtube.kids");
+        allowed.add("io.gh.reisxd.tizentube.cobalt");
+        allowed.add("com.netflix.ninja");
+        eq("Netflix in the allowed set is not blocked",
+           Logic.isBlockerTarget("com.netflix.ninja", allowed), false);
+        eq("Netflix NOT in the allowed set is blocked",
+           Logic.isBlockerTarget("com.netflix.ninja", new java.util.HashSet<String>()), true);
+        eq("Tubi is blocked",
+           Logic.isBlockerTarget("com.tubitv", allowed), true);
+        eq("SmartTube is blocked (music row is hidden in Kids)",
+           Logic.isBlockerTarget("org.smarttube.stable", allowed), true);
+        eq("Cemba itself is never blocked",
+           Logic.isBlockerTarget("com.bacem.launcher", allowed), false);
+        eq("Play Store is never blocked (Apps tab offers it in Kids)",
+           Logic.isBlockerTarget("com.android.vending", allowed), false);
+        eq("Official YouTube TV is never blocked (Kids Live TV opens it)",
+           Logic.isBlockerTarget("com.google.android.youtube.tv", allowed), false);
+        eq("YouTube Kids is never blocked",
+           Logic.isBlockerTarget("com.google.android.apps.youtube.kids", allowed), false);
+        eq("Cobalt is never blocked (Kids song/cartoon searches)",
+           Logic.isBlockerTarget("io.gh.reisxd.tizentube.cobalt", allowed), false);
+        eq("A Kids game is never blocked (Games grid is hardcoded)",
+           Logic.isBlockerTarget("com.yodo1.crossyroad", allowed), false);
+        eq("System UI is never blocked",
+           Logic.isBlockerTarget("com.android.systemui", allowed), false);
+        eq("Keyboard is never blocked",
+           Logic.isBlockerTarget("com.google.android.inputmethod.latin", allowed), false);
+        eq("TV Settings is never blocked (Usage-access screen lives there)",
+           Logic.isBlockerTarget("com.android.tv.settings", allowed), false);
+        eq("Empty package is never blocked",
+           Logic.isBlockerTarget("", allowed), false);
+        eq("Null package is never blocked",
+           Logic.isBlockerTarget(null, allowed), false);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

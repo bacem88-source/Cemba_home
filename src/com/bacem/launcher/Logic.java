@@ -1123,4 +1123,52 @@ public class Logic {
         for (int i = 0; i < out.size(); i++) r[i] = out.get(i);
         return r;
     }
+
+    // v1.1 (2026-12-11, his ask): Kids app blocker -- when the box is in
+    // the Kids profile, only the Kids apps may run. Anything else that
+    // comes to the foreground (a remote shortcut button, voice, a
+    // notification) is blocked. Pure so it is unit-tested: true means
+    // block this package. The allow-list is the parent-picked kids_apps
+    // plus the packages Cemba's own Kids UI opens itself -- if those
+    // were blocked, tapping a Kids card would be blocked too. Cemba
+    // itself, the Play Store (the Apps tab offers it first in Kids
+    // mode), the official YouTube app (Kids Live TV channels open
+    // there, v4.44), YouTube Kids, Cobalt (Kids song/cartoon searches
+    // and Watching cards) and the nine Kids games (the Games grid is
+    // hardcoded, not filtered by kids_apps) are always allowed. System
+    // UI, the keyboard and Settings are exempt too: the Usage-access
+    // permission screen lives in Settings, and the blocker must never
+    // cover the very screen that turns it on. SmartTube is NOT exempt
+    // -- the music row is hidden in Kids mode, so nothing in Kids
+    // opens it; a remote button opening it gets blocked.
+    public static final String[] BLOCKER_ALWAYS_ALLOWED = {
+        "com.bacem.launcher",
+        "com.android.vending",
+        "com.google.android.youtube.tv",
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube.kids",
+        "io.gh.reisxd.tizentube.cobalt",
+        "io.gh.reisxd.tizentube.cobalt.ab",
+        "com.yodo1.crossyroad",
+        "com.FDGEntertainment.redball4",
+        "com.vectorunit.cobalt",
+        "com.gameloft.android.ANMP.GloftDMHM",
+        "com.bandainamcoent.pacman256",
+        "com.starfall.starfall",
+        "org.pbskids.gamesapp",
+        "com.duolingo.abc",
+        "org.scratchjr.android",
+        "com.android.systemui",
+        "com.google.android.inputmethod.latin",
+        "com.android.inputmethod.latin",
+        "com.android.tv.settings",
+        "com.android.settings"
+    };
+
+    public static boolean isBlockerTarget(String pkg, java.util.Set<String> allowed) {
+        if (pkg == null || pkg.length() == 0) return false;
+        if (allowed != null && allowed.contains(pkg)) return false;
+        for (String a : BLOCKER_ALWAYS_ALLOWED) if (a.equals(pkg)) return false;
+        return true;
+    }
 }

@@ -4913,6 +4913,22 @@ public class MainActivity extends Activity {
             settingsRow(settingsContentCol, "Time-up app blocker",
                 canDrawOverlaysSafe() ? "Ready - closes YouTube & apps when time is up" : "Not granted - tap to allow Display over other apps",
                 new Runnable() { @Override public void run() { requestOverlayPermission(); } });
+            // v1.1 (2026-12-11, his ask): Kids app blocker -- on in Kids
+            // mode, only the Kids apps may run. Entering the Kids profile
+            // turns it on by itself if it was off, so forgetting it here
+            // cannot leave the profile unguarded.
+            settingsRow(settingsContentCol, "App blocker",
+                kidsBlockerOn() ? "On - only Kids apps can open in the Kids profile" : "Off - tap to turn on",
+                new Runnable() { @Override public void run() {
+                    SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+                    boolean on = !kidsBlockerOn();
+                    p.edit().putBoolean("kids_blocker", on).commit();
+                    fillSettingsPanel();
+                    toast(on ? "App blocker on" : "App blocker off");
+                } });
+            settingsRow(settingsContentCol, "Usage access",
+                hasUsageAccess() ? "Allowed - the blocker can see which app is open" : "Not allowed - tap to allow, the blocker needs it",
+                new Runnable() { @Override public void run() { openUsageAccessSettings(); } });
             // The PIN sits under the Kids items here (his call): it is what
             // keeps Jannah in Kids, locks apps, and stops her extending time.
             settingsRow(settingsContentCol, pinSet() ? "App PIN: set" : "App PIN: not set",
@@ -5908,10 +5924,42 @@ public class MainActivity extends Activity {
 
 
     // ---------- Kids mode: allow-list + daily limit + bedtime (v3.37) ----------
-    // Time is counted while Kids mode is on (one tick per minute), not per app:
-    // per-app foreground tracking would need UsageStats access, which this
-    // launcher deliberately does not ask for.
+    // Time is counted while Kids mode is on (one tick per minute), not per app.
+    // (v1.1: the Kids app blocker DOES use UsageStats, but only to see
+    // which app is in front for blocking -- never for time counting.)
     boolean kidsMode() { return getSharedPreferences("ui", MODE_PRIVATE).getBoolean("kids_mode", false); }
+
+    // v1.1 (2026-12-11, his ask): Kids app blocker -- on in Kids mode,
+    // only the Kids apps may run. Default on: entering the Kids profile
+    // turns it on by itself if it was off (see toggleKidsMode), so
+    // forgetting it in Settings cannot leave the profile unguarded.
+    boolean kidsBlockerOn() {
+        return getSharedPreferences("ui", MODE_PRIVATE).getBoolean("kids_blocker", true);
+    }
+
+    // v1.1: is Usage access granted? The blocker needs it to see which
+    // app is in front (UsageStats). Without it the service sees nothing
+    // and the blocker stays inert instead of blocking blindly.
+    boolean hasUsageAccess() {
+        try {
+            android.app.AppOpsManager aom = (android.app.AppOpsManager) getSystemService(android.content.Context.APP_OPS_SERVICE);
+            if (aom == null) return false;
+            int mode = aom.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    android.os.Process.myUid(), getPackageName());
+            return mode == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Throwable t) { return false; }
+    }
+
+    void openUsageAccessSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            toast("Allow Usage access for Cemba Home, then come back");
+        } catch (Throwable t) {
+            toast("Usage access is in Settings > Apps > Special app access");
+        }
+    }
 
     boolean canDrawOverlaysSafe() {
         try {
@@ -5944,6 +5992,15 @@ public class MainActivity extends Activity {
         if (csvSet("kids_apps").isEmpty())
             toast("No kids apps chosen yet - add some in Settings, Kids");
         setKidsMode(true);
+        // v1.1: Kids app blocker -- just do it if he forgot. Entering
+        // the Kids profile turns the blocker on by itself, no prompt.
+        // If Usage access is not allowed yet, open that screen once so
+        // he can allow it -- without it the blocker cannot see which
+        // app is in front and stays inert.
+        if (!kidsBlockerOn()) {
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("kids_blocker", true).commit();
+        }
+        if (kidsBlockerOn() && !hasUsageAccess()) openUsageAccessSettings();
         if (!canDrawOverlaysSafe()) toast("Kids mode on - allow 'Display over other apps' in Settings > Kids so apps close when time is up");
         else toast("Kids mode on");
     }
