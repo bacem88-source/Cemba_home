@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
     // YouTube) would fail, so showTimeUp pulls her home first and onResume
     // shows the dialog once the home is back.
     boolean resumed = false;
-    TextView navHome, navLive, navWatch, navTheme, navWidgets, navApps, navSettings, navCalendar, navGames;
+    TextView navHome, navLive, navRadio, navWatch, navTheme, navWidgets, navApps, navSettings, navCalendar, navGames;
     View pillSpacer;
     LinearLayout widgetsPanel, widgetsRow, homeCol, boxCarePanel;
     boolean boxCarePanelFilled;
@@ -986,6 +986,13 @@ public class MainActivity extends Activity {
         { android.text.SpannableString ss = new android.text.SpannableString("\u25CF " + t("live_tv"));
           ss.setSpan(new android.text.style.ForegroundColorSpan(0xFFE62832), 0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
           navLive.setText(ss); }
+        // v1.1 (2026-12-10, his ask): Radio is its own tab next to Live
+        // TV -- a list like Live TV (sub-categories on the left,
+        // stations on the right). Opens the guide in radio mode.
+        navRadio = navPill(t("radio"), new Runnable() { @Override public void run() {
+            try { Intent i = new Intent(MainActivity.this, LiveTvActivity.class); i.putExtra("radio", true); startActivity(i); }
+            catch (Exception e2) { toast("Radio not available"); }
+        } });
         navWatch = navPill(t("watching"), new Runnable() { @Override public void run() { showWatchPanel(); } });
         // v3.60: Categories pill removed (his ask) -- the Watching tab
         // already covers Movies / Series / Music / Kids / Live TV / News
@@ -1007,7 +1014,7 @@ public class MainActivity extends Activity {
         // lives under Settings > Box as a plain row, so the header stays
         // short and the widgets are one tap away in Settings.
         navApps = navPill(t("apps"), new Runnable() { @Override public void run() { openAppsPanel(); } });
-        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navWatch, 2); pills.addView(navTheme, 3); pills.addView(navCalendar, 4); pills.addView(navGames, 5); pills.addView(navApps, 6);
+        pills.addView(navHome, 0); pills.addView(navLive, 1); pills.addView(navRadio, 2); pills.addView(navWatch, 3); pills.addView(navTheme, 4); pills.addView(navCalendar, 5); pills.addView(navGames, 6); pills.addView(navApps, 7);
         // v1.1 (2026-11-30, his ask): Wi-Fi + Settings stay in the same
         // line as the other tabs, but pushed to the FAR RIGHT edge, like
         // Tizen -- a weighted spacer pushes them there.
@@ -1529,6 +1536,8 @@ public class MainActivity extends Activity {
         // blur. Without this line the "Live TV" text stayed dark after
         // being focused once. The red dot is a span, so it stays red.
         setNavState(navLive, false);
+        // v1.1: Radio is a launcher too, same treatment.
+        setNavState(navRadio, false);
     }
 
     // v4.13: text color that reads on the theme accent (dark on a light
@@ -6166,6 +6175,9 @@ public class MainActivity extends Activity {
         // needed. Focus lands on Live TV when entering Kids mode.
         setPillVis(navHome, !kids);
         setPillVis(navLive, true);
+        // v1.1: Radio is its own tab next to Live TV -- shown in both
+        // profiles, like Live TV.
+        setPillVis(navRadio, true);
         setPillVis(navWatch, true);
         setPillVis(navTheme, true);
         // v4.53: Calendar is Kids only -- Jannah's week. Family never sees it.

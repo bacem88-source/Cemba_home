@@ -403,6 +403,37 @@ public class LogicTest {
         eq("Monday short activity is Piscine", Logic.calendarShortActivity(2), "Piscine");
         eq("November in French", Logic.monthNameFr(11), "Novembre");
         eq("Gold has no hero subline", Logic.heroSubline("gold"), "");
+        // v1.1: grouped Live TV sidebar -- visible rows. The row table
+        // mirrors LiveTvActivity.ROWS (25 rows: Podcasts, All channels,
+        // YouTube live with Documentary inside, Kids). Groups: 0 Podcasts,
+        // 1 All, 2 YouTube live, 3 Documentary (parent = YouTube live),
+        // 4 Kids.
+        int[] lv = {0,1,1,1, 0,1,1,1,1,1,1,1,1,1, 0,1,1,1,2,2,2, 0,1,1,1};
+        int[] gp = {-1,0,0,0, -1,1,1,1,1,1,1,1,1,1, -1,2,2,2,3,3,3, -1,4,4,4};
+        int[] gid = {0,-1,-1,-1, 1,-1,-1,-1,-1,-1,-1,-1,-1,-1, 2,-1,-1,3,-1,-1,-1, 4,-1,-1,-1};
+        int[] par = {-1,-1,-1,2,-1};
+        boolean[] allOpen = {true,true,true,true,true};
+        eq("All groups open: all 25 rows visible",
+           Logic.visibleSidebarRows(lv, gp, gid, par, allOpen, -1).length, 25);
+        boolean[] ytClosed = {true,true,false,true,true};
+        eq("YouTube live closed: its 6 children hide, header stays",
+           Logic.visibleSidebarRows(lv, gp, gid, par, ytClosed, -1).length, 19);
+        boolean[] docClosed = {true,true,true,false,true};
+        eq("Documentary closed: its 3 languages hide, header stays",
+           Logic.visibleSidebarRows(lv, gp, gid, par, docClosed, -1).length, 22);
+        boolean[] allClosed = {true,false,true,true,true};
+        eq("All channels closed: its 9 children hide, header stays",
+           Logic.visibleSidebarRows(lv, gp, gid, par, allClosed, -1).length, 16);
+        eq("Kids mode: only the Kids header + 3 leaves",
+           Logic.visibleSidebarRows(lv, gp, gid, par, allOpen, 4).length, 4);
+        eq("Kids mode, YouTube live closed: still 4 Kids rows",
+           Logic.visibleSidebarRows(lv, gp, gid, par, ytClosed, 4).length, 4);
+        // The first visible row in Family mode is Podcasts (index 0);
+        // in Kids mode it is the Kids header (index 21).
+        eq("First Family row is Podcasts",
+           Logic.visibleSidebarRows(lv, gp, gid, par, allOpen, -1)[0], 0);
+        eq("First Kids row is the Kids header",
+           Logic.visibleSidebarRows(lv, gp, gid, par, allOpen, 4)[0], 21);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

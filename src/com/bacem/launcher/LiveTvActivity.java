@@ -71,6 +71,15 @@ public class LiveTvActivity extends Activity {
         new Ch("Zitouna TV", "News & faith - live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, R.drawable.lg_zitouna, "Z", 0),
         new Ch("Telvza TV", "General - live", "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live", 0xFF5E35B1, R.drawable.lg_telvza, "T", 0),
     };
+    // v1.1 (2026-12-10, his ask): Arabic live channels on YouTube --
+    // the Arabic sub-list under YouTube live. Handles verified to
+    // resolve 2026-12-10 (@aljazeera, @AlArabiya). /live opens the
+    // channel's live stream in Cobalt; if a channel is not live at
+    // that moment Cobalt shows its live page instead.
+    static final Ch[] YT_AR = {
+        new Ch("Al Jazeera", "News - Arabic - live", "https://www.youtube.com/@aljazeera/live", 0xFF0F2A44, R.drawable.lg_aljazeera, "AJ", 0),
+        new Ch("Al Arabiya", "News - Arabic - live", "https://www.youtube.com/@AlArabiya/live", 0xFFB71C1C, R.drawable.lg_alarabiya, "AA", 0),
+    };
     // Direct HLS streams from the iptv-org public lists (official broadcaster
     // CDNs where possible). Baked in; refresh in a later build if a link dies.
     static final Ch[] FREE = {
@@ -318,6 +327,35 @@ public class LiveTvActivity extends Activity {
         new Ch("Thinkerview", "France - long interviews - society & tech", "https://www.youtube.com/@Thinkerview", 0xFF00897B, 0, "TV", 8),
         new Ch("G\u00e9n\u00e9ration Do It Yourself", "France - entrepreneur stories - Matthieu Stefani", "https://www.youtube.com/c/MatthieuStefani", 0xFF6A1B9A, 0, "GD", 8),
     };
+    // v1.1 (2026-12-10, his ask): live documentary channels on YouTube,
+    // under YouTube live > Documentary, by language. Handles verified
+    // to resolve 2026-12-10: @aljazeeradocumentary, @natgeoabudhabime,
+    // @BBCNewsArabic, @FreeDocumentary, @RealStories, @BBCEarth,
+    // @NatGeo, @Discovery, @arte, @NatGeoFrance, @France5, @UshuaiaTV.
+    // DW Arabic has no @ handle that resolves -- its channel ID is used
+    // (UC30ditU5JI16o5NbFsHde_Q, verified 200). /live opens the live
+    // stream in Cobalt when the channel is live; otherwise Cobalt shows
+    // the channel page. These are kind 0 (plain YouTube), not kind 8 --
+    // they are channels, not podcasts.
+    static final Ch[] DOC_YT_AR = {
+        new Ch("Al Jazeera Documentary", "Documentary - Arabic - live", "https://www.youtube.com/@aljazeeradocumentary/live", 0xFF0F2A44, 0, "AJ", 0),
+        new Ch("Nat Geo Abu Dhabi", "Documentary - Arabic - live", "https://www.youtube.com/@natgeoabudhabime/live", 0xFFC17900, 0, "NG", 0),
+        new Ch("DW Arabic", "Documentary - Arabic - live", "https://www.youtube.com/channel/UC30ditU5JI16o5NbFsHde_Q/live", 0xFF1565C0, 0, "DW", 0),
+        new Ch("BBC Arabic", "Documentary - Arabic - live", "https://www.youtube.com/@BBCNewsArabic/live", 0xFFBB0000, 0, "BB", 0),
+    };
+    static final Ch[] DOC_YT_EN = {
+        new Ch("Free Documentary", "Documentary - English - live", "https://www.youtube.com/@FreeDocumentary/live", 0xFF1565C0, 0, "FD", 0),
+        new Ch("Real Stories", "Documentary - English - live", "https://www.youtube.com/@RealStories/live", 0xFF00897B, 0, "RS", 0),
+        new Ch("BBC Earth", "Documentary - English - live", "https://www.youtube.com/@BBCEarth/live", 0xFF0D47A1, 0, "BE", 0),
+        new Ch("National Geographic", "Documentary - English - live", "https://www.youtube.com/@NatGeo/live", 0xFFC17900, 0, "NG", 0),
+        new Ch("Discovery", "Documentary - English - live", "https://www.youtube.com/@Discovery/live", 0xFF1565C0, 0, "DI", 0),
+    };
+    static final Ch[] DOC_YT_FR = {
+        new Ch("ARTE", "Documentary - French - live", "https://www.youtube.com/@arte/live", 0xFFC62828, 0, "AR", 0),
+        new Ch("National Geographic France", "Documentary - French - live", "https://www.youtube.com/@NatGeoFrance/live", 0xFFC17900, 0, "NG", 0),
+        new Ch("France 5", "Documentary - French - live", "https://www.youtube.com/@France5/live", 0xFF1565C0, 0, "F5", 0),
+        new Ch("Ushua\u00efa TV", "Documentary - French - live", "https://www.youtube.com/@UshuaiaTV/live", 0xFF2E7D32, 0, "UT", 0),
+    };
     // v4.39: Kids Movies -- Conan long movies (his ask, a section like
     // Series). Full-length movies on YouTube, kind 0 = opens in Cobalt.
     // All 8 verified public (oEmbed 200) on 2026-11-17. These are fan
@@ -406,7 +444,7 @@ public class LiveTvActivity extends Activity {
         // a full-screen web view; the site's own player plays the video.
         new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, R.drawable.lg_cartoony, "CT", 6),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French" };
+    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
@@ -423,11 +461,81 @@ public class LiveTvActivity extends Activity {
     static final int PODCAST_TN_CAT = 15;
     static final int PODCAST_EN_CAT = 16;
     static final int PODCAST_FR_CAT = 17;
+    // v1.1 (2026-12-10, his ask): grouped sidebar -- the new leaf and
+    // group-combined categories. 18-21 are the new leaves (YouTube
+    // live Arabic, Documentary YouTube by language); 22-25 are the
+    // group headers' combined views (all podcasts, all YouTube live,
+    // all documentary YouTube, all kids).
+    static final int YT_AR_CAT = 18;
+    static final int DOC_YT_AR_CAT = 19;
+    static final int DOC_YT_EN_CAT = 20;
+    static final int DOC_YT_FR_CAT = 21;
+    static final int PODCASTS_ALL_CAT = 22;
+    static final int YT_ALL_CAT = 23;
+    static final int DOC_YT_ALL_CAT = 24;
+    static final int KIDS_ALL_CAT = 25;
     static final int KIDS_MOVIES_CAT = 11;
     static final int KIDS_SERIES_CAT = 12;
     static final int KIDS_CAT = 13;
-    static final int[] KIDS_CATS = { KIDS_MOVIES_CAT, KIDS_SERIES_CAT, KIDS_CAT };
-    static boolean isKidsCat(int i) { return i == KIDS_MOVIES_CAT || i == KIDS_SERIES_CAT || i == KIDS_CAT; }
+    // v1.1: the old KIDS_CATS / isKidsCat flat-list helpers are gone --
+    // Kids mode is a group in the grouped sidebar now (see ROWS).
+
+    // v1.1 (2026-12-10, his ask): grouped sidebar -- a list with
+    // sub-lists. Each row is a group header (isGroup, with children)
+    // or a leaf (selects a CATS index, channels show on the right).
+    // Channels NEVER appear in the sidebar -- only on the right.
+    // Groups: Podcasts first, then All channels, YouTube live
+    // (Tunisian, Arabic, Documentary > Arabic/English/French), Kids.
+    // Radio is NOT here any more -- it is its own tab (radio mode).
+    static final int G_PODCASTS = 0, G_ALL = 1, G_YT = 2, G_DOC = 3, G_KIDS = 4;
+    // parent group of each group (-1 = top level). Documentary lives
+    // under YouTube live, so its rows need both groups expanded.
+    static final int[] GROUP_PARENT = { -1, -1, -1, G_YT, -1 };
+    static class Row {
+        String label; int level; int cat; int group; boolean isGroup; int groupId;
+        Row(String l, int lv, int c, int g, boolean ig, int gid) {
+            label = l; level = lv; cat = c; group = g; isGroup = ig; groupId = gid;
+        }
+    }
+    static final Row[] ROWS = {
+        new Row("Podcasts", 0, PODCASTS_ALL_CAT, -1, true, G_PODCASTS),
+        new Row("Tunisian", 1, PODCAST_TN_CAT, G_PODCASTS, false, -1),
+        new Row("English", 1, PODCAST_EN_CAT, G_PODCASTS, false, -1),
+        new Row("French", 1, PODCAST_FR_CAT, G_PODCASTS, false, -1),
+        new Row("All channels", 0, 0, -1, true, G_ALL),
+        new Row("Tunisia", 1, 1, G_ALL, false, -1),
+        new Row("News \u2014 free", 1, 2, G_ALL, false, -1),
+        new Row("Arabic", 1, 3, G_ALL, false, -1),
+        new Row("Sport", 1, 4, G_ALL, false, -1),
+        new Row("World", 1, 6, G_ALL, false, -1),
+        new Row("Series", 1, 7, G_ALL, false, -1),
+        new Row("Documentary", 1, 8, G_ALL, false, -1),
+        new Row("Movies", 1, 9, G_ALL, false, -1),
+        new Row("Music", 1, 10, G_ALL, false, -1),
+        new Row("YouTube live", 0, YT_ALL_CAT, -1, true, G_YT),
+        new Row("Tunisian", 1, 5, G_YT, false, -1),
+        new Row("Arabic", 1, YT_AR_CAT, G_YT, false, -1),
+        new Row("Documentary", 1, DOC_YT_ALL_CAT, G_YT, true, G_DOC),
+        new Row("Arabic", 2, DOC_YT_AR_CAT, G_DOC, false, -1),
+        new Row("English", 2, DOC_YT_EN_CAT, G_DOC, false, -1),
+        new Row("French", 2, DOC_YT_FR_CAT, G_DOC, false, -1),
+        new Row("Kids", 0, KIDS_ALL_CAT, -1, true, G_KIDS),
+        new Row("Kids Movies", 1, KIDS_MOVIES_CAT, G_KIDS, false, -1),
+        new Row("Kids Series", 1, KIDS_SERIES_CAT, G_KIDS, false, -1),
+        new Row("Kids", 1, KIDS_CAT, G_KIDS, false, -1),
+    };
+    // Radio mode rows: the 7 radio sub-categories as a plain list
+    // (his ask: the Radio tab is a list like Live TV). Each row's
+    // cat is the sub-category index (0-6), not a CATS index.
+    static final Row[] RADIO_ROWS = {
+        new Row("Live radio streaming", 0, 0, -1, false, -1),
+        new Row("Tunisian", 0, 1, -1, false, -1),
+        new Row("Arabic", 0, 2, -1, false, -1),
+        new Row("World", 0, 3, -1, false, -1),
+        new Row("Canadian", 0, 4, -1, false, -1),
+        new Row("French", 0, 5, -1, false, -1),
+        new Row("USA", 0, 6, -1, false, -1),
+    };
 
     // v4.39: true when Cemba Home is in the Kids profile. The Live TV
     // guide is kids-only then -- only the Kids category is shown and
@@ -443,15 +551,29 @@ public class LiveTvActivity extends Activity {
     String searchQuery = null;
     ArrayList<Ch> shown = new ArrayList<Ch>();
     int cat = 0, chSel = 0, col = 1; // col 0 = categories, 1 = grid
+    // v1.1: grouped sidebar -- rowSel is the index into the VISIBLE
+    // rows list (see visibleRows()); cat is still the CATS index the
+    // selected row maps to, so buildChannels() is unchanged in shape.
+    // expanded[] is per group; all groups start expanded (the previews
+    // show the sub-lists open). radioMode = the Radio tab: the sidebar
+    // is the 7 radio sub-categories and the grid is their stations.
+    int rowSel = 0;
+    boolean[] expanded = { true, true, true, true, true };
+    boolean radioMode = false;
+    ArrayList<Row> visibleRows = new ArrayList<Row>();
     // v1.1: Radio drill-down -- -1 = the grid shows the radio
     // sub-categories; 0-6 = the grid shows that sub-category's
     // stations. Reset whenever the category changes (see
-    // buildChannels).
+    // buildChannels). Only used by the old in-guide Radio category;
+    // radio mode uses the sidebar instead, so radioSub stays -1 there.
     int radioSub = -1;
     static final String[] RADIO_SUBS = { "Live radio streaming", "Tunisian", "Arabic", "World", "Canadian", "French", "USA" };
     static final int[] RADIO_SUB_COLORS = { 0xFFE62832, 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00 };
     static final String[] RADIO_SUB_INITS = { "LIVE", "TN", "AR", "W", "CA", "FR", "US" };
-    TextView[] catViews = new TextView[CATS.length];
+    // v1.1: one view per VISIBLE sidebar row (not per CATS entry --
+    // the sidebar is grouped now). Rebuilt by buildCats() whenever
+    // a group expands or collapses.
+    ArrayList<TextView> rowViews = new ArrayList<TextView>();
     ArrayList<View> cardViews = new ArrayList<View>();
     // v3.54: the user's own provider channels (kind 2 = provider HLS).
     ArrayList<Ch> iptv = new ArrayList<Ch>();
@@ -582,36 +704,80 @@ public class LiveTvActivity extends Activity {
         gridCol.setOrientation(LinearLayout.VERTICAL);
         gridScroll.addView(gridCol);
         setContentView(root);
+        radioMode = getIntent().getBooleanExtra("radio", false);
         int startCat = getIntent().getIntExtra("cat", 0);
         if (startCat >= 0 && startCat < CATS.length) cat = startCat;
         // v4.39: Kids mode opens straight on the Kids category.
         if (kidsMode()) cat = KIDS_CAT;
+        // v1.1: Radio tab -- the sidebar is the 7 sub-categories and
+        // the grid is the first one's stations. radioSub is the
+        // selected sub-category (0 = Live radio streaming).
+        if (radioMode) { radioSub = 0; rowSel = 0; col = 0; }
+        else if (kidsMode()) { rowSel = 0; col = 0; }
         buildCats();
+        // v1.1: the selected row drives cat. On open, the first visible
+        // row is selected (Podcasts in Family, Kids in Kids mode) --
+        // unless a start cat was given, in which case find its row.
+        if (!radioMode) {
+            int want = startCat;
+            if (kidsMode()) want = KIDS_CAT;
+            for (int i = 0; i < visibleRows.size(); i++) {
+                if (visibleRows.get(i).cat == want) { rowSel = i; cat = want; break; }
+            }
+            if (visibleRows.size() > 0 && rowSel < visibleRows.size()) cat = visibleRows.get(rowSel).cat;
+        }
         buildChannels();
         refresh();
     }
 
+    // v1.1: the rows currently shown in the sidebar. Top-level groups
+    // always show; a child shows only when every ancestor group is
+    // expanded. Kids mode shows only the Kids group and its leaves.
+    // Radio mode shows the 7 radio sub-categories instead of ROWS.
+    // The visibility math is Logic.visibleSidebarRows() (unit-tested).
+    void computeVisibleRows() {
+        visibleRows.clear();
+        if (radioMode) {
+            for (int i = 0; i < RADIO_ROWS.length; i++) visibleRows.add(RADIO_ROWS[i]);
+        } else {
+            int n = ROWS.length;
+            int[] level = new int[n], group = new int[n], groupId = new int[n];
+            for (int i = 0; i < n; i++) {
+                level[i] = ROWS[i].level;
+                group[i] = ROWS[i].group;
+                groupId[i] = ROWS[i].isGroup ? ROWS[i].groupId : -1;
+            }
+            int kidsOnly = kidsMode() ? G_KIDS : -1;
+            int[] idx = Logic.visibleSidebarRows(level, group, groupId, GROUP_PARENT, expanded, kidsOnly);
+            for (int i = 0; i < idx.length; i++) visibleRows.add(ROWS[idx[i]]);
+        }
+        if (rowSel >= visibleRows.size()) rowSel = 0;
+        if (rowSel < 0) rowSel = 0;
+    }
+
     void buildCats() {
-        // v3.69: categories made smaller so ALL six fit in the sidebar at
-        // once, no scrolling -- the scroll made the selected name hide and
-        // come back when he moved down ("make the list smaller and ui user
-        // friendly like all the list shows").
-        // v3.70: even smaller, like Morph -- text 20 -> 18sp, padding
-        // 8 -> 6dp, margin 6 -> 4dp.
+        // v1.1: grouped sidebar. Group headers get a down/right arrow
+        // and bold text; sub-list rows are indented (level 1 = one step,
+        // level 2 = two steps) and smaller. Channels never appear
+        // here -- only groups and categories; channels are on the
+        // right side only (his ask).
+        computeVisibleRows();
         catCol.removeAllViews();
-        // v4.41: Kids mode shows only the 3 kids categories in the
-        // sidebar (Kids Movies, Kids Series, Kids); the other catViews
-        // stay null and refresh() skips them.
-        for (int i = 0; i < CATS.length; i++) {
-            if (kidsMode() && !isKidsCat(i)) { catViews[i] = null; continue; }
+        rowViews.clear();
+        for (int i = 0; i < visibleRows.size(); i++) {
+            Row r = visibleRows.get(i);
             TextView t = new TextView(this);
-            t.setText(CATS[i]);
-            t.setTextSize(18);
-            t.setPadding(dp(18), dp(6), dp(18), dp(6));
+            String label = r.label;
+            if (r.isGroup) label = (expanded[r.groupId] ? "\u25BE  " : "\u25B8  ") + label;
+            t.setText(label);
+            t.setTextSize(r.level == 0 ? 18 : (r.level == 1 ? 17 : 16));
+            if (r.isGroup) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+            int leftPad = dp(18) + r.level * dp(22);
+            t.setPadding(leftPad, dp(6), dp(18), dp(6));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(4);
             catCol.addView(t, lp);
-            catViews[i] = t;
+            rowViews.add(t);
         }
     }
 
@@ -633,6 +799,21 @@ public class LiveTvActivity extends Activity {
     }
 
     void buildChannels() {
+        // v1.1: Radio tab (radio mode) -- the sidebar IS the list of
+        // sub-categories, so the grid is just that sub-category's
+        // stations. No drill-down cards any more.
+        if (radioMode) {
+            shown.clear();
+            addAll(radioSubStations(radioSub < 0 ? 0 : radioSub));
+            if (searchQuery != null && searchQuery.length() > 0) {
+                String q = searchQuery.toLowerCase(java.util.Locale.US);
+                java.util.List<Ch> kept = new java.util.ArrayList<Ch>();
+                for (Ch c : shown) if (c.name != null && c.name.toLowerCase(java.util.Locale.US).contains(q)) kept.add(c);
+                shown.clear(); shown.addAll(kept);
+            }
+            buildGridCards();
+            return;
+        }
         // v1.1: leaving Radio drops the drill-down, so coming back to
         // Radio always shows the sub-categories first.
         if (cat != RADIO_CAT) radioSub = -1;
@@ -676,6 +857,14 @@ public class LiveTvActivity extends Activity {
         else if (cat == PODCAST_TN_CAT) { addAll(PODCAST_TN); }
         else if (cat == PODCAST_EN_CAT) { addAll(PODCAST_EN); }
         else if (cat == PODCAST_FR_CAT) { addAll(PODCAST_FR); }
+        else if (cat == YT_AR_CAT) { addAll(YT_AR); }
+        else if (cat == DOC_YT_AR_CAT) { addAll(DOC_YT_AR); }
+        else if (cat == DOC_YT_EN_CAT) { addAll(DOC_YT_EN); }
+        else if (cat == DOC_YT_FR_CAT) { addAll(DOC_YT_FR); }
+        else if (cat == PODCASTS_ALL_CAT) { addAll(PODCAST_TN); addAll(PODCAST_EN); addAll(PODCAST_FR); }
+        else if (cat == YT_ALL_CAT) { addAll(YT); addAll(YT_AR); }
+        else if (cat == DOC_YT_ALL_CAT) { addAll(DOC_YT_AR); addAll(DOC_YT_EN); addAll(DOC_YT_FR); }
+        else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
         // whose name contains it (case-insensitive), across the category.
@@ -685,6 +874,11 @@ public class LiveTvActivity extends Activity {
             for (Ch c : shown) if (c.name != null && c.name.toLowerCase(java.util.Locale.US).contains(q)) kept.add(c);
             shown.clear(); shown.addAll(kept);
         }
+        buildGridCards();
+    }
+
+    // v1.1: the card grid, shared by the normal path and radio mode.
+    void buildGridCards() {
         if (chSel >= shown.size()) chSel = 0;
         gridCol.removeAllViews();
         cardViews.clear();
@@ -823,11 +1017,11 @@ public class LiveTvActivity extends Activity {
     }
 
     void refresh() {
-        for (int i = 0; i < CATS.length; i++) {
-            TextView t = catViews[i];
+        for (int i = 0; i < rowViews.size(); i++) {
+            TextView t = rowViews.get(i);
             if (t == null) continue;
             GradientDrawable g = rounded(Color.TRANSPARENT, 12);
-            if (i == cat) {
+            if (i == rowSel) {
                 g.setColor(col == 0 ? 0xFFFFD200 : Color.rgb(58, 68, 120));
                 t.setTextColor(col == 0 ? Color.rgb(20, 20, 20) : Color.WHITE);
                 t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
@@ -853,13 +1047,15 @@ public class LiveTvActivity extends Activity {
             }
             card.setBackground(g);
         }
-        topTitle.setText(cat == RADIO_CAT && radioSub >= 0 ? "Radio \u2014 " + RADIO_SUBS[radioSub] : CATS[cat]);
-        if (cat == RADIO_CAT && radioSub < 0)
+        topTitle.setText(radioMode ? "Radio \u2014 " + RADIO_SUBS[radioSub < 0 ? 0 : radioSub] : (cat == RADIO_CAT && radioSub >= 0 ? "Radio \u2014 " + RADIO_SUBS[radioSub] : CATS[cat]));
+        if (radioMode)
+            topSub.setText(shown.size() + " stations \u2014 choose one to play");
+        else if (cat == RADIO_CAT && radioSub < 0)
             topSub.setText(RADIO_SUBS.length + " categories \u2014 choose one to open");
         else
             topSub.setText(shown.size() + " titles \u2014 choose a channel to play"
                 + ((searchQuery != null && searchQuery.length() > 0) ? ("  \u2022  searching: " + searchQuery) : ""));
-        footCount.setText(shown.size() + (cat == RADIO_CAT && radioSub < 0 ? " categories" : " channels") + " \u2022 free");
+        footCount.setText(shown.size() + (radioMode ? " stations" : (cat == RADIO_CAT && radioSub < 0 ? " categories" : " channels")) + " \u2022 free");
         if (searchPill != null) searchPill.setText((searchQuery != null && searchQuery.length() > 0) ? ("X  " + searchQuery) : "Search");
         // v1.1: scroll to the ACTUAL selected row, not a hardcoded 270dp
         // per row. The real row is ~253dp (card ~233dp + 20dp margin),
@@ -892,12 +1088,12 @@ public class LiveTvActivity extends Activity {
         // v1.1: sidebar auto-scroll. The v3.69 "no sidebar scroll" was
         // for 6 categories that all fit; there are 14 now, so the
         // selected one can sit below the fold. Scroll the sidebar so
-        // the selected category stays visible (same getTop approach
+        // the selected row stays visible (same getTop approach
         // as the grid -- no fixed per-item height).
         catScroll.post(new Runnable() {
             @Override public void run() {
-                if (cat < 0 || cat >= catViews.length) return;
-                TextView sel = catViews[cat];
+                if (rowSel < 0 || rowSel >= rowViews.size()) return;
+                TextView sel = rowViews.get(rowSel);
                 if (sel == null) return;
                 int y = sel.getTop();
                 int visH = catScroll.getHeight();
@@ -943,7 +1139,9 @@ public class LiveTvActivity extends Activity {
     @Override public void onBackPressed() {
         // v1.1: in Radio, Back from a station list goes up to the
         // sub-category list first; Back from there goes to the sidebar.
-        if (col == 1 && cat == RADIO_CAT && radioSub >= 0) {
+        // (Radio mode has no drill-down -- the sidebar IS the list --
+        // so this branch is for the old in-guide Radio category only.)
+        if (!radioMode && col == 1 && cat == RADIO_CAT && radioSub >= 0) {
             radioSub = -1;
             chSel = 0;
             buildChannels();
@@ -956,13 +1154,9 @@ public class LiveTvActivity extends Activity {
         super.onBackPressed();
     }
 
-    // v4.41: in Kids mode UP/DOWN cycles only among the 3 kids
-    // categories (Kids Movies -> Kids Series -> Kids -> ...).
-    int nextKidsCat(int dir) {
-        int idx = 0;
-        for (int i = 0; i < KIDS_CATS.length; i++) if (KIDS_CATS[i] == cat) idx = i;
-        return KIDS_CATS[(idx + dir + KIDS_CATS.length) % KIDS_CATS.length];
-    }
+    // v1.1: Kids mode UP/DOWN now cycles the visible rows (Kids group
+    // + its 3 leaves) via moveRow() -- the old nextKidsCat() flat-list
+    // cycler is gone with the flat sidebar.
 
     // v1.1 fix: intercept D-pad keys BEFORE any view gets them. The
     // Activity used onKeyDown, which only fires AFTER the focused view
@@ -1005,20 +1199,51 @@ public class LiveTvActivity extends Activity {
             return true;
         }
         if (code == KeyEvent.KEYCODE_DPAD_UP) {
-            if (col == 0) { if (kidsMode()) { cat = nextKidsCat(-1); chSel = 0; buildChannels(); } else { cat = (cat + CATS.length - 1) % CATS.length; chSel = 0; buildChannels(); } }
+            if (col == 0) { moveRow(-1); }
             else if (chSel >= GRID_COLS) chSel -= GRID_COLS;
             refresh(); return true;
         }
         if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
-            if (col == 0) { if (kidsMode()) { cat = nextKidsCat(1); chSel = 0; buildChannels(); } else { cat = (cat + 1) % CATS.length; chSel = 0; buildChannels(); } }
+            if (col == 0) { moveRow(1); }
             else if (chSel + GRID_COLS < shown.size()) chSel += GRID_COLS;
             refresh(); return true;
         }
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
-            if (col == 0) { col = 1; refresh(); return true; }
+            if (col == 0) {
+                // v1.1: OK on a group header expands/collapses its
+                // sub-list (the grid stays); OK on a leaf goes to the
+                // grid. Radio mode has no groups -- every row is a leaf.
+                if (!radioMode && rowSel >= 0 && rowSel < visibleRows.size() && visibleRows.get(rowSel).isGroup) {
+                    Row g = visibleRows.get(rowSel);
+                    expanded[g.groupId] = !expanded[g.groupId];
+                    buildCats();
+                    // Keep the highlight on the same group header.
+                    for (int i = 0; i < visibleRows.size(); i++) {
+                        if (visibleRows.get(i) == g) { rowSel = i; break; }
+                    }
+                    refresh(); return true;
+                }
+                col = 1; refresh(); return true;
+            }
             playSelected(); return true;
         }
         return super.onKeyDown(code, e);
+    }
+
+    // v1.1: move the sidebar selection one visible row up/down
+    // (wrapping at the ends, like the old flat category list). The
+    // selected row drives cat (or radioSub in radio mode) and the grid.
+    void moveRow(int dir) {
+        if (visibleRows.isEmpty()) return;
+        rowSel = (rowSel + dir + visibleRows.size()) % visibleRows.size();
+        Row r = visibleRows.get(rowSel);
+        if (radioMode) {
+            radioSub = r.cat;
+        } else {
+            cat = r.cat;
+        }
+        chSel = 0;
+        buildChannels();
     }
 
     boolean iptvConfiguredHere() {

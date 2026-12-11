@@ -805,6 +805,12 @@ public class Logic {
             if ("ar".equals(l)) return "\u062a\u0644\u0641\u0632\u064a\u0648\u0646 \u0645\u0628\u0627\u0634\u0631";
             return "Live TV";
         }
+        // v1.1 (2026-12-10): the Radio tab, next to Live TV.
+        if ("radio".equals(key)) {
+            if ("fr".equals(l)) return "Radio";
+            if ("ar".equals(l)) return "\u0631\u0627\u062f\u064a\u0648";
+            return "Radio";
+        }
         if ("music".equals(key)) {
             if ("fr".equals(l)) return "Musique";
             if ("ar".equals(l)) return "\u0645\u0648\u0633\u064a\u0642\u0649";
@@ -1083,5 +1089,38 @@ public class Logic {
     /** Club hero themes: the focus headline stays the club slogan instead of following the card. */
     public static boolean isHeroTheme(String key) {
         return "esperance".equals(key) || "africain".equals(key) || "beja".equals(key) || "arsenal".equals(key) || "psg".equals(key) || "realmadrid".equals(key) || "barca".equals(key);
+    }
+
+    // v1.1 (2026-12-10): grouped Live TV sidebar -- which rows are
+    // visible. Each row has a level (0 = top group, 1 = sub-list,
+    // 2 = sub-sub-list), the group it belongs to (group, -1 for a
+    // top-level group header) and, for a header, the group it IS
+    // (groupId, -1 for a leaf). parent[g] is the parent group of
+    // group g (-1 for a top-level group). A row shows when every
+    // ancestor group is expanded. kidsOnly: -1 = show all groups;
+    // else only that group (its header and children). Returns the
+    // indices of the visible rows, in order. Pure logic, no UI.
+    public static int[] visibleSidebarRows(int[] level, int[] group, int[] groupId, int[] parent, boolean[] expanded, int kidsOnly) {
+        java.util.ArrayList<Integer> out = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < level.length; i++) {
+            int g = group[i];
+            int gid = groupId[i];
+            // Kids filter: only the kids group header and its children.
+            if (kidsOnly >= 0) {
+                boolean inKids = (gid == kidsOnly) || (g == kidsOnly);
+                if (!inKids) continue;
+            }
+            if (g < 0) { out.add(i); continue; }
+            boolean ok = g < expanded.length && expanded[g];
+            int p = (g < parent.length) ? parent[g] : -1;
+            while (ok && p >= 0) {
+                ok = p < expanded.length && expanded[p];
+                p = (p < parent.length) ? parent[p] : -1;
+            }
+            if (ok) out.add(i);
+        }
+        int[] r = new int[out.size()];
+        for (int i = 0; i < out.size(); i++) r[i] = out.get(i);
+        return r;
     }
 }
