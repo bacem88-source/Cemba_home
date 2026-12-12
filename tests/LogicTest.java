@@ -561,6 +561,20 @@ public class LogicTest {
            Logic.npOpenTarget("org.smarttube.stable", "com.bacem.launcher", false), Logic.NP_OPEN_YOUTUBE);
         eq("NP tap for radio source without station opens Radio tab",
            Logic.npOpenTarget("com.bacem.launcher", "com.bacem.launcher", false), Logic.NP_OPEN_RADIO_TAB);
+        // ---------- v1.2 code 234: weather per city ----------
+        eq("Weather URL carries the box coordinates",
+           Logic.openMeteoUrl(36.8065, 10.1815, "sunrise,sunset")
+               .contains("latitude=36.8065&longitude=10.1815"), true);
+        eq("Weather URL uses local timezone, not Toronto",
+           Logic.openMeteoUrl(36.8065, 10.1815, "sunrise,sunset")
+               .contains("timezone=auto"), true);
+        eq("Weather URL keeps the daily fields asked for",
+           Logic.openMeteoUrl(43.4516, -80.4925, "temperature_2m_max")
+               .contains("&daily=temperature_2m_max&"), true);
+        eq("Hourly weather URL carries coordinates and local timezone",
+           Logic.openMeteoHourlyUrl(36.8065, 10.1815)
+               .contains("latitude=36.8065&longitude=10.1815")
+               && Logic.openMeteoHourlyUrl(36.8065, 10.1815).contains("timezone=auto"), true);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

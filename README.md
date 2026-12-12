@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 233)**
+Current version: **1.2 (code 234)**
 
 ## Install
 
@@ -46,6 +46,10 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 234)** — Weather per city: the box finds its city from
+  its internet connection, so weather, sunrise/sunset and the clock
+  follow where the box is instead of always showing Kitchener. Also
+  fixes the selected tab's text going invisible (yellow on yellow).
 - **1.2 (code 233)** — Now Playing defaults to Radio: at rest the bar
   reads "Radio - tap to start", the button says Radio, and tapping
   the bar opens the Radio tab. SmartTube only takes the bar when it

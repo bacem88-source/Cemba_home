@@ -24,22 +24,26 @@ public class WeatherActivity extends Activity {
         col.setPadding(90, 60, 90, 60);
         sv.addView(col);
         setContentView(sv);
-        addText("KITCHENER, ONTARIO", 22, Color.rgb(150, 165, 190));
+        // v1.2 code 234: the located city, not always Kitchener.
+        addText(Weather.city(this).toUpperCase(Locale.getDefault()), 22, Color.rgb(150, 165, 190));
         final TextView big = addText("...", 84, Color.WHITE);
         final TextView rest = addText("Loading forecast...", 29, Color.rgb(220, 228, 240));
         new Thread(() -> {
             String main = null;
             String detail = null;
             try {
-                Weather w = Weather.fetch();
+                Weather w = Weather.fetch(WeatherActivity.this);
                 if (w != null) {
                     main = w.temp + "\u00B0  " + w.label;
                     StringBuilder sb = new StringBuilder();
                     sb.append("Today:   H ").append(w.hi).append("\u00B0    L ").append(w.lo).append("\u00B0\n\n");
-                    JSONObject j = new JSONObject(Weather.get("https://api.open-meteo.com/v1/forecast?latitude=43.4516&longitude=-80.4925&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=America%2FToronto"));
+                    JSONObject j = new JSONObject(Weather.get(Logic.openMeteoHourlyUrl(
+                            Weather.lat(WeatherActivity.this), Weather.lon(WeatherActivity.this))));
                     JSONArray ht = j.getJSONObject("hourly").getJSONArray("time");
                     JSONArray hv = j.getJSONObject("hourly").getJSONArray("temperature_2m");
-                    int start = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+                    int start = Calendar.getInstance(
+                            java.util.TimeZone.getTimeZone(Weather.tz(WeatherActivity.this)))
+                            .get(Calendar.HOUR_OF_DAY);
                     sb.append("Next hours:\n");
                     for (int i = start; i < Math.min(start + 6, ht.length()); i++) {
                         sb.append(ht.getString(i).substring(11, 16)).append("    ")

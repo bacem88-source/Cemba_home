@@ -101,7 +101,7 @@ public class MainActivity extends Activity {
     // temperature + city, divider, then the clock + date. Tapping it opens
     // the full forecast (WeatherActivity). Replaces the Weather widget card.
     android.widget.ImageView cornerWxIcon;
-    TextView cornerWxTemp;
+    TextView cornerWxTemp, cornerCityTv;
     TextView wxCardBig, wxCardSub, wxCardDays, wxCardMeta;
     ScrollView mainSv;
     View watchLabel, picksLabel, liveLabel, musicLabel, kidsLabel, newsLabel, arabicLabel, podcastsLabel;
@@ -784,7 +784,10 @@ public class MainActivity extends Activity {
         LinearLayout hLeft = new LinearLayout(this);
         hLeft.setOrientation(LinearLayout.VERTICAL);
         TextView greet = new TextView(this);
-        int hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        // v1.2 code 234: greeting hour in the located city's timezone.
+        int hr = java.util.Calendar.getInstance(
+                java.util.TimeZone.getTimeZone(Weather.tz(this)))
+                .get(java.util.Calendar.HOUR_OF_DAY);
         greet.setText(hr < 12 ? t("morning") : hr < 18 ? t("afternoon") : t("evening"));
         greet.setTextColor(Color.rgb(190, 195, 205));
         greet.setShadowLayer(6, 0, 2, Color.BLACK);
@@ -876,12 +879,14 @@ public class MainActivity extends Activity {
             cornerWxIcon.setImageResource(lastWxIcon);
         }
         wxCol.addView(cornerWxTemp);
-        TextView cornerCity = new TextView(this);
-        cornerCity.setText("Kitchener");
-        cornerCity.setTextColor(Color.rgb(190, 195, 205));
-        cornerCity.setTextSize(hsp(13));
-        cornerCity.setShadowLayer(6, 0, 2, Color.BLACK);
-        wxCol.addView(cornerCity);
+        // v1.2 code 234: the city the box located itself in
+        // (Weather.locate), Kitchener only until the first lookup.
+        cornerCityTv = new TextView(this);
+        cornerCityTv.setText(Weather.city(this));
+        cornerCityTv.setTextColor(Color.rgb(190, 195, 205));
+        cornerCityTv.setTextSize(hsp(13));
+        cornerCityTv.setShadowLayer(6, 0, 2, Color.BLACK);
+        wxCol.addView(cornerCityTv);
         corner.addView(wxCol);
         View div = new View(this);
         div.setBackgroundColor(Color.rgb(120, 130, 150));
@@ -1860,7 +1865,11 @@ public class MainActivity extends Activity {
 
     void setNavState(TextView t, boolean on) {
         if (t == null) return;
-        t.setTextColor(on ? accent : Color.WHITE);
+        // v1.2 code 234 (his photo Dec 12, 2026): the selected tab
+        // pill fills with the accent when focused, and this method
+        // then painted its text accent too -- yellow on yellow, the
+        // word Home invisible. A focused pill keeps accentText().
+        t.setTextColor(t.isFocused() ? accentText() : on ? accent : Color.WHITE);
         t.setPaintFlags(on ? (t.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG)
                            : (t.getPaintFlags() & ~android.graphics.Paint.UNDERLINE_TEXT_FLAG));
     }
@@ -2272,9 +2281,13 @@ public class MainActivity extends Activity {
     // recreates the activity) rebuilds them with the new locale. All
     // callers run on the UI thread, so sharing them is safe.
     java.text.SimpleDateFormat fmtTime, fmtDate, fmtDateLong;
-    java.text.SimpleDateFormat timeFmt() { if (fmtTime == null) fmtTime = new java.text.SimpleDateFormat("h:mm a", Locale.getDefault()); return fmtTime; }
-    java.text.SimpleDateFormat dateFmt() { if (fmtDate == null) fmtDate = new java.text.SimpleDateFormat("EEE, MMM d", Locale.getDefault()); return fmtDate; }
-    java.text.SimpleDateFormat dateLongFmt() { if (fmtDateLong == null) fmtDateLong = new java.text.SimpleDateFormat("EEEE, MMM d", Locale.getDefault()); return fmtDateLong; }
+    // v1.2 code 234: the clock follows the located city's timezone,
+    // not the box setting -- a box moved to Tunisia with its timezone
+    // still on Toronto showed the wrong time (his report Dec 12).
+    java.util.TimeZone wxZone() { return java.util.TimeZone.getTimeZone(Weather.tz(this)); }
+    java.text.SimpleDateFormat timeFmt() { if (fmtTime == null) fmtTime = new java.text.SimpleDateFormat("h:mm a", Locale.getDefault()); fmtTime.setTimeZone(wxZone()); return fmtTime; }
+    java.text.SimpleDateFormat dateFmt() { if (fmtDate == null) fmtDate = new java.text.SimpleDateFormat("EEE, MMM d", Locale.getDefault()); fmtDate.setTimeZone(wxZone()); return fmtDate; }
+    java.text.SimpleDateFormat dateLongFmt() { if (fmtDateLong == null) fmtDateLong = new java.text.SimpleDateFormat("EEEE, MMM d", Locale.getDefault()); fmtDateLong.setTimeZone(wxZone()); return fmtDateLong; }
 
     // Header clock + date, re-ticking every 20s; also triggers the 30-min weather refresh.
     void tickClock() {
@@ -2549,8 +2562,14 @@ public class MainActivity extends Activity {
                 String fmeta = "";
                 int iconRes = R.drawable.wx_ic_sun;
                 String sunRiseText = "", sunSetText = "", sunLenText = "";
+                String wxCity = Weather.city(MainActivity.this);
                 try {
-                    URL u = new URL("https://api.open-meteo.com/v1/forecast?latitude=43.4516&longitude=-80.4925&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,surface_pressure&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=America%2FToronto");
+                    // v1.2 code 234: weather per city -- locate the
+                    // box first (cached a day), then fetch for there.
+                    wxCity = Weather.locate(MainActivity.this);
+                    URL u = new URL(Logic.openMeteoUrl(Weather.lat(MainActivity.this),
+                            Weather.lon(MainActivity.this),
+                            "temperature_2m_max,temperature_2m_min,sunrise,sunset"));
                     HttpURLConnection c = (HttpURLConnection) u.openConnection();
                     c.setConnectTimeout(6000);
                     c.setReadTimeout(6000);
@@ -2588,7 +2607,7 @@ public class MainActivity extends Activity {
                         }
                         daysLine = db.toString();
                     } catch (Exception e) { daysLine = ""; }
-                    text = "Kitchener  " + t + "\u00B0 " + lab + "   H " + hi + "\u00B0  L " + lo + "\u00B0";
+                    text = wxCity + "  " + t + "\u00B0 " + lab + "   H " + hi + "\u00B0  L " + lo + "\u00B0";
                     try {
                         String rise = d.getJSONArray("sunrise").getString(0);
                         String set = d.getJSONArray("sunset").getString(0);
@@ -2605,6 +2624,7 @@ public class MainActivity extends Activity {
                 final String fmetaF = fmeta;
                 final int ficon = iconRes;
                 final String fsunrise = sunRiseText, fsunset = sunSetText, fsunlen = sunLenText;
+                final String fcity = wxCity;
                 if (f != null) runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (weatherTv != null) weatherTv.setText(f);
@@ -2625,6 +2645,7 @@ public class MainActivity extends Activity {
                         // v1.1: header corner block (his ask 2026-11-30).
                         if (cornerWxIcon != null) cornerWxIcon.setImageResource(ficon);
                         if (cornerWxTemp != null) cornerWxTemp.setText(fft + "\u00B0");
+                        if (cornerCityTv != null) cornerCityTv.setText(fcity);
                         lastWxIcon = ficon;
                         if (sunRiseTv != null && fsunrise.length() > 0) sunRiseTv.setText(fsunrise);
                         if (sunSetTv != null && fsunset.length() > 0) sunSetTv.setText(fsunset);
@@ -2767,7 +2788,7 @@ public class MainActivity extends Activity {
             ilp.topMargin = hdp(10); ilp.rightMargin = hdp(10);
             card.addView(wxIconIv, ilp);
         } else { wxIconIv = null; }
-        card.setContentDescription("Kitchener weather forecast");
+        card.setContentDescription(Weather.city(this) + " weather forecast");
         focusable(card);
         card.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { cycleWidgetSizeFor("weather"); return true; } });
         card.setOnClickListener(new View.OnClickListener() {

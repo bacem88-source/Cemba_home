@@ -84,9 +84,9 @@ public class Publish {
                     if (row != null) ok++;
                 } catch (Exception e) { Log.d(TAG, "insert " + c.id + " failed: " + e); }
             }
-            // weather card (live Kitchener weather, art generated on the box)
+            // weather card (live weather for the box's city, art generated on the box)
             try {
-                Weather w = Weather.fetch();
+                Weather w = Weather.fetch(ctx);
                 if (w != null) {
                     Weather.refreshArt(ctx, w);
                     Intent wIntent = new Intent();
@@ -94,7 +94,7 @@ public class Publish {
                             ctx.getPackageName() + ".WeatherActivity"));
                     ContentValues v = new ContentValues();
                     v.put(TvContract.PreviewPrograms.COLUMN_TYPE, TvContract.PreviewPrograms.TYPE_MOVIE);
-                    v.put(TvContract.PreviewPrograms.COLUMN_TITLE, "Kitchener " + w.temp + "\u00B0 " + w.label);
+                    v.put(TvContract.PreviewPrograms.COLUMN_TITLE, Weather.city(ctx) + " " + w.temp + "\u00B0 " + w.label);
                     v.put(TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION, "H " + w.hi + "\u00B0  L " + w.lo + "\u00B0 - tap for forecast");
                     String artUri = "content://" + ctx.getPackageName() + ".art/weather?v=" + (System.currentTimeMillis() / 1800000L);
                     v.put(TvContract.PreviewPrograms.COLUMN_POSTER_ART_URI, artUri);

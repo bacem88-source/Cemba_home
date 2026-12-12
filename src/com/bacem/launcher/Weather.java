@@ -1,7 +1,11 @@
 package com.bacem.launcher;
 
-/** Open-Meteo client for Kitchener (43.4516, -80.4925, America/Toronto): current conditions,
- *  hourly + 7-day forecast for the weather page, and the scene-photo art for the weather card. */
+/** Open-Meteo client for wherever the box is (v1.2 code 234, his ask
+ *  Dec 12, 2026: weather per city): the box locates itself from its
+ *  internet connection via ipwho.is (free, no key), cached a day in
+ *  prefs; Kitchener is only the fallback until a lookup succeeds.
+ *  Before this, Kitchener coordinates were written hard into every
+ *  URL, so a box in Tunisia showed Kitchener weather and sunrise. */
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -21,7 +25,51 @@ public class Weather {
     public int temp, hi, lo, code, isDay = 1, hum = -1, pres = -1;
     public double wind = Double.NaN;
     public String label = "";
-    static final String API = "https://api.open-meteo.com/v1/forecast?latitude=43.4516&longitude=-80.4925&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,surface_pressure&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=America%2FToronto";
+    public static final double DEF_LAT = 43.4516, DEF_LON = -80.4925;
+    static android.content.SharedPreferences prefs(Context ctx) {
+        return ctx.getSharedPreferences("ui", Context.MODE_PRIVATE);
+    }
+    public static String city(Context ctx) {
+        return prefs(ctx).getString("wx_city", "Kitchener");
+    }
+    public static double lat(Context ctx) {
+        return Double.longBitsToDouble(prefs(ctx).getLong("wx_lat",
+                Double.doubleToLongBits(DEF_LAT)));
+    }
+    public static double lon(Context ctx) {
+        return Double.longBitsToDouble(prefs(ctx).getLong("wx_lon",
+                Double.doubleToLongBits(DEF_LON)));
+    }
+    public static String tz(Context ctx) {
+        return prefs(ctx).getString("wx_tz", "America/Toronto");
+    }
+    /** Find the box's city from its internet connection. Background
+     *  thread only. Cached 24 h; on any failure the last known city
+     *  (or Kitchener) stays. Returns the city name. */
+    public static String locate(Context ctx) {
+        try {
+            android.content.SharedPreferences p = prefs(ctx);
+            long ts = p.getLong("wx_loc_ts", 0);
+            if (System.currentTimeMillis() - ts < 86400000L
+                    && p.contains("wx_city")) return city(ctx);
+            JSONObject j = new JSONObject(get("https://ipwho.is/"));
+            if (!j.optBoolean("success", true)) return city(ctx);
+            String c = j.optString("city", "");
+            double la = j.optDouble("latitude", Double.NaN);
+            double lo = j.optDouble("longitude", Double.NaN);
+            String t = "";
+            try { t = j.getJSONObject("timezone").optString("id", ""); } catch (Exception e) {}
+            if (c.length() == 0 || Double.isNaN(la) || Double.isNaN(lo)) return city(ctx);
+            android.content.SharedPreferences.Editor e = p.edit();
+            e.putString("wx_city", c);
+            e.putLong("wx_lat", Double.doubleToLongBits(la));
+            e.putLong("wx_lon", Double.doubleToLongBits(lo));
+            if (t.length() > 0) e.putString("wx_tz", t);
+            e.putLong("wx_loc_ts", System.currentTimeMillis());
+            e.apply();
+            return c;
+        } catch (Exception e) { return city(ctx); }
+    }
     public static String labelFor(int c) {
         if (c == 0) return "Clear";
         if (c == 1) return "Mainly clear";
@@ -47,9 +95,11 @@ public class Weather {
         r.close();
         return sb.toString();
     }
-    public static Weather fetch() {
+    public static Weather fetch(Context ctx) {
         try {
-            JSONObject j = new JSONObject(get(API));
+            locate(ctx);
+            JSONObject j = new JSONObject(get(Logic.openMeteoUrl(lat(ctx), lon(ctx),
+                    "temperature_2m_max,temperature_2m_min,weather_code")));
             JSONObject cur = j.getJSONObject("current");
             Weather w = new Weather();
             w.temp = (int) Math.round(cur.getDouble("temperature_2m"));

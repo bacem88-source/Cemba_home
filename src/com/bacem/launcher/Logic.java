@@ -1273,4 +1273,27 @@ public class Logic {
         if (pkg == null || pkg.length() == 0 || pkg.equals(ownPkg)) return NP_OPEN_RADIO_TAB;
         return NP_OPEN_YOUTUBE;
     }
+
+    // v1.2 code 234 (his ask Dec 12, 2026): weather per city. The
+    // box locates itself from its internet connection; these build
+    // the Open-Meteo URLs for wherever it is. timezone=auto makes
+    // sunrise/sunset and daily values local to the coordinates --
+    // before this, Kitchener coordinates and America/Toronto were
+    // written hard into every URL.
+    public static String openMeteoUrl(double lat, double lon, String dailyFields) {
+        return "https://api.open-meteo.com/v1/forecast?latitude="
+            + String.format(java.util.Locale.US, "%.4f", lat)
+            + "&longitude=" + String.format(java.util.Locale.US, "%.4f", lon)
+            + "&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,surface_pressure"
+            + "&daily=" + dailyFields
+            + "&timezone=auto";
+    }
+    public static String openMeteoHourlyUrl(double lat, double lon) {
+        return "https://api.open-meteo.com/v1/forecast?latitude="
+            + String.format(java.util.Locale.US, "%.4f", lat)
+            + "&longitude=" + String.format(java.util.Locale.US, "%.4f", lon)
+            + "&hourly=temperature_2m"
+            + "&daily=temperature_2m_max,temperature_2m_min,weather_code"
+            + "&timezone=auto";
+    }
 }
