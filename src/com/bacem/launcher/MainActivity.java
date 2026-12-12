@@ -686,6 +686,10 @@ public class MainActivity extends Activity {
             final android.widget.EditText edit = new android.widget.EditText(this);
             edit.setText(Weather.city(this));
             edit.setSingleLine(true);
+            // v1.2 code 239 (his report Dec 12, 2026): the field
+            // would not take typing with the remote.
+            edit.setFocusable(true);
+            edit.setFocusableInTouchMode(true);
             edit.setTextColor(Color.WHITE);
             edit.setTextSize(hsp(16));
             LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(hdp(420), -2);
@@ -743,9 +747,24 @@ public class MainActivity extends Activity {
             alp.leftMargin = hdp(12);
             auto.setLayoutParams(alp);
             row.addView(auto);
+            try {
+                dlg.getWindow().setSoftInputMode(
+                        android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+            } catch (Throwable t) {}
             dlg.show();
             edit.requestFocus();
             edit.setSelection(edit.getText().length());
+            edit.postDelayed(new Runnable() {
+                @Override public void run() {
+                    try {
+                        android.view.inputmethod.InputMethodManager imm =
+                                (android.view.inputmethod.InputMethodManager)
+                                getSystemService(INPUT_METHOD_SERVICE);
+                        if (imm != null) imm.showSoftInput(edit,
+                                android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+                    } catch (Throwable t) {}
+                }
+            }, 300);
         } catch (Throwable t) {}
     }
     // v3.58: the media-session route to the real title -- SmartTube does not
@@ -3665,9 +3684,12 @@ public class MainActivity extends Activity {
         final TextView srcBtn = miniBtn(Logic.npSourceLabel(nowPlayingPkg, getPackageName()),
                 new Runnable() { @Override public void run() { showNpChooser(); } });
         nowPlayingSourceBtns.add(srcBtn);
-        // v1.2 code 235: paint label + icon for the current source.
-        setNowPlayingSource(nowPlayingPkg);
         bar.addView(srcBtn);
+        // v1.2 code 239 (his photo Dec 12, 2026): paint AFTER adding
+        // to the bar -- setNowPlayingSource drops buttons with no
+        // parent, so painting first threw this button away and it
+        // kept its starting "Radio" text with no icon.
+        setNowPlayingSource(nowPlayingPkg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, hdp(56));
         lp.topMargin = hdp(6);
         bar.setLayoutParams(lp);
