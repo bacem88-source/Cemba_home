@@ -1300,9 +1300,11 @@ public class Logic {
         return "smarttube";
     }
     // v1.2 code 235 (his ask Dec 12, 2026): tap the icon and choose
-    // the app each time -- these four, in this order.
+    // the app each time. Code 236 (same day): YouTube removed from
+    // the list at his ask -- Radio, YT Music, Spotify only.
+    // SmartTube still shows in the widget if he plays it himself.
     public static String[] npChooserKeys() {
-        return new String[] { "radio", "smarttube", "ytmusic", "spotify" };
+        return new String[] { "radio", "ytmusic", "spotify" };
     }
     public static String npChooserLabel(String key) {
         if ("radio".equals(key)) return "Radio";
