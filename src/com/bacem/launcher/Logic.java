@@ -1185,4 +1185,23 @@ public class Logic {
         if (endMs <= nowMs) return 0;
         return (int) ((endMs - nowMs) / 60000L);
     }
+
+    // v1.2 (2026-12-11, his ask): Podcasts row in Watching -- the
+    // recently-opened YouTube podcasts, newest first. Newline-separated
+    // URLs, deduped (re-opening one moves it to the front), capped at
+    // max. Pure string logic, unit-tested.
+    public static String recentAdd(String csv, String url, int max) {
+        if (url == null || url.length() == 0) return csv == null ? "" : csv;
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<String>();
+        set.add(url);
+        if (csv != null) for (String s : csv.split("\n")) { s = s.trim(); if (s.length() > 0) set.add(s); }
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (String s : set) {
+            if (max > 0 && n >= max) break;
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(s); n++;
+        }
+        return sb.toString();
+    }
 }

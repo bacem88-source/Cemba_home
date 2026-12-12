@@ -88,7 +88,7 @@ import java.util.Set;
  */
 public class MainActivity extends Activity {
     static final String GRANT_CMD = "pm grant com.bacem.launcher android.permission.READ_TV_LISTINGS";
-    LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow, arabicRow;
+    LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow, arabicRow, podcastsRow;
     TextView clockTv, weatherTv, dateTv, headlineTv, clubLineTv, sublineTv;
     // v1.2: header logo pills (his ask 2026-12-11) -- small Wi-Fi +
     // Bluetooth icons replacing the Wi-Fi text pill. The tints are the
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
     TextView cornerWxTemp;
     TextView wxCardBig, wxCardSub, wxCardDays, wxCardMeta;
     ScrollView mainSv;
-    View watchLabel, picksLabel, liveLabel, musicLabel, kidsLabel, newsLabel, arabicLabel;
+    View watchLabel, picksLabel, liveLabel, musicLabel, kidsLabel, newsLabel, arabicLabel, podcastsLabel;
     LinearLayout catPanel, themePanel, searchPanel, searchResults, watchPanel, settingsPanel, appsPanel;
     // v4.53: Jannah's calendar panel (Kids only). Built lazily on first open,
     // like the theme panel -- see fillCalendarPanel().
@@ -883,6 +883,15 @@ public class MainActivity extends Activity {
         watchSecs.get("watch").addView(watchLabel);
         watchRow = newRow();
         watchSecs.get("watch").addView(scrollOf(watchRow));
+
+        // v1.2 (2026-12-11, his ask): Podcasts row in Watching, right
+        // under Continue watching -- the YouTube podcasts he opened
+        // from Live TV, newest first, short show name on the card.
+        // Hidden until he has watched a podcast.
+        podcastsLabel = label("Podcasts");
+        watchSecs.get("watch").addView(podcastsLabel);
+        podcastsRow = newRow();
+        watchSecs.get("watch").addView(scrollOf(podcastsRow));
 
         picksLabel = label(t("top_picks"));
         watchSecs.get("picks").addView(picksLabel);
@@ -8019,6 +8028,34 @@ public class MainActivity extends Activity {
 
     // v3.64: best kids movies from PreviewPrograms, for the Kids section.
     // Same pattern as renderMusicExtras: called from fillPicks and from
+    // v1.2 (2026-12-11, his ask): Podcasts row in Watching -- the
+    // YouTube podcasts he opened from Live TV, newest first, short
+    // show name on the card. Tap re-opens the channel in Cobalt.
+    // Hidden until he has watched a podcast; the full list stays in
+    // Live TV > Podcasts. It re-opens the channel -- YouTube does not
+    // tell the app which episode he stopped on, so it cannot resume
+    // mid-episode.
+    void fillPodcastRow() {
+        if (podcastsRow == null) return;
+        podcastsRow.removeAllViews();
+        String csv = getSharedPreferences("ui", MODE_PRIVATE).getString("recent_podcasts", "");
+        java.util.List<LiveTvActivity.Ch> found = new java.util.ArrayList<LiveTvActivity.Ch>();
+        if (csv != null) for (String u : csv.split("\n")) {
+            u = u.trim();
+            if (u.length() == 0) continue;
+            LiveTvActivity.Ch ch = LiveTvActivity.podcastByUrl(u);
+            if (ch != null) found.add(ch);
+        }
+        boolean show = !found.isEmpty();
+        if (podcastsLabel != null) podcastsLabel.setVisibility(show ? View.VISIBLE : View.GONE);
+        podcastsRow.setVisibility(show ? View.VISIBLE : View.GONE);
+        for (final LiveTvActivity.Ch ch : found) {
+            podcastsRow.addView(staticCard(ch.name, "YouTube podcast", ch.init, ch.color, 0, new Runnable() {
+                @Override public void run() { openCobaltUrl(ch.url); }
+            }));
+        }
+    }
+
     // fillWatch, so the movies survive whichever load finishes last.
     void fillWatch(List<WatchItem> items, boolean denied) {
         watchRow.removeAllViews();
@@ -8026,6 +8063,7 @@ public class MainActivity extends Activity {
         kidsRow.removeAllViews();
         musicSeen.clear();
         musicStaticsAdded = false;
+        fillPodcastRow();
         if (denied) {
             View t = textTile("Continue watching needs one permission - tap here", new Runnable() {
                 @Override public void run() { toast("In Bugjaeger shell run: " + GRANT_CMD); }

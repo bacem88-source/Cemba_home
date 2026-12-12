@@ -12,6 +12,7 @@ package com.bacem.launcher;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -794,6 +795,24 @@ public class LiveTvActivity extends Activity {
 
     void addAll(Ch[] a) { for (Ch c : a) shown.add(c); }
 
+    /** v1.2 (2026-12-11, his ask): Podcasts row in Watching -- look a
+     *  podcast channel up by its URL, so Watching can show its short
+     *  name, colour and initials. Null when the URL is not a podcast. */
+    static Ch podcastByUrl(String url) {
+        if (url == null) return null;
+        for (Ch[] arr : new Ch[][] { PODCAST_TN, PODCAST_EN, PODCAST_FR })
+            for (Ch c : arr) if (url.equals(c.url)) return c;
+        return null;
+    }
+
+    // v1.2 (2026-12-11, his ask): Podcasts row in Watching -- remember
+    // the YouTube podcasts he opens, newest first (max 8, deduped).
+    void recordPodcast(String url) {
+        if (url == null || url.length() == 0) return;
+        SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+        p.edit().putString("recent_podcasts", Logic.recentAdd(p.getString("recent_podcasts", ""), url, 8)).apply();
+    }
+
     /** The stations of one radio sub-category, by its index in
      *  RADIO_SUBS. Pure lookup, no UI. */
     static Ch[] radioSubStations(int sub) {
@@ -1415,6 +1434,9 @@ public class LiveTvActivity extends Activity {
             i.putExtra("title", c.name);
             startActivity(i);
         } else if (c.kind == 0 || c.kind == 8) {
+            // v1.2: Podcasts row in Watching -- remember the YouTube
+            // podcasts he opens, newest first (max 8, deduped).
+            if (c.kind == 8) recordPodcast(c.url);
             // v4.44: Kids profile opens YouTube in the official app;
             // Family keeps Cobalt. Kind 8 (podcast) opens the channel
             // page the same way -- the user picks an episode there.

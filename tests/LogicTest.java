@@ -487,6 +487,24 @@ public class LogicTest {
            Logic.sleepRemainingMin(1000000L + 30000L, 1000000L), 0);
         eq("Sleep remaining: past the end is 0, never negative",
            Logic.sleepRemainingMin(1000000L, 1000000L + 60000L), 0);
+        // ---------- v1.2: Podcasts row -- recent list, newest first ----------
+        String podA = "https://www.youtube.com/@podcastin3ikas";
+        String podB = "https://www.youtube.com/@joerogan";
+        String podC = "https://www.youtube.com/@lexfridman";
+        eq("Recent add to empty gives the URL",
+           Logic.recentAdd("", podA, 8), podA);
+        eq("Recent add puts the newest first",
+           Logic.recentAdd(podA, podB, 8), podB + "\n" + podA);
+        eq("Recent re-add moves it to the front, no duplicate",
+           Logic.recentAdd(podB + "\n" + podA, podA, 8), podA + "\n" + podB);
+        eq("Recent add caps at max, oldest drops off",
+           Logic.recentAdd(podC + "\n" + podB + "\n" + podA, "https://www.youtube.com/@hubermanlab", 3), "https://www.youtube.com/@hubermanlab" + "\n" + podC + "\n" + podB);
+        eq("Recent add with a null URL leaves the list alone",
+           Logic.recentAdd(podA, null, 8), podA);
+        eq("Recent add with an empty URL leaves the list alone",
+           Logic.recentAdd(podA, "", 8), podA);
+        eq("Recent add to null list gives the URL",
+           Logic.recentAdd(null, podA, 8), podA);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
