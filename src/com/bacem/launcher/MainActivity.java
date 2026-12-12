@@ -498,7 +498,9 @@ public class MainActivity extends Activity {
     }
     void setNowPlayingSource(String pkg) {
         nowPlayingPkg = pkg == null ? "" : pkg;
-        String label = getPackageName().equals(nowPlayingPkg) ? "Radio" : "YouTube";
+        // v1.2 code 233 (his ask Dec 12, 2026): default is Radio,
+        // not SmartTube -- at rest the button reads Radio.
+        String label = Logic.npSourceLabel(nowPlayingPkg, getPackageName());
         java.util.Iterator<TextView> it = nowPlayingSourceBtns.iterator();
         while (it.hasNext()) {
             TextView b = it.next();
@@ -507,7 +509,12 @@ public class MainActivity extends Activity {
         }
     }
     void openNowPlayingSource() {
-        if (getPackageName().equals(nowPlayingPkg) && RadioService.hasStation) {
+        // v1.2 code 233: default Radio, not SmartTube. Station
+        // loaded -> radio screen; at rest -> Radio tab; only a real
+        // YouTube/SmartTube session opens SmartTube. Before this,
+        // at rest opened SmartTube (openYouTubeMusic).
+        int target = Logic.npOpenTarget(nowPlayingPkg, getPackageName(), RadioService.hasStation);
+        if (target == Logic.NP_OPEN_RADIO_SCREEN) {
             Intent i = new Intent(this, PlayerActivity.class);
             i.putExtra("radio", true);
             i.putExtra("name", RadioService.curName);
@@ -517,6 +524,14 @@ public class MainActivity extends Activity {
             i.putExtra("ua", RadioService.curUa);
             i.putExtra("alt", RadioService.curAlt);
             startActivity(i);
+            return;
+        }
+        if (target == Logic.NP_OPEN_RADIO_TAB) {
+            try {
+                Intent i = new Intent(this, LiveTvActivity.class);
+                i.putExtra("radio", true);
+                startActivity(i);
+            } catch (Throwable t) {}
             return;
         }
         openYouTubeMusic();
@@ -588,7 +603,8 @@ public class MainActivity extends Activity {
             // but the radio service has no station any more (stream died,
             // sleep timer stopped it): back to the resting text.
             if (getPackageName().equals(nowPlayingPkg) && !RadioService.hasStation) {
-                setNowPlayingTitle("YouTube - tap to start");
+                // v1.2 code 233: resting text is Radio now, not YouTube.
+                setNowPlayingTitle("Radio - tap to start");
                 setNowPlayingSource("");
             }
         } catch (Exception e) {}
@@ -1316,7 +1332,10 @@ public class MainActivity extends Activity {
                         // Notification titles only ever come from SmartTube /
                         // YouTube / Spotify (Logic.isNowPlayingApp), never
                         // the radio -- the source follows the shown title.
-                        setNowPlayingSource("");
+                        // v1.2 code 233: empty source now means Radio
+                        // (the default), so name SmartTube explicitly
+                        // here to keep the button reading YouTube.
+                        setNowPlayingSource("org.smarttube.stable");
                         // v1.2 code 232: sync the background animation
                         // with the real playing state right away.
                         refreshNowPlayingFromSessions();
@@ -3365,7 +3384,8 @@ public class MainActivity extends Activity {
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
         bar.addView(cap);
         nowPlayingTitleTv = new TextView(this);
-        nowPlayingTitleTv.setText("YouTube - tap to start");
+        // v1.2 code 233: resting text is Radio now, not YouTube.
+        nowPlayingTitleTv.setText("Radio - tap to start");
         nowPlayingTitleTv.setTextColor(Color.WHITE);
         nowPlayingTitleTv.setTextSize(hsp(13));
         // v1.1 (2026-11-30): single line, cut with "..." -- the bar is a
@@ -3384,14 +3404,15 @@ public class MainActivity extends Activity {
         // v1.2: the source button goes back to whatever is playing --
         // the radio screen when the radio is the source (label reads
         // "Radio"), SmartTube otherwise (label reads "YouTube").
-        final TextView srcBtn = miniBtn(getPackageName().equals(nowPlayingPkg) ? "Radio" : "YouTube",
+        // v1.2 code 233: at rest it reads Radio (the default).
+        final TextView srcBtn = miniBtn(Logic.npSourceLabel(nowPlayingPkg, getPackageName()),
                 new Runnable() { @Override public void run() { openNowPlayingSource(); } });
         nowPlayingSourceBtns.add(srcBtn);
         bar.addView(srcBtn);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, hdp(56));
         lp.topMargin = hdp(6);
         bar.setLayoutParams(lp);
-        bar.setContentDescription("Now playing - YouTube");
+        bar.setContentDescription("Now playing");
         // v3.51: OK on the bar itself starts YouTube (SmartTube) -- pressing OK
         // while the bar is focused did nothing before. Right on the bar moves
         // into the buttons (focus could skip them otherwise); Left on Prev

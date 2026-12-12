@@ -1254,4 +1254,23 @@ public class Logic {
         if (v > 1.0) v = 1.0;
         return v;
     }
+
+    // v1.2 code 233 (his ask Dec 12, 2026): the Now Playing widget
+    // defaults to Radio, not SmartTube. At rest (no source yet) the
+    // button reads Radio and tapping the bar opens the Radio tab.
+    // Only a real YouTube / SmartTube / Spotify session switches
+    // the bar to YouTube. Before this, empty source meant YouTube.
+    public static final int NP_OPEN_RADIO_SCREEN = 0;
+    public static final int NP_OPEN_RADIO_TAB = 1;
+    public static final int NP_OPEN_YOUTUBE = 2;
+    public static String npSourceLabel(String pkg, String ownPkg) {
+        if (pkg == null || pkg.length() == 0) return "Radio";
+        if (pkg.equals(ownPkg)) return "Radio";
+        return "YouTube";
+    }
+    public static int npOpenTarget(String pkg, String ownPkg, boolean hasStation) {
+        if (hasStation && ownPkg != null && ownPkg.equals(pkg)) return NP_OPEN_RADIO_SCREEN;
+        if (pkg == null || pkg.length() == 0 || pkg.equals(ownPkg)) return NP_OPEN_RADIO_TAB;
+        return NP_OPEN_YOUTUBE;
+    }
 }

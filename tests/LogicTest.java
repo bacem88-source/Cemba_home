@@ -544,6 +544,23 @@ public class LogicTest {
            Logic.eqBarHeight(0, 0) != Logic.eqBarHeight(0, 300), true);
         eq("EQ neighbouring bars differ",
            Logic.eqBarHeight(0, 1000) != Logic.eqBarHeight(1, 1000), true);
+        // ---------- v1.2 code 233: Now Playing defaults to Radio ----------
+        eq("NP label at rest is Radio",
+           Logic.npSourceLabel("", "com.bacem.launcher"), "Radio");
+        eq("NP label with no source is Radio",
+           Logic.npSourceLabel(null, "com.bacem.launcher"), "Radio");
+        eq("NP label for own package is Radio",
+           Logic.npSourceLabel("com.bacem.launcher", "com.bacem.launcher"), "Radio");
+        eq("NP label for SmartTube is YouTube",
+           Logic.npSourceLabel("org.smarttube.stable", "com.bacem.launcher"), "YouTube");
+        eq("NP tap at rest opens Radio tab",
+           Logic.npOpenTarget("", "com.bacem.launcher", false), Logic.NP_OPEN_RADIO_TAB);
+        eq("NP tap with station opens radio screen",
+           Logic.npOpenTarget("com.bacem.launcher", "com.bacem.launcher", true), Logic.NP_OPEN_RADIO_SCREEN);
+        eq("NP tap for SmartTube opens YouTube",
+           Logic.npOpenTarget("org.smarttube.stable", "com.bacem.launcher", false), Logic.NP_OPEN_YOUTUBE);
+        eq("NP tap for radio source without station opens Radio tab",
+           Logic.npOpenTarget("com.bacem.launcher", "com.bacem.launcher", false), Logic.NP_OPEN_RADIO_TAB);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

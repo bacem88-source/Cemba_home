@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 232)**
+Current version: **1.2 (code 233)**
 
 ## Install
 
@@ -46,6 +46,10 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 233)** — Now Playing defaults to Radio: at rest the bar
+  reads "Radio - tap to start", the button says Radio, and tapping
+  the bar opens the Radio tab. SmartTube only takes the bar when it
+  is really playing.
 - **1.2 (code 232)** — Now Playing background: while something plays,
   the bar comes alive behind the title — Moving bars (default),
   Colour glow, or Blurred picture. Pick the style in Widgets settings
