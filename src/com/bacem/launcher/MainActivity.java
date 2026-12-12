@@ -376,6 +376,7 @@ public class MainActivity extends Activity {
     // sessions / radio state (refreshNowPlayingFromSessions), never
     // guessed from the title text.
     java.util.List<NowPlayingBg> nowPlayingBgs = new java.util.ArrayList<NowPlayingBg>();
+    java.util.List<TextView> nowPlayingCapTvs = new java.util.ArrayList<TextView>();
     boolean nowPlayingActive = false;
     Bitmap nowPlayingArt = null;      // raw session artwork, if any
     Bitmap nowPlayingArtBlur = null;  // tiny downscale = the blur
@@ -483,7 +484,9 @@ public class MainActivity extends Activity {
             paint.setShader(null);
             paint.setStyle(android.graphics.Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1, hdp(1)));
-            paint.setColor(0xFFFF0000);
+            // v1.2 code 241 (his ask Dec 12, 2026): the frame
+            // follows the theme too, not always red.
+            paint.setColor(accent);
             c.drawRoundRect(rect, r, r, paint);
         }
         void glow(android.graphics.Canvas c, android.graphics.Rect b,
@@ -2539,6 +2542,9 @@ public class MainActivity extends Activity {
         if (storageRingV != null) storageRingV.setRing(accent, storageRingV.frac);
         setBaseWallpaper();
         refreshNav();
+        // v1.2 code 241: widget frame/caption/bars follow theme.
+        for (TextView cap : nowPlayingCapTvs) cap.setTextColor(accent);
+        for (NowPlayingBg b : nowPlayingBgs) b.invalidateSelf();
         // v4.13: recolor the Watching tab chips with the new theme accent.
         for (java.util.Map.Entry<String, TextView> e : watchChips.entrySet())
             setChip(e.getValue(), watchSection().equals(e.getKey()));
@@ -3704,7 +3710,9 @@ public class MainActivity extends Activity {
         bar.setBackground(bg);
         TextView cap = new TextView(this);
         cap.setText(t("now_playing"));
-        cap.setTextColor(0xFFFF0000);
+        cap.setTextColor(accent); // 241: caption follows theme
+        nowPlayingCapTvs.add(cap);
+        while (nowPlayingCapTvs.size() > 4) nowPlayingCapTvs.remove(0);
         cap.setTextSize(hsp(11));
         cap.setTypeface(cap.getTypeface(), android.graphics.Typeface.BOLD);
         bar.addView(cap);
