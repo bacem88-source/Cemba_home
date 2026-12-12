@@ -1,0 +1,56 @@
+# Cemba Home
+
+An Android TV launcher made for the living-room TV box. One home for live
+TV, radio, movies, apps and the kids — built to work with a remote, not a
+touchscreen.
+
+Current version: **1.2 (code 224)**
+
+## Install
+
+Download `CembaHome.apk` from the
+[latest release](https://github.com/bacem88-source/Cemba_home/releases/latest)
+and install it on the box. To update, use **Settings > Check for updates**
+inside Cemba Home — if it shows nothing right after a new release, wait a
+few minutes and check again (the download link takes a moment to catch up).
+
+Works on the Xiaomi TV Box S (Android TV 14), the N5 Max (Android 9) and
+the X96mini (Android 7). Minimum Android 7.0.
+
+## What is inside
+
+- **Home** — Now Playing, Matches today, Top picks for you, weather and
+  clock widgets, and your apps.
+- **Live TV** — Tunisian, Arabic, French and English live channels in a
+  grouped sidebar (Podcasts, All channels, YouTube live, Kids). **My List**
+  sits first in the sidebar: hold OK on any channel to pin it there, hold
+  OK again to remove it. Pinned channels get a gold star.
+- **Radio** — Tunisian, Arabic, French, Canadian, US and world stations.
+- **Watching** — Continue watching and Top picks from the box's apps,
+  plus movies and series with TMDB details.
+- **Apps** — every installed app, with hide and lock.
+- **Theme** — light and dark themes, team themes, wallpapers.
+- **Kids profile** — its own apps, games, calendar and stories, a timer
+  that pulls Jannah home at time-up, and an app blocker that keeps
+  non-Kids apps out.
+- **Box Care** — storage and RAM, under Settings > Box.
+
+YouTube channels open in TizenTube Cobalt; free streams play in the
+built-in player.
+
+## Version history
+
+- **1.2 (code 224)** — My List inside Live TV: hold OK to pin a channel,
+  gold star on pinned channels, Family only. Wi-Fi and Bluetooth icons
+  now read right: Wi-Fi is green when actually connected, Bluetooth is
+  blue only when a speaker or headphones are connected.
+- **1.1 (codes 218–222)** — Grouped Live TV sidebar, Radio as its own
+  tab, Kids app blocker, small Wi-Fi and Bluetooth logo pills, Apps pill
+  back with the navigation tabs.
+- **1.0** — First production release.
+
+## Source
+
+The full source is in this repository. Each release also carries a source
+ZIP on Google Drive (see the release notes). Built with Android SDK 34,
+minSdk 24.
