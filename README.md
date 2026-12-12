@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 230)**
+Current version: **1.2 (code 231)**
 
 ## Install
 
@@ -46,6 +46,9 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 231)** — Radio is Family only: the Radio tab no longer
+  shows in the Kids profile, and switching to Kids stops the radio if
+  it was playing.
 - **1.2 (code 230)** — Three fixes: while the radio plays it owns the
   Now Playing bar (SmartTube can no longer overwrite it); Live TV
   opens on Podcasts at the top of the list again; the Podcasts row in

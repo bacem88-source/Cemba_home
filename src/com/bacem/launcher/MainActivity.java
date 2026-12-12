@@ -6415,6 +6415,12 @@ public class MainActivity extends Activity {
                 stopService(svc);
             }
         } catch (Exception e) { /* ignore */ }
+        // v1.2 code 231 (his ask Dec 11: radio should not be in the
+        // Kids profile): entering Kids stops the radio, so a station
+        // left playing in Family does not carry into Jannah's profile.
+        if (on && RadioService.hasStation) {
+            try { RadioService.command(this, RadioService.ACTION_STOP, null); } catch (Exception e) {}
+        }
         applyKidsMode();
         applyProfileAvatar();
     }
@@ -6439,9 +6445,10 @@ public class MainActivity extends Activity {
         // needed. Focus lands on Live TV when entering Kids mode.
         setPillVis(navHome, !kids);
         setPillVis(navLive, true);
-        // v1.1: Radio is its own tab next to Live TV -- shown in both
-        // profiles, like Live TV.
-        setPillVis(navRadio, true);
+        // v1.1: Radio is its own tab next to Live TV. It was shown in
+        // both profiles at first (218); v1.2 code 231 (his ask Dec 11:
+        // "radio should not be in kids profile") -- Family only now.
+        setPillVis(navRadio, !kids);
         setPillVis(navWatch, true);
         setPillVis(navTheme, true);
         // v4.53: Calendar is Kids only -- Jannah's week. Family never sees it.
