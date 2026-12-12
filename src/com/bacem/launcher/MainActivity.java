@@ -306,7 +306,8 @@ public class MainActivity extends Activity {
                 || "forest".equals(t) || "royal".equals(t) || "coral".equals(t)
                 || "vicesunset".equals(t) || "sky".equals(t) || "rose".equals(t)
                 || "sunshine".equals(t) || "candy".equals(t) || "aqua".equals(t)
-                || "lime".equals(t)) {
+                || "lime".equals(t) || "rainbow".equals(t) || "bubblegum".equals(t)
+                || "peach".equals(t) || "mint".equals(t) || "it".equals(t)) {
             int[] ids = new int[4];
             int n = 0;
             for (int i = 1; i <= 4; i++) {
@@ -643,8 +644,15 @@ public class MainActivity extends Activity {
     void chooseNp(String key) {
         if ("smarttube".equals(key)) { openYouTubeMusic(); return; }
         if ("ytmusic".equals(key)) {
-            String pkg = "com.google.android.apps.youtube.music";
-            if (!hasPkg(pkg)) { toast("YouTube Music is not installed on this box"); return; }
+            // v1.2 code 240: his YT Music is the ReVanced build --
+            // it wins over the official app when both exist.
+            String pkg = hasPkg("app.revanced.android.apps.youtube.music")
+                    ? "app.revanced.android.apps.youtube.music"
+                    : hasPkg("app.rvx.android.apps.youtube.music")
+                    ? "app.rvx.android.apps.youtube.music"
+                    : hasPkg("com.google.android.apps.youtube.music")
+                    ? "com.google.android.apps.youtube.music" : null;
+            if (pkg == null) { toast("YouTube Music is not installed on this box"); return; }
             setNowPlayingTitle("YouTube Music - playing in background");
             setNowPlayingSource(pkg);
             launchPackageRaw(pkg);
@@ -2322,6 +2330,9 @@ public class MainActivity extends Activity {
         // v1.1: bright happy themes (his ask 2026-11-30 -- the old ones
         // are all dark). One bright picture each, vivid accent.
         {"Sunshine", "sunshine"}, {"Candy", "candy"}, {"Aqua", "aqua"}, {"Lime", "lime"},
+        // v1.2 code 240: more joyful themes + IT (his ask Dec 12).
+        {"Rainbow", "rainbow"}, {"Bubble Gum", "bubblegum"}, {"Peach", "peach"},
+        {"Mint", "mint"}, {"IT", "it"},
     };
     static String themeDisplayName(String key) {
         for (String[] th : THEMES) if (th[1].equals(key)) return th[0];
@@ -2343,9 +2354,35 @@ public class MainActivity extends Activity {
         // v4.40: in the Kids profile the picker shows only the kids themes.
         if (themeCardsCol == null) return;
         themeCardsCol.removeAllViews();
-        for (int i = 0; i < THEMES.length; i++) {
-            if (kidsMode() && !isKidsTheme(THEMES[i][1])) continue;
-            View card = themeCard(THEMES[i][0], THEMES[i][1]);
+        // v1.2 code 240 (his ask Dec 12, 2026): themes by category
+        // (Teams, Mosques, Holidays, Kids, Colours) with a heading
+        // per category, A-Z inside each (accent-insensitive).
+        String[][] sorted = THEMES.clone();
+        java.util.Arrays.sort(sorted, new java.util.Comparator<String[]>() {
+            @Override public int compare(String[] a, String[] b) {
+                int ca = Logic.themeCategory(a[1]), cb = Logic.themeCategory(b[1]);
+                if (ca != cb) return ca - cb;
+                return Logic.themeSortKey(a[0]).compareTo(Logic.themeSortKey(b[0]));
+            }
+        });
+        int lastCat = -1;
+        for (int i = 0; i < sorted.length; i++) {
+            if (kidsMode() && !isKidsTheme(sorted[i][1])) continue;
+            int cat = Logic.themeCategory(sorted[i][1]);
+            if (cat != lastCat) {
+                lastCat = cat;
+                TextView head = new TextView(this);
+                head.setText(Logic.themeCategoryName(cat).toUpperCase(java.util.Locale.US));
+                head.setTextColor(accent);
+                head.setTextSize(hsp(13));
+                head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
+                head.setLetterSpacing(0.12f);
+                LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
+                hlp.topMargin = dp(18);
+                head.setLayoutParams(hlp);
+                themeCardsCol.addView(head);
+            }
+            View card = themeCard(sorted[i][0], sorted[i][1]);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.topMargin = dp(10);
             card.setLayoutParams(lp);
@@ -2474,7 +2511,8 @@ public class MainActivity extends Activity {
                 || "realmadrid".equals(name) || "barca".equals(name)
                 || "vicesunset".equals(name) || "sky".equals(name) || "rose".equals(name)
                 || "sunshine".equals(name) || "candy".equals(name) || "aqua".equals(name)
-                || "lime".equals(name)
+                || "lime".equals(name) || "rainbow".equals(name) || "bubblegum".equals(name)
+                || "peach".equals(name) || "mint".equals(name) || "it".equals(name)
                 || "nightmosque".equals(name) || "mosquesunset".equals(name)
                 || "mosqueblue".equals(name) || "mosquedesert".equals(name)
                 || "eid".equals(name) || "ramadan".equals(name) || "mouled".equals(name)

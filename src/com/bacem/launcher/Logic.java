@@ -963,12 +963,52 @@ public class Logic {
      *  v1.2 code 235 (his report Dec 12, 2026: YouTube Music playing,
      *  widget did not detect it): the official YouTube Music and
      *  YouTube apps were missing from this list. */
+    // v1.2 code 240 (his ask Dec 12, 2026): his YouTube Music is
+    // the ReVanced build, so it counts as YT Music everywhere.
+    // v1.2 code 240 (his ask Dec 12, 2026): themes organized by
+    // alphabet -- sort key ignores accents and case, so
+    // "Esperance" with an accent still files under E.
+    public static String themeSortKey(String name) {
+        if (name == null) return "";
+        String n = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD);
+        return n.replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.US);
+    }
+
+    // v1.2 code 240 (his ask Dec 12, 2026): themes by category --
+    // Teams, Mosques, Holidays, Kids, Colours; A-Z inside each.
+    public static int themeCategory(String key) {
+        if (key == null) return 4;
+        if (key.equals("esperance") || key.equals("africain") || key.equals("beja")
+                || key.equals("arsenal") || key.equals("psg")
+                || key.equals("realmadrid") || key.equals("barca")) return 0;
+        if (key.equals("nightmosque") || key.equals("mosquesunset")
+                || key.equals("mosqueblue") || key.equals("mosquedesert")) return 1;
+        if (key.equals("eid") || key.equals("ramadan") || key.equals("mouled")
+                || key.equals("christmas") || key.equals("halloween")
+                || key.equals("eidadha") || key.equals("hijri")
+                || key.equals("ashura") || key.equals("hajj")
+                || key.equals("newyear")) return 2;
+        if (key.equals("kids") || key.equals("pokemon") || key.equals("conan")
+                || key.equals("spongebob") || key.equals("pawpatrol")) return 3;
+        return 4;
+    }
+    public static String themeCategoryName(int cat) {
+        return cat == 0 ? "Teams" : cat == 1 ? "Mosques"
+                : cat == 2 ? "Holidays" : cat == 3 ? "Kids" : "Colours";
+    }
+
+    public static boolean isYtMusicPkg(String pkg) {
+        return "com.google.android.apps.youtube.music".equals(pkg)
+                || "app.revanced.android.apps.youtube.music".equals(pkg)
+                || "app.rvx.android.apps.youtube.music".equals(pkg);
+    }
+
     public static boolean isNowPlayingApp(String pkg) {
         if (pkg == null) return false;
         for (String p : youtubeMusicPkgs()) if (p.equals(pkg)) return true;
         if ("com.google.android.youtube.tv".equals(pkg)) return true;
         if ("com.google.android.youtube".equals(pkg)) return true;
-        if ("com.google.android.apps.youtube.music".equals(pkg)) return true;
+        if (isYtMusicPkg(pkg)) return true;
         if ("com.spotify.tv.android".equals(pkg)) return true;
         if ("com.spotify.music".equals(pkg)) return true;
         return false;
@@ -980,7 +1020,7 @@ public class Logic {
         for (String p : youtubeMusicPkgs()) if (p.equals(pkg)) return "YouTube (SmartTube)";
         if ("com.google.android.youtube.tv".equals(pkg)) return "YouTube";
         if ("com.google.android.youtube".equals(pkg)) return "YouTube";
-        if ("com.google.android.apps.youtube.music".equals(pkg)) return "YouTube Music";
+        if (isYtMusicPkg(pkg)) return "YouTube Music";
         if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "Spotify";
         // v1.2 (2026-12-11, his ask): background radio -- the launcher's
         // own MediaSession is the radio, so the bar reads
@@ -1055,6 +1095,12 @@ public class Logic {
         // v1.1: bright happy themes -- vivid accents to match the pictures.
         if ("sunshine".equals(key)) return 0xFFFFC107;
         if ("candy".equals(key)) return 0xFFFF4081;
+        // v1.2 code 240: joyful themes + IT.
+        if ("rainbow".equals(key)) return 0xFFFF4081;
+        if ("bubblegum".equals(key)) return 0xFFFF80AB;
+        if ("peach".equals(key)) return 0xFFFFAB91;
+        if ("mint".equals(key)) return 0xFF69F0AE;
+        if ("it".equals(key)) return 0xFF00E5FF;
         if ("aqua".equals(key)) return 0xFF00E5FF;
         if ("lime".equals(key)) return 0xFF76FF03;
         if ("nightmosque".equals(key)) return 0xFF8AB4F8;
@@ -1274,7 +1320,7 @@ public class Logic {
         if (pkg == null || pkg.length() == 0) return "Radio";
         if (pkg.equals(ownPkg)) return "Radio";
         // v1.2 code 235: YouTube Music gets its own button label.
-        if ("com.google.android.apps.youtube.music".equals(pkg)) return "YT Music";
+        if (isYtMusicPkg(pkg)) return "YT Music";
         if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "Spotify";
         return "YouTube";
     }
@@ -1295,7 +1341,7 @@ public class Logic {
     // button for each app -- radio, YT Music, SmartTube, Spotify.
     public static String npSourceIconKey(String pkg, String ownPkg) {
         if (pkg == null || pkg.length() == 0 || pkg.equals(ownPkg)) return "radio";
-        if ("com.google.android.apps.youtube.music".equals(pkg)) return "ytmusic";
+        if (isYtMusicPkg(pkg)) return "ytmusic";
         if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "spotify";
         return "smarttube";
     }

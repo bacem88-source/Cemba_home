@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 239)**
+Current version: **1.2 (code 240)**
 
 ## Install
 
@@ -46,6 +46,12 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 240)** — YT Music in the Play-from list opens the
+  ReVanced YouTube Music build when installed (official app
+  otherwise); the widget detects its songs too. Themes are
+  grouped by category (Teams, Mosques, Holidays, Kids, Colours),
+  A-Z inside each. New joyful themes Rainbow, Bubble Gum, Peach,
+  Mint, plus an IT theme, each with its own picture.
 - **1.2 (code 239)** — Now Playing source icon actually shows
   (it was painted before the button joined the bar and got
   dropped); Weather city field takes typing with the remote.
