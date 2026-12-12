@@ -33,6 +33,10 @@ the X96mini (Android 7). Minimum Android 7.0.
 - **Kids profile** — its own apps, games, calendar and stories, a timer
   that pulls Jannah home at time-up, and an app blocker that keeps
   non-Kids apps out.
+- **Sleep timer** — Settings > Sleep timer: 30, 60 or 90 minutes, then
+  playback stops and a good-night screen comes up. It cannot cut the
+  power (the box blocks that), so the TV and box fall asleep on their
+  own screen-off timer after that.
 - **Box Care** — storage and RAM, under Settings > Box.
 
 YouTube channels open in TizenTube Cobalt; free streams play in the
@@ -44,6 +48,8 @@ built-in player.
   gold star on pinned channels, Family only. Wi-Fi and Bluetooth icons
   now read right: Wi-Fi is green when actually connected, Bluetooth is
   blue only when a speaker or headphones are connected.
+- **1.2 (code 225)** — Sleep timer in Settings: 30, 60 or 90 minutes,
+  then playback stops and a good-night screen comes up.
 - **1.1 (codes 218–222)** — Grouped Live TV sidebar, Radio as its own
   tab, Kids app blocker, small Wi-Fi and Bluetooth logo pills, Apps pill
   back with the navigation tabs.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bacem.launcher" android:versionCode="224" android:versionName="1.2">
+    package="com.bacem.launcher" android:versionCode="225" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
@@ -111,6 +111,9 @@
         </service>
         <service android:name=".KidsTimerService" android:exported="false"
             android:process=":timer"
+            android:foregroundServiceType="dataSync"/>
+        <service android:name=".SleepTimerService" android:exported="false"
+            android:process=":sleep"
             android:foregroundServiceType="dataSync"/>
     </application>
 </manifest>

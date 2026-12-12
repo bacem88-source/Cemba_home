@@ -495,6 +495,23 @@ public class LogicTest {
            Logic.myListToggle(nessma, ""), nessma);
         eq("A URL with a comma survives a toggle round-trip",
            Logic.myListToggle("", "https://x.test/a.m3u8?q=1,2"), "https://x.test/a.m3u8?q=1,2");
+        // ---------- v1.2: sleep timer -- duration cycle + minutes left ----------
+        eq("Sleep cycle: Off goes to 30",
+           Logic.sleepNextDuration(0), 30);
+        eq("Sleep cycle: 30 goes to 60",
+           Logic.sleepNextDuration(30), 60);
+        eq("Sleep cycle: 60 goes to 90",
+           Logic.sleepNextDuration(60), 90);
+        eq("Sleep cycle: 90 goes back to Off",
+           Logic.sleepNextDuration(90), 0);
+        eq("Sleep cycle: a stray value goes to Off",
+           Logic.sleepNextDuration(45), 0);
+        eq("Sleep remaining: 42 minutes left",
+           Logic.sleepRemainingMin(1000000L + 42 * 60000L, 1000000L), 42);
+        eq("Sleep remaining: 30 seconds left is 0 whole minutes",
+           Logic.sleepRemainingMin(1000000L + 30000L, 1000000L), 0);
+        eq("Sleep remaining: past the end is 0, never negative",
+           Logic.sleepRemainingMin(1000000L, 1000000L + 60000L), 0);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

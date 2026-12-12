@@ -1220,6 +1220,9 @@ public class MainActivity extends Activity {
                     try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 901); } catch (Throwable ignored) {}
                 }
             }
+            // v1.2: sleep timer -- re-arm after a restart while one is
+            // set, in both profiles (it is a TV timer, not a Kids one).
+            maybeRestartSleepTimer();
         } catch (Throwable t) {}
         // v4.31: check GitHub once a day for a newer Cemba Home (see
         // checkForUpdates). Throttled by prefs so it does not hit the
@@ -4925,6 +4928,18 @@ public class MainActivity extends Activity {
             // it updates Cemba Home itself, it is not a box setting.
             settingsRow(settingsContentCol, "Check for updates", "Version " + appVersionName() + " - tap to check GitHub for a newer Cemba Home",
                 new Runnable() { @Override public void run() { checkForUpdates(true); } });
+            // v1.2 (2026-12-11, his ask): sleep timer -- 30 / 60 / 90
+            // minutes, then playback stops and the home comes up with a
+            // good-night screen. Family only (Kids has its own timer);
+            // the row cycles Off -> 30 -> 60 -> 90 -> Off and shows the
+            // minutes left while it runs. It cannot cut the power -- the
+            // box blocks that route -- so the TV sleeps on its own
+            // screen-off timer after the good-night screen.
+            if (!kidsMode()) {
+                final int left = sleepMinutesLeft();
+                settingsRow(settingsContentCol, "Sleep timer", left == 0 ? "Off - tap for 30 minutes" : (left + " min left - tap to change"),
+                    new Runnable() { @Override public void run() { cycleSleepTimer(); fillSettingsPanel(); } });
+            }
             // Games tab Settings row removed 2026-11-29 with the tab
             // (his ask) -- gamesConfigDialog() stays in place for when
             // the tab comes back.
@@ -6573,6 +6588,63 @@ public class MainActivity extends Activity {
         updateTimerWidget();
         toast("Timer reset - fresh day");
         fillSettingsPanel();
+    }
+
+    // v1.2 (2026-12-11, his ask): sleep timer -- the end time in the
+    // "ui" prefs ("sleep_end_ms", 0 = off). A stale end (box was off
+    // past it) is cleared, not honoured. The service runs in both
+    // profiles once set -- it is a TV sleep timer, not a Kids one --
+    // but only Family can set it (the row is Family only).
+    long sleepEndMs() {
+        SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+        long end = p.getLong("sleep_end_ms", 0L);
+        if (end != 0 && end <= System.currentTimeMillis()) {
+            p.edit().putLong("sleep_end_ms", 0L).apply();
+            return 0L;
+        }
+        return end;
+    }
+    int sleepMinutesLeft() {
+        long end = sleepEndMs();
+        if (end == 0) return 0;
+        return Logic.sleepRemainingMin(end, System.currentTimeMillis());
+    }
+    // The row cycles Off -> 30 -> 60 -> 90 -> Off; each tap (re)starts
+    // the timer at that duration from now, or cancels it at Off.
+    void cycleSleepTimer() {
+        SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+        long end = sleepEndMs();
+        int current = 0;
+        if (end != 0) {
+            // The current setting is the duration it was started with,
+            // stored alongside the end time.
+            current = p.getInt("sleep_duration_min", 0);
+        }
+        int next = Logic.sleepNextDuration(current);
+        if (next == 0) {
+            p.edit().putLong("sleep_end_ms", 0L).putInt("sleep_duration_min", 0).apply();
+            try { stopService(new Intent(this, SleepTimerService.class)); } catch (Throwable t) { /* ignore */ }
+            toast("Sleep timer off");
+        } else {
+            p.edit().putLong("sleep_end_ms", System.currentTimeMillis() + next * 60000L).putInt("sleep_duration_min", next).apply();
+            Intent svc = new Intent(this, SleepTimerService.class);
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+                else startService(svc);
+            } catch (Throwable t) { /* ignore */ }
+            toast("Sleep timer: " + next + " minutes");
+        }
+    }
+    // Re-arm the service after a restart while a timer is set, so it
+    // survives the home coming back (reboot, sleep/wake). Called from
+    // onResume in both profiles.
+    void maybeRestartSleepTimer() {
+        try {
+            if (sleepEndMs() == 0) return;
+            Intent svc = new Intent(this, SleepTimerService.class);
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+            else startService(svc);
+        } catch (Throwable t) { /* ignore */ }
     }
 
     void kidsLimitDialog(final boolean fromTimer) {

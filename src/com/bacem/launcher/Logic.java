@@ -1191,4 +1191,18 @@ public class Logic {
         for (String s : set) { if (sb.length() > 0) sb.append('\n'); sb.append(s); }
         return sb.toString();
     }
+
+    // v1.2 (2026-12-11, his ask): sleep timer -- the Settings row cycles
+    // Off -> 30 -> 60 -> 90 -> Off (minutes). Pure logic, unit-tested.
+    public static int sleepNextDuration(int current) {
+        if (current == 0) return 30;
+        if (current == 30) return 60;
+        if (current == 60) return 90;
+        return 0;
+    }
+    // Whole minutes left until the end time, never below 0.
+    public static int sleepRemainingMin(long endMs, long nowMs) {
+        if (endMs <= nowMs) return 0;
+        return (int) ((endMs - nowMs) / 60000L);
+    }
 }
