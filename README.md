@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 237)**
+Current version: **1.2 (code 238)**
 
 ## Install
 
@@ -46,6 +46,9 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 238)** — Automatic weather city from the box's own
+  Wi-Fi position (asks location permission once), internet guess
+  only as backup; Settings > Weather city to set it by hand.
 - **1.2 (code 237)** — SmartTube back in the Now Playing
   "Play from" list, named SmartTube: Radio, SmartTube,
   YT Music and Spotify.

@@ -598,6 +598,12 @@ public class LogicTest {
         eq("Chooser names SmartTube, not YouTube", Logic.npChooserLabel("smarttube"), "SmartTube");
         eq("Chooser starts with Radio", Logic.npChooserKeys()[0], "radio");
         eq("Chooser label YT Music", Logic.npChooserLabel("ytmusic"), "YT Music");
+        // ---------- v1.2 code 238: automatic city from Wi-Fi position ----------
+        eq("Reverse geocode URL carries coordinates",
+           Logic.reverseGeocodeUrl(43.4516, -80.4925)
+               .contains("lat=43.45160&lon=-80.49250"), true);
+        eq("City search URL encodes the name",
+           Logic.geocodeSearchUrl("Kitchener").contains("name=Kitchener"), true);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

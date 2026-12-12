@@ -669,6 +669,85 @@ public class MainActivity extends Activity {
         }
         openNowPlayingSource();
     }
+    // v1.2 code 238: set the weather city by hand, or back to
+    // automatic (box position first, internet guess as backup).
+    void weatherCityDialog() {
+        try {
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setPadding(hdp(28), hdp(22), hdp(28), hdp(22));
+            col.setBackgroundColor(Color.rgb(24, 30, 44));
+            TextView title = new TextView(this);
+            title.setText("Weather city");
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(hsp(18));
+            title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+            col.addView(title);
+            final android.widget.EditText edit = new android.widget.EditText(this);
+            edit.setText(Weather.city(this));
+            edit.setSingleLine(true);
+            edit.setTextColor(Color.WHITE);
+            edit.setTextSize(hsp(16));
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(hdp(420), -2);
+            elp.topMargin = hdp(16);
+            edit.setLayoutParams(elp);
+            col.addView(edit);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+            rlp.topMargin = hdp(16);
+            row.setLayoutParams(rlp);
+            col.addView(row);
+            final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                    .setView(col).create();
+            TextView save = miniBtn("Save", new Runnable() {
+                @Override public void run() {
+                    final String name = edit.getText().toString().trim();
+                    dlg.dismiss();
+                    if (name.length() == 0) return;
+                    new Thread(new Runnable() {
+                        @Override public void run() {
+                            final String saved = Weather.setManualCity(MainActivity.this, name);
+                            runOnUiThread(new Runnable() {
+                                @Override public void run() {
+                                    if (saved.length() > 0) {
+                                        toast("Weather city: " + saved);
+                                        lastWx = 0;
+                                        fetchWeather();
+                                    } else toast("City not found: " + name);
+                                    fillSettingsPanel();
+                                }
+                            });
+                        }
+                    }).start();
+                }
+            });
+            row.addView(save);
+            TextView auto = miniBtn("Automatic", new Runnable() {
+                @Override public void run() {
+                    dlg.dismiss();
+                    Weather.setAutomatic(MainActivity.this);
+                    if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION")
+                            != PackageManager.PERMISSION_GRANTED) {
+                        try { requestPermissions(
+                                new String[]{"android.permission.ACCESS_COARSE_LOCATION"}, 902);
+                        } catch (Throwable ignored) {}
+                    }
+                    toast("Weather city: automatic");
+                    lastWx = 0;
+                    fetchWeather();
+                    fillSettingsPanel();
+                }
+            });
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
+            alp.leftMargin = hdp(12);
+            auto.setLayoutParams(alp);
+            row.addView(auto);
+            dlg.show();
+            edit.requestFocus();
+            edit.setSelection(edit.getText().length());
+        } catch (Throwable t) {}
+    }
     // v3.58: the media-session route to the real title -- SmartTube does not
     // reliably post a media notification on this box, so the listener alone
     // never sees a title. Reading the active media session instead asks the
@@ -1552,6 +1631,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    // v1.2 code 238: location granted -> forget the guessed city
+    // and locate again from the box's own position.
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] grants) {
+        super.onRequestPermissionsResult(req, perms, grants);
+        if (req == 902 && grants.length > 0
+                && grants[0] == PackageManager.PERMISSION_GRANTED) {
+            getSharedPreferences("ui", MODE_PRIVATE).edit()
+                    .putLong("wx_loc_ts", 0).apply();
+            lastWx = 0;
+            fetchWeather();
+        }
+    }
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
@@ -1613,6 +1704,14 @@ public class MainActivity extends Activity {
                 if (android.os.Build.VERSION.SDK_INT >= 33
                         && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
                     try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 901); } catch (Throwable ignored) {}
+                }
+                // v1.2 code 238: ask once for location so the weather
+                // city is the box's real city (Wi-Fi position), not
+                // the internet provider's city.
+                if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != PackageManager.PERMISSION_GRANTED
+                        && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("wx_loc_asked", false)) {
+                    getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("wx_loc_asked", true).apply();
+                    try { requestPermissions(new String[]{"android.permission.ACCESS_COARSE_LOCATION"}, 902); } catch (Throwable ignored) {}
                 }
             }
             // v1.2: sleep timer -- re-arm after a restart while one is
@@ -5363,6 +5462,12 @@ public class MainActivity extends Activity {
                 new Runnable() { @Override public void run() { restoreSetup(); } });
             settingsRow(settingsContentCol, "Language: " + langName(), "English, French, Arabic",
                 new Runnable() { @Override public void run() { cycleLanguage(); fillSettingsPanel(); } });
+            // v1.2 code 238: weather city -- automatic from the box's
+            // own position, set by hand only if the guess is wrong.
+            settingsRow(settingsContentCol, "Weather city",
+                Weather.city(this) + (Weather.manual(this) ? " (set by hand)" : " (automatic)")
+                    + " - tap to change",
+                new Runnable() { @Override public void run() { weatherCityDialog(); } });
             settingsRow(settingsContentCol, "Profile", kidsMode() ? "Kids - allowed apps only, tap to switch to Family (PIN)" : "Family - all apps, tap to switch to Kids",
                 new Runnable() { @Override public void run() { toggleKidsMode(); fillSettingsPanel(); } });
             settingsRow(settingsContentCol, "Wallpaper", "Background: " + BGNAMES[bgMode() + 1],

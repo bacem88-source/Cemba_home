@@ -1327,6 +1327,24 @@ public class Logic {
             + "&daily=" + dailyFields
             + "&timezone=auto";
     }
+    // v1.2 code 238 (his ask Dec 12, 2026: automatic city must work
+    // -- IP lookup said Toronto for his Kitchener box because his
+    // provider routes through Toronto). The box now locates itself
+    // from nearby Wi-Fi first; these turn coordinates into a city
+    // name and a typed city into coordinates.
+    public static String reverseGeocodeUrl(double lat, double lon) {
+        return "https://nominatim.openstreetmap.org/reverse?lat="
+            + String.format(java.util.Locale.US, "%.5f", lat)
+            + "&lon=" + String.format(java.util.Locale.US, "%.5f", lon)
+            + "&format=json&zoom=10";
+    }
+    public static String geocodeSearchUrl(String name) {
+        try {
+            return "https://geocoding-api.open-meteo.com/v1/search?name="
+                + java.net.URLEncoder.encode(name, "UTF-8")
+                + "&count=5&language=en&format=json";
+        } catch (Exception e) { return ""; }
+    }
     public static String openMeteoHourlyUrl(double lat, double lon) {
         return "https://api.open-meteo.com/v1/forecast?latitude="
             + String.format(java.util.Locale.US, "%.4f", lat)

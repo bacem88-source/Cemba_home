@@ -43,15 +43,115 @@ public class Weather {
     public static String tz(Context ctx) {
         return prefs(ctx).getString("wx_tz", "America/Toronto");
     }
-    /** Find the box's city from its internet connection. Background
-     *  thread only. Cached 24 h; on any failure the last known city
-     *  (or Kitchener) stays. Returns the city name. */
+    public static boolean manual(Context ctx) {
+        return prefs(ctx).getBoolean("wx_manual", false);
+    }
+    public static String source(Context ctx) {
+        return prefs(ctx).getString("wx_src", "");
+    }
+    static void saveLoc(Context ctx, String c, double la, double lo, String t, String src) {
+        android.content.SharedPreferences.Editor e = prefs(ctx).edit();
+        e.putString("wx_city", c);
+        e.putLong("wx_lat", Double.doubleToLongBits(la));
+        e.putLong("wx_lon", Double.doubleToLongBits(lo));
+        if (t != null && t.length() > 0) e.putString("wx_tz", t);
+        e.putString("wx_src", src);
+        e.putLong("wx_loc_ts", System.currentTimeMillis());
+        e.apply();
+    }
+    /** The box's own position from nearby Wi-Fi networks (network
+     *  location provider), or null. Background thread only; waits
+     *  up to 8 s for a fresh fix when the last known one is stale. */
+    static android.location.Location deviceLocation(Context ctx) {
+        try {
+            if (ctx.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) return null;
+            android.location.LocationManager lm = (android.location.LocationManager)
+                    ctx.getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) return null;
+            String[] providers = android.os.Build.VERSION.SDK_INT >= 31
+                    ? new String[] { "fused", "network", "passive" }
+                    : new String[] { "network", "passive" };
+            android.location.Location best = null;
+            for (String prov : providers) {
+                try {
+                    android.location.Location l = lm.getLastKnownLocation(prov);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                } catch (Throwable t) {}
+            }
+            if (best != null && System.currentTimeMillis() - best.getTime() < 3600000L) return best;
+            final android.location.Location[] got = new android.location.Location[1];
+            final java.util.concurrent.CountDownLatch latch =
+                    new java.util.concurrent.CountDownLatch(1);
+            android.os.HandlerThread ht = new android.os.HandlerThread("wxloc");
+            ht.start();
+            android.location.LocationListener lis = new android.location.LocationListener() {
+                @Override public void onLocationChanged(android.location.Location l) {
+                    got[0] = l; latch.countDown();
+                }
+                @Override public void onStatusChanged(String p, int s, android.os.Bundle b) {}
+                @Override public void onProviderEnabled(String p) {}
+                @Override public void onProviderDisabled(String p) {}
+            };
+            boolean asked = false;
+            for (String prov : providers) {
+                try {
+                    if (lm.isProviderEnabled(prov)) {
+                        lm.requestLocationUpdates(prov, 0, 0, lis, ht.getLooper());
+                        asked = true;
+                    }
+                } catch (Throwable t) {}
+            }
+            if (asked) {
+                try { latch.await(8, java.util.concurrent.TimeUnit.SECONDS); }
+                catch (Exception e) {}
+                try { lm.removeUpdates(lis); } catch (Throwable t) {}
+            }
+            ht.quit();
+            return got[0] != null ? got[0] : best;
+        } catch (Throwable t) { return null; }
+    }
+    /** City name for coordinates, from OpenStreetMap. */
+    static String reverseCity(double la, double lo) {
+        try {
+            JSONObject j = new JSONObject(get(Logic.reverseGeocodeUrl(la, lo)));
+            JSONObject a = j.optJSONObject("address");
+            if (a != null) {
+                String[] keys = { "city", "town", "village", "municipality", "county" };
+                for (String k : keys) {
+                    String v = a.optString(k, "");
+                    if (v.length() > 0) return v;
+                }
+            }
+            return j.optString("name", "");
+        } catch (Exception e) { return ""; }
+    }
+    /** Find the box's city automatically. Background thread only.
+     *  Order (code 238, his ask Dec 12, 2026 -- IP lookup said
+     *  Toronto for his Kitchener box): the box's own Wi-Fi position
+     *  first, internet-connection guess only as backup, a city he
+     *  set by hand always wins. Cached 24 h, except an IP-guess
+     *  cache is retried as soon as location permission is granted. */
     public static String locate(Context ctx) {
         try {
+            if (manual(ctx)) return city(ctx);
             android.content.SharedPreferences p = prefs(ctx);
             long ts = p.getLong("wx_loc_ts", 0);
-            if (System.currentTimeMillis() - ts < 86400000L
-                    && p.contains("wx_city")) return city(ctx);
+            boolean fresh = System.currentTimeMillis() - ts < 86400000L
+                    && p.contains("wx_city");
+            boolean locPerm = ctx.checkSelfPermission(
+                    "android.permission.ACCESS_COARSE_LOCATION")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (fresh && ("wifi".equals(source(ctx)) || !locPerm)) return city(ctx);
+            android.location.Location loc = deviceLocation(ctx);
+            if (loc != null) {
+                String c = reverseCity(loc.getLatitude(), loc.getLongitude());
+                if (c.length() > 0) {
+                    saveLoc(ctx, c, loc.getLatitude(), loc.getLongitude(), null, "wifi");
+                    return c;
+                }
+            }
+            if (fresh) return city(ctx);
             JSONObject j = new JSONObject(get("https://ipwho.is/"));
             if (!j.optBoolean("success", true)) return city(ctx);
             String c = j.optString("city", "");
@@ -60,15 +160,34 @@ public class Weather {
             String t = "";
             try { t = j.getJSONObject("timezone").optString("id", ""); } catch (Exception e) {}
             if (c.length() == 0 || Double.isNaN(la) || Double.isNaN(lo)) return city(ctx);
-            android.content.SharedPreferences.Editor e = p.edit();
-            e.putString("wx_city", c);
-            e.putLong("wx_lat", Double.doubleToLongBits(la));
-            e.putLong("wx_lon", Double.doubleToLongBits(lo));
-            if (t.length() > 0) e.putString("wx_tz", t);
-            e.putLong("wx_loc_ts", System.currentTimeMillis());
-            e.apply();
+            saveLoc(ctx, c, la, lo, t, "ip");
             return c;
         } catch (Exception e) { return city(ctx); }
+    }
+    /** Set the weather city by hand (Settings row). Background
+     *  thread only. Picks the biggest place with that name.
+     *  Returns the saved city name, or "" when not found. */
+    public static String setManualCity(Context ctx, String name) {
+        try {
+            JSONObject j = new JSONObject(get(Logic.geocodeSearchUrl(name.trim())));
+            org.json.JSONArray rs = j.optJSONArray("results");
+            if (rs == null || rs.length() == 0) return "";
+            JSONObject best = null; long bestPop = -1;
+            for (int i = 0; i < rs.length(); i++) {
+                JSONObject r = rs.getJSONObject(i);
+                long pop = r.optLong("population", 0);
+                if (pop > bestPop) { bestPop = pop; best = r; }
+            }
+            String c = best.optString("name", name.trim());
+            saveLoc(ctx, c, best.getDouble("latitude"), best.getDouble("longitude"),
+                    best.optString("timezone", ""), "manual");
+            prefs(ctx).edit().putBoolean("wx_manual", true).apply();
+            return c;
+        } catch (Exception e) { return ""; }
+    }
+    public static void setAutomatic(Context ctx) {
+        prefs(ctx).edit().putBoolean("wx_manual", false)
+                .putLong("wx_loc_ts", 0).apply();
     }
     public static String labelFor(int c) {
         if (c == 0) return "Clear";
@@ -88,6 +207,8 @@ public class Weather {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(6000);
         c.setReadTimeout(6000);
+        // OpenStreetMap asks apps to identify themselves.
+        c.setRequestProperty("User-Agent", "CembaHome/1.2");
         BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream()));
         StringBuilder sb = new StringBuilder();
         String line;
