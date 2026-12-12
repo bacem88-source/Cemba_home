@@ -1200,6 +1200,23 @@ public class LiveTvActivity extends Activity {
                 || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN)) {
             return onKeyDown(code, e);
         }
+        // v1.2 fix (2026-12-11, his photo): OK must belong to the guide,
+        // not to the Search pill. The pill is the only focusable view,
+        // so it held the framework focus and ate every OK press as a
+        // click -- pressing OK on a group header opened Search instead
+        // of folding/unfolding the list. Intercept OK here, like the
+        // arrows; the pill stays clickable by touch/air-mouse, and the
+        // remote's Search key opens it too. Key repeats are ignored so
+        // holding OK does not fold/unfold over and over.
+        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
+                return onKeyDown(code, e);
+            return true;
+        }
+        if (e.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_SEARCH) {
+            openSearch();
+            return true;
+        }
         return super.dispatchKeyEvent(e);
     }
 

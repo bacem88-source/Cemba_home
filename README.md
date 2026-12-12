@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 228)**
+Current version: **1.2 (code 229)**
 
 ## Install
 
@@ -50,6 +50,9 @@ built-in player.
   gold star on pinned channels, Family only. Wi-Fi and Bluetooth icons
   now read right: Wi-Fi is green when actually connected, Bluetooth is
   blue only when a speaker or headphones are connected.
+- **1.2 (code 229)** — Live TV fix: OK on a group header folds/unfolds
+  the list again. The Search pill was eating the OK press, so it
+  opened Search instead.
 - **1.2 (code 228)** — Background radio: the radio keeps playing when
   you leave the player screen and shows in the Now Playing bar
   ("Radio - station"). Pause works from the bar, Prev/Next switch
