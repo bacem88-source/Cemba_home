@@ -706,7 +706,12 @@ public class LiveTvActivity extends Activity {
         gridScroll.addView(gridCol);
         setContentView(root);
         radioMode = getIntent().getBooleanExtra("radio", false);
-        int startCat = getIntent().getIntExtra("cat", 0);
+        // v1.2 code 230 (his report Dec 11: list started with All
+        // channels instead of Podcasts): default -1 = no start cat
+        // asked for. The old default 0 IS All channels, so every
+        // normal open selected it and the sidebar auto-scroll pushed
+        // Podcasts off the top. Nobody passes a "cat" extra today.
+        int startCat = getIntent().getIntExtra("cat", -1);
         if (startCat >= 0 && startCat < CATS.length) cat = startCat;
         // v4.39: Kids mode opens straight on the Kids category.
         if (kidsMode()) cat = KIDS_CAT;
@@ -722,7 +727,10 @@ public class LiveTvActivity extends Activity {
         if (!radioMode) {
             int want = startCat;
             if (kidsMode()) want = KIDS_CAT;
-            for (int i = 0; i < visibleRows.size(); i++) {
+            // Code 230: only hunt for a start row when one was asked
+            // for (or Kids). want == -1 keeps rowSel 0 -- Podcasts at
+            // the top, selected, as designed in 218.
+            if (want >= 0) for (int i = 0; i < visibleRows.size(); i++) {
                 if (visibleRows.get(i).cat == want) { rowSel = i; cat = want; break; }
             }
             if (visibleRows.size() > 0 && rowSel < visibleRows.size()) cat = visibleRows.get(rowSel).cat;
@@ -810,7 +818,11 @@ public class LiveTvActivity extends Activity {
     void recordPodcast(String url) {
         if (url == null || url.length() == 0) return;
         SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
-        p.edit().putString("recent_podcasts", Logic.recentAdd(p.getString("recent_podcasts", ""), url, 8)).apply();
+        // v1.2 code 230 (his report Dec 11: Podcasts row missing after
+        // opening a podcast): commit(), not apply() -- the write must
+        // be on disk before Cobalt opens, in case the box kills the
+        // launcher process while Cobalt is in front (2 GB box).
+        p.edit().putString("recent_podcasts", Logic.recentAdd(p.getString("recent_podcasts", ""), url, 8)).commit();
     }
 
     /** The stations of one radio sub-category, by its index in

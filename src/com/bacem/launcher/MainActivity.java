@@ -401,6 +401,18 @@ public class MainActivity extends Activity {
     android.media.session.MediaSessionManager.OnActiveSessionsChangedListener sessionListener;
     void refreshNowPlayingFromSessions() {
         try {
+            // v1.2 code 230 (his report Dec 11: bar still showed
+            // SmartTube while the radio played): while the radio is
+            // playing it owns the bar. The session list order is the
+            // system's, not ours, and SmartTube pausing does not fire
+            // a sessions-changed event -- so read the radio state
+            // directly (same process) and win deterministically.
+            if (Logic.radioOwnsBar(RadioService.hasStation, RadioService.wantPlay)
+                    && RadioService.curName != null) {
+                setNowPlayingTitle(Logic.nowPlayingTitle("Radio", RadioService.curName));
+                setNowPlayingSource(getPackageName());
+                return;
+            }
             if (mediaSessionMgr == null) mediaSessionMgr = (android.media.session.MediaSessionManager) getSystemService(android.content.Context.MEDIA_SESSION_SERVICE);
             if (mediaSessionMgr == null) return;
             java.util.List<android.media.session.MediaController> cs = mediaSessionMgr.getActiveSessions(new android.content.ComponentName(this, NowPlayingListener.class));
@@ -1138,6 +1150,12 @@ public class MainActivity extends Activity {
         try {
             nowPlayingReceiver = new android.content.BroadcastReceiver() {
                 @Override public void onReceive(android.content.Context ctx, Intent intent) {
+                    // v1.2 code 230: while the radio plays, SmartTube /
+                    // YouTube / Spotify notifications must not stomp
+                    // the bar (SmartTube pausing for the radio updated
+                    // its notification and overwrote "Radio - station"
+                    // with SmartTube -- his report Dec 11).
+                    if (Logic.radioOwnsBar(RadioService.hasStation, RadioService.wantPlay)) return;
                     String s = intent.getStringExtra(NowPlayingListener.EXTRA_TITLE);
                     if (s != null && s.length() > 0) {
                         setNowPlayingTitle(s);
@@ -1239,6 +1257,11 @@ public class MainActivity extends Activity {
         // background thread -- loadWatch / loadPicks / loadApps / loadNews
         // -- and only the row rendering happens here. The caps bound the
         // work per refresh: 300 Top picks, 60 Watch Next.
+        // v1.2 code 230 (his report Dec 11: Podcasts row missing after
+        // opening a podcast): refresh the Podcasts row right away on
+        // return, not only when the async loadWatch query finishes --
+        // the row must already be there when he opens Watching.
+        try { fillPodcastRow(); } catch (Throwable t) {}
         try { loadWatch(); } catch (Throwable t) {}
         try { loadPicks(); } catch (Throwable t) {}
         try { loadApps(); } catch (Throwable t) {}
@@ -8104,7 +8127,17 @@ public class MainActivity extends Activity {
         podcastsRow.setVisibility(show ? View.VISIBLE : View.GONE);
         for (final LiveTvActivity.Ch ch : found) {
             podcastsRow.addView(staticCard(ch.name, "YouTube podcast", ch.init, ch.color, 0, new Runnable() {
-                @Override public void run() { openCobaltUrl(ch.url); }
+                @Override public void run() {
+                    // v1.2 code 230: re-opening from the row moves it
+                    // to the front, same as opening it from Live TV.
+                    // commit(), not apply(): the write must survive
+                    // the box killing the launcher while Cobalt is
+                    // in front.
+                    android.content.SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+                    p.edit().putString("recent_podcasts",
+                        Logic.recentAdd(p.getString("recent_podcasts", ""), ch.url, 8)).commit();
+                    openCobaltUrl(ch.url);
+                }
             }));
         }
     }

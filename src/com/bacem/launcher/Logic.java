@@ -1216,4 +1216,13 @@ public class Logic {
         }
         return sb.toString();
     }
+
+    // v1.2 code 230 (his report Dec 11: the Now Playing bar still
+    // showed SmartTube while the radio played): while the radio is
+    // playing it owns the bar -- the session feed prefers it and
+    // SmartTube / YouTube / Spotify notifications cannot stomp it.
+    // A paused radio does not own the bar: SmartTube takes it back.
+    public static boolean radioOwnsBar(boolean hasStation, boolean wantPlay) {
+        return hasStation && wantPlay;
+    }
 }

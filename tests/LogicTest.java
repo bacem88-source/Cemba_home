@@ -516,6 +516,15 @@ public class LogicTest {
         eq("Radio step wraps before the first station", Logic.radioStep(0, 5, -1), 4);
         eq("Radio step with one station stays", Logic.radioStep(0, 1, 1), 0);
         eq("Radio step with no stations is 0", Logic.radioStep(0, 0, 1), 0);
+        // ---------- v1.2 code 230: radio owns the Now Playing bar ----------
+        eq("Radio playing owns the bar",
+           Logic.radioOwnsBar(true, true), true);
+        eq("Radio paused does not own the bar",
+           Logic.radioOwnsBar(true, false), false);
+        eq("No station does not own the bar",
+           Logic.radioOwnsBar(false, true), false);
+        eq("No station, not playing, does not own the bar",
+           Logic.radioOwnsBar(false, false), false);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

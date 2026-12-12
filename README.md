@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 229)**
+Current version: **1.2 (code 230)**
 
 ## Install
 
@@ -46,6 +46,11 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 230)** — Three fixes: while the radio plays it owns the
+  Now Playing bar (SmartTube can no longer overwrite it); Live TV
+  opens on Podcasts at the top of the list again; the Podcasts row in
+  Watching saves the moment you open a podcast and refreshes as soon
+  as you come back Home.
 - **1.2 (code 224)** — My List inside Live TV: hold OK to pin a channel,
   gold star on pinned channels, Family only. Wi-Fi and Bluetooth icons
   now read right: Wi-Fi is green when actually connected, Bluetooth is
