@@ -594,7 +594,8 @@ public class LogicTest {
         eq("YT Music icon", Logic.npSourceIconKey("com.google.android.apps.youtube.music", "com.bacem.launcher"), "ytmusic");
         eq("SmartTube icon", Logic.npSourceIconKey("org.smarttube.stable", "com.bacem.launcher"), "smarttube");
         eq("Spotify icon", Logic.npSourceIconKey("com.spotify.tv.android", "com.bacem.launcher"), "spotify");
-        eq("Chooser has three apps, no YouTube", Logic.npChooserKeys().length, 3);
+        eq("Chooser has four apps", Logic.npChooserKeys().length, 4);
+        eq("Chooser names SmartTube, not YouTube", Logic.npChooserLabel("smarttube"), "SmartTube");
         eq("Chooser starts with Radio", Logic.npChooserKeys()[0], "radio");
         eq("Chooser label YT Music", Logic.npChooserLabel("ytmusic"), "YT Music");
         System.out.println("----");

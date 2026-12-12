@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 236)**
+Current version: **1.2 (code 237)**
 
 ## Install
 
@@ -46,6 +46,9 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 237)** — SmartTube back in the Now Playing
+  "Play from" list, named SmartTube: Radio, SmartTube,
+  YT Music and Spotify.
 - **1.2 (code 236)** — YouTube removed from the Now Playing
   "Play from" list: Radio, YT Music and Spotify only.
 - **1.2 (code 235)** — Now Playing detects YouTube Music (and the

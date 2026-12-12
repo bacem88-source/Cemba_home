@@ -1300,17 +1300,17 @@ public class Logic {
         return "smarttube";
     }
     // v1.2 code 235 (his ask Dec 12, 2026): tap the icon and choose
-    // the app each time. Code 236 (same day): YouTube removed from
-    // the list at his ask -- Radio, YT Music, Spotify only.
-    // SmartTube still shows in the widget if he plays it himself.
+    // the app each time. Code 236 removed the SmartTube entry
+    // because it was labelled "YouTube" and confused him; code 237
+    // (same day) puts it back named SmartTube, as he asked.
     public static String[] npChooserKeys() {
-        return new String[] { "radio", "ytmusic", "spotify" };
+        return new String[] { "radio", "smarttube", "ytmusic", "spotify" };
     }
     public static String npChooserLabel(String key) {
         if ("radio".equals(key)) return "Radio";
         if ("ytmusic".equals(key)) return "YT Music";
         if ("spotify".equals(key)) return "Spotify";
-        return "YouTube";
+        return "SmartTube";
     }
 
     // v1.2 code 234 (his ask Dec 12, 2026): weather per city. The
