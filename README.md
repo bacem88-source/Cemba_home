@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 234)**
+Current version: **1.2 (code 235)**
 
 ## Install
 
@@ -46,6 +46,9 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 235)** — Now Playing detects YouTube Music (and the
+  official YouTube app), and long-pressing the widget switches
+  between Radio and YouTube by hand.
 - **1.2 (code 234)** — Weather per city: the box finds its city from
   its internet connection, so weather, sunrise/sunset and the clock
   follow where the box is instead of always showing Kitchener. Also

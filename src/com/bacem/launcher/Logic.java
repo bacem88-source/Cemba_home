@@ -959,11 +959,16 @@ public class Logic {
         return new String[] { "org.smarttube.stable", "org.smarttube.beta", "com.teamsmart.videomanager.tv" };
     }
 
-    /** v3.55: packages whose media notification carries the Now Playing title. */
+    /** v3.55: packages whose media notification carries the Now Playing title.
+     *  v1.2 code 235 (his report Dec 12, 2026: YouTube Music playing,
+     *  widget did not detect it): the official YouTube Music and
+     *  YouTube apps were missing from this list. */
     public static boolean isNowPlayingApp(String pkg) {
         if (pkg == null) return false;
         for (String p : youtubeMusicPkgs()) if (p.equals(pkg)) return true;
         if ("com.google.android.youtube.tv".equals(pkg)) return true;
+        if ("com.google.android.youtube".equals(pkg)) return true;
+        if ("com.google.android.apps.youtube.music".equals(pkg)) return true;
         if ("com.spotify.tv.android".equals(pkg)) return true;
         if ("com.spotify.music".equals(pkg)) return true;
         return false;
@@ -974,6 +979,8 @@ public class Logic {
         if (pkg == null) return "YouTube";
         for (String p : youtubeMusicPkgs()) if (p.equals(pkg)) return "YouTube (SmartTube)";
         if ("com.google.android.youtube.tv".equals(pkg)) return "YouTube";
+        if ("com.google.android.youtube".equals(pkg)) return "YouTube";
+        if ("com.google.android.apps.youtube.music".equals(pkg)) return "YouTube Music";
         if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "Spotify";
         // v1.2 (2026-12-11, his ask): background radio -- the launcher's
         // own MediaSession is the radio, so the bar reads
@@ -1266,12 +1273,42 @@ public class Logic {
     public static String npSourceLabel(String pkg, String ownPkg) {
         if (pkg == null || pkg.length() == 0) return "Radio";
         if (pkg.equals(ownPkg)) return "Radio";
+        // v1.2 code 235: YouTube Music gets its own button label.
+        if ("com.google.android.apps.youtube.music".equals(pkg)) return "YT Music";
+        if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "Spotify";
         return "YouTube";
     }
     public static int npOpenTarget(String pkg, String ownPkg, boolean hasStation) {
         if (hasStation && ownPkg != null && ownPkg.equals(pkg)) return NP_OPEN_RADIO_SCREEN;
         if (pkg == null || pkg.length() == 0 || pkg.equals(ownPkg)) return NP_OPEN_RADIO_TAB;
         return NP_OPEN_YOUTUBE;
+    }
+    // v1.2 code 235 (his yes Dec 12, 2026): long-press the widget to
+    // switch app by hand -- Radio at rest switches to YouTube
+    // (SmartTube History), any other source switches back to Radio.
+    // Tap behaviour is unchanged.
+    public static int npLongPressTarget(String pkg, String ownPkg) {
+        if (pkg == null || pkg.length() == 0 || pkg.equals(ownPkg)) return NP_OPEN_YOUTUBE;
+        return NP_OPEN_RADIO_TAB;
+    }
+    // v1.2 code 235 (his ask Dec 12, 2026): an icon on the source
+    // button for each app -- radio, YT Music, SmartTube, Spotify.
+    public static String npSourceIconKey(String pkg, String ownPkg) {
+        if (pkg == null || pkg.length() == 0 || pkg.equals(ownPkg)) return "radio";
+        if ("com.google.android.apps.youtube.music".equals(pkg)) return "ytmusic";
+        if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "spotify";
+        return "smarttube";
+    }
+    // v1.2 code 235 (his ask Dec 12, 2026): tap the icon and choose
+    // the app each time -- these four, in this order.
+    public static String[] npChooserKeys() {
+        return new String[] { "radio", "smarttube", "ytmusic", "spotify" };
+    }
+    public static String npChooserLabel(String key) {
+        if ("radio".equals(key)) return "Radio";
+        if ("ytmusic".equals(key)) return "YT Music";
+        if ("spotify".equals(key)) return "Spotify";
+        return "YouTube";
     }
 
     // v1.2 code 234 (his ask Dec 12, 2026): weather per city. The

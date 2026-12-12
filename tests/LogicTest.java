@@ -575,6 +575,28 @@ public class LogicTest {
            Logic.openMeteoHourlyUrl(36.8065, 10.1815)
                .contains("latitude=36.8065&longitude=10.1815")
                && Logic.openMeteoHourlyUrl(36.8065, 10.1815).contains("timezone=auto"), true);
+        // ---------- v1.2 code 235: YT Music detection + long-press switch ----------
+        eq("YouTube Music is a Now Playing app",
+           Logic.isNowPlayingApp("com.google.android.apps.youtube.music"), true);
+        eq("Official YouTube is a Now Playing app",
+           Logic.isNowPlayingApp("com.google.android.youtube"), true);
+        eq("YouTube Music title label",
+           Logic.nowPlayingAppLabel("com.google.android.apps.youtube.music"), "YouTube Music");
+        eq("YouTube Music button label",
+           Logic.npSourceLabel("com.google.android.apps.youtube.music", "com.bacem.launcher"), "YT Music");
+        eq("Long-press at rest switches to YouTube",
+           Logic.npLongPressTarget("", "com.bacem.launcher"), Logic.NP_OPEN_YOUTUBE);
+        eq("Long-press on radio switches to YouTube",
+           Logic.npLongPressTarget("com.bacem.launcher", "com.bacem.launcher"), Logic.NP_OPEN_YOUTUBE);
+        eq("Long-press on YouTube switches back to Radio",
+           Logic.npLongPressTarget("org.smarttube.stable", "com.bacem.launcher"), Logic.NP_OPEN_RADIO_TAB);
+        eq("Radio icon at rest", Logic.npSourceIconKey("", "com.bacem.launcher"), "radio");
+        eq("YT Music icon", Logic.npSourceIconKey("com.google.android.apps.youtube.music", "com.bacem.launcher"), "ytmusic");
+        eq("SmartTube icon", Logic.npSourceIconKey("org.smarttube.stable", "com.bacem.launcher"), "smarttube");
+        eq("Spotify icon", Logic.npSourceIconKey("com.spotify.tv.android", "com.bacem.launcher"), "spotify");
+        eq("Chooser has four apps", Logic.npChooserKeys().length, 4);
+        eq("Chooser starts with Radio", Logic.npChooserKeys()[0], "radio");
+        eq("Chooser label YT Music", Logic.npChooserLabel("ytmusic"), "YT Music");
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

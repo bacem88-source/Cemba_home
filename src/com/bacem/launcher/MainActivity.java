@@ -501,11 +501,29 @@ public class MainActivity extends Activity {
         // v1.2 code 233 (his ask Dec 12, 2026): default is Radio,
         // not SmartTube -- at rest the button reads Radio.
         String label = Logic.npSourceLabel(nowPlayingPkg, getPackageName());
+        // v1.2 code 235 (his ask Dec 12, 2026): icon per source app
+        // on the button, next to the label.
+        String ik = Logic.npSourceIconKey(nowPlayingPkg, getPackageName());
+        int iconRes = "ytmusic".equals(ik) ? R.drawable.ic_np_ytmusic
+                : "spotify".equals(ik) ? R.drawable.ic_np_spotify
+                : "smarttube".equals(ik) ? R.drawable.ic_np_smarttube
+                : R.drawable.ic_np_radio;
         java.util.Iterator<TextView> it = nowPlayingSourceBtns.iterator();
         while (it.hasNext()) {
             TextView b = it.next();
             if (b.getParent() == null) { it.remove(); continue; } // bar was rebuilt
-            b.setText(label);
+            // v1.2 code 235 (his ask Dec 12, 2026): just the icon,
+            // no text on the source button. The label stays as the
+            // content description.
+            b.setText("");
+            b.setContentDescription(label);
+            try {
+                android.graphics.drawable.Drawable ic = getResources().getDrawable(iconRes);
+                int sz = hdp(24);
+                ic.setBounds(0, 0, sz, sz);
+                b.setCompoundDrawables(ic, null, null, null);
+                b.setCompoundDrawablePadding(0);
+            } catch (Throwable t) {}
         }
     }
     void openNowPlayingSource() {
@@ -535,6 +553,121 @@ public class MainActivity extends Activity {
             return;
         }
         openYouTubeMusic();
+    }
+    // v1.2 code 235 (his yes Dec 12, 2026): long-press the widget to
+    // switch app by hand. Radio/resting -> YouTube (SmartTube
+    // History, the pre-233 behaviour); any other source -> back to
+    // Radio (title/source reset, then the normal tap target opens).
+    void longPressNowPlaying() {
+        int target = Logic.npLongPressTarget(nowPlayingPkg, getPackageName());
+        if (target == Logic.NP_OPEN_YOUTUBE) { openYouTubeMusic(); return; }
+        if (RadioService.hasStation && RadioService.curName != null) {
+            setNowPlayingTitle(Logic.nowPlayingTitle("Radio", RadioService.curName));
+            setNowPlayingSource(getPackageName());
+        } else {
+            setNowPlayingTitle("Radio - tap to start");
+            setNowPlayingSource("");
+        }
+        openNowPlayingSource();
+    }
+    // v1.2 code 235 (his ask Dec 12, 2026): tap the icon button and
+    // choose the app each time -- Radio, YouTube, YT Music, Spotify.
+    // Picking opens that app and the widget follows it. Tap on the
+    // bar itself still opens the current source; Back closes this.
+    void showNpChooser() {
+        try {
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setPadding(hdp(28), hdp(22), hdp(28), hdp(22));
+            col.setBackgroundColor(Color.rgb(24, 30, 44));
+            TextView title = new TextView(this);
+            title.setText("Play from");
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(hsp(18));
+            title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+            col.addView(title);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+            rlp.topMargin = hdp(16);
+            row.setLayoutParams(rlp);
+            col.addView(row);
+            final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                    .setView(col).create();
+            String cur = Logic.npSourceIconKey(nowPlayingPkg, getPackageName());
+            View firstFocus = null;
+            for (final String key : Logic.npChooserKeys()) {
+                TextView b = new TextView(this);
+                b.setText(Logic.npChooserLabel(key));
+                b.setTextColor(Color.WHITE);
+                b.setTextSize(hsp(14));
+                b.setTypeface(b.getTypeface(), android.graphics.Typeface.BOLD);
+                b.setGravity(Gravity.CENTER);
+                b.setPadding(hdp(18), hdp(14), hdp(18), hdp(14));
+                GradientDrawable g = new GradientDrawable();
+                g.setColor(0xB3141824);
+                g.setCornerRadius(hdp(14));
+                g.setStroke(hdp(key.equals(cur) ? 2 : 1),
+                        key.equals(cur) ? 0xFFFFD25A : 0x78FFFFFF);
+                b.setBackground(g);
+                int iconRes = "ytmusic".equals(key) ? R.drawable.ic_np_ytmusic
+                        : "spotify".equals(key) ? R.drawable.ic_np_spotify
+                        : "smarttube".equals(key) ? R.drawable.ic_np_smarttube
+                        : R.drawable.ic_np_radio;
+                try {
+                    android.graphics.drawable.Drawable ic = getResources().getDrawable(iconRes);
+                    int sz = hdp(44);
+                    ic.setBounds(0, 0, sz, sz);
+                    b.setCompoundDrawables(null, ic, null, null);
+                    b.setCompoundDrawablePadding(hdp(8));
+                } catch (Throwable t) {}
+                b.setFocusable(true);
+                focusable(b);
+                b.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        dlg.dismiss();
+                        chooseNp(key);
+                    }
+                });
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(hdp(130), -2);
+                blp.rightMargin = hdp(12);
+                b.setLayoutParams(blp);
+                row.addView(b);
+                if (key.equals(cur)) firstFocus = b;
+                if (firstFocus == null) firstFocus = b;
+            }
+            dlg.show();
+            if (firstFocus != null) firstFocus.requestFocus();
+        } catch (Throwable t) { openNowPlayingSource(); }
+    }
+    void chooseNp(String key) {
+        if ("smarttube".equals(key)) { openYouTubeMusic(); return; }
+        if ("ytmusic".equals(key)) {
+            String pkg = "com.google.android.apps.youtube.music";
+            if (!hasPkg(pkg)) { toast("YouTube Music is not installed on this box"); return; }
+            setNowPlayingTitle("YouTube Music - playing in background");
+            setNowPlayingSource(pkg);
+            launchPackageRaw(pkg);
+            return;
+        }
+        if ("spotify".equals(key)) {
+            String pkg = hasPkg("com.spotify.tv.android") ? "com.spotify.tv.android"
+                    : hasPkg("com.spotify.music") ? "com.spotify.music" : null;
+            if (pkg == null) { toast("Spotify is not installed on this box"); return; }
+            setNowPlayingTitle("Spotify - playing in background");
+            setNowPlayingSource(pkg);
+            launchPackageRaw(pkg);
+            return;
+        }
+        // Radio: reset to the radio source, then the normal tap target.
+        if (RadioService.hasStation && RadioService.curName != null) {
+            setNowPlayingTitle(Logic.nowPlayingTitle("Radio", RadioService.curName));
+            setNowPlayingSource(getPackageName());
+        } else {
+            setNowPlayingTitle("Radio - tap to start");
+            setNowPlayingSource("");
+        }
+        openNowPlayingSource();
     }
     // v3.58: the media-session route to the real title -- SmartTube does not
     // reliably post a media notification on this box, so the listener alone
@@ -664,6 +797,9 @@ public class MainActivity extends Activity {
     // what to play from his own history.
     void openYouTubeMusic() {
         setNowPlayingTitle("YouTube (SmartTube) - playing in background");
+        // v1.2 code 235: name the source too, or the button still
+        // reads Radio and tap opens the Radio tab after switching.
+        setNowPlayingSource("org.smarttube.stable");
         String pkg = smartTubePkg();
         if (pkg != null) {
             // v3.52: if a mix is already playing, just bring SmartTube to the
@@ -3426,9 +3562,12 @@ public class MainActivity extends Activity {
         // the radio screen when the radio is the source (label reads
         // "Radio"), SmartTube otherwise (label reads "YouTube").
         // v1.2 code 233: at rest it reads Radio (the default).
+        // v1.2 code 235: tap the icon to choose the app each time.
         final TextView srcBtn = miniBtn(Logic.npSourceLabel(nowPlayingPkg, getPackageName()),
-                new Runnable() { @Override public void run() { openNowPlayingSource(); } });
+                new Runnable() { @Override public void run() { showNpChooser(); } });
         nowPlayingSourceBtns.add(srcBtn);
+        // v1.2 code 235: paint label + icon for the current source.
+        setNowPlayingSource(nowPlayingPkg);
         bar.addView(srcBtn);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, hdp(56));
         lp.topMargin = hdp(6);
@@ -3440,6 +3579,12 @@ public class MainActivity extends Activity {
         // comes back to the bar. v1.2: OK goes to the current source -- the
         // radio screen when the radio is playing.
         bar.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openNowPlayingSource(); } });
+        // v1.2 code 235: long-press bar or source button switches app.
+        View.OnLongClickListener npLong = new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) { longPressNowPlaying(); return true; }
+        };
+        bar.setOnLongClickListener(npLong);
+        srcBtn.setOnLongClickListener(npLong);
         bar.setOnKeyListener(new View.OnKeyListener() {
             @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
                 if (e.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { prevBtn.requestFocus(); return true; }
