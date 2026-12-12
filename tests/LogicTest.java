@@ -470,6 +470,31 @@ public class LogicTest {
            Logic.isBlockerTarget("", allowed), false);
         eq("Null package is never blocked",
            Logic.isBlockerTarget(null, allowed), false);
+        // ---------- v1.2: My List -- pin toggle on the URL string ----------
+        String nessma = "https://www.youtube.com/@NessmaSport/live";
+        String jazeera = "https://www.youtube.com/@aljazeera/live";
+        eq("Empty pins does not contain a channel",
+           Logic.myListContains("", nessma), false);
+        eq("Null pins does not contain a channel",
+           Logic.myListContains(null, nessma), false);
+        eq("Toggle on empty pins adds the URL",
+           Logic.myListToggle("", nessma), nessma);
+        eq("Toggle again removes the URL",
+           Logic.myListToggle(nessma, nessma), "");
+        eq("Toggle keeps the other pins, in order",
+           Logic.myListToggle(nessma, jazeera), nessma + "\n" + jazeera);
+        eq("Toggle removes only that URL, keeps the rest",
+           Logic.myListToggle(nessma + "\n" + jazeera, nessma), jazeera);
+        eq("Contains finds the second pinned URL",
+           Logic.myListContains(nessma + "\n" + jazeera, jazeera), true);
+        eq("Contains does not match a URL that only shares a prefix",
+           Logic.myListContains(nessma, nessma + "/extra"), false);
+        eq("Toggle with a null URL leaves the pins alone",
+           Logic.myListToggle(nessma, null), nessma);
+        eq("Toggle with an empty URL leaves the pins alone",
+           Logic.myListToggle(nessma, ""), nessma);
+        eq("A URL with a comma survives a toggle round-trip",
+           Logic.myListToggle("", "https://x.test/a.m3u8?q=1,2"), "https://x.test/a.m3u8?q=1,2");
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

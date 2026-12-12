@@ -474,6 +474,10 @@ public class LiveTvActivity extends Activity {
     static final int YT_ALL_CAT = 23;
     static final int DOC_YT_ALL_CAT = 24;
     static final int KIDS_ALL_CAT = 25;
+    // v1.2 (2026-12-11, his ask): My List -- pinned channels, a group
+    // inside Live TV, not a tab and not on Home. 26 is a pseudo-cat:
+    // it has no CATS entry (refresh() titles it "My List" by hand).
+    static final int MYLIST_CAT = 26;
     static final int KIDS_MOVIES_CAT = 11;
     static final int KIDS_SERIES_CAT = 12;
     static final int KIDS_CAT = 13;
@@ -487,6 +491,10 @@ public class LiveTvActivity extends Activity {
     // Groups: Podcasts first, then All channels, YouTube live
     // (Tunisian, Arabic, Documentary > Arabic/English/French), Kids.
     // Radio is NOT here any more -- it is its own tab (radio mode).
+    // v1.2: My List is a top-level LEAF above Podcasts (first row,
+    // Family only -- the Kids filter in visibleSidebarRows drops it
+    // in Kids mode, since it belongs to no group). It is not a group:
+    // no children, no expanded[] entry, OK goes straight to the grid.
     static final int G_PODCASTS = 0, G_ALL = 1, G_YT = 2, G_DOC = 3, G_KIDS = 4;
     // parent group of each group (-1 = top level). Documentary lives
     // under YouTube live, so its rows need both groups expanded.
@@ -498,6 +506,7 @@ public class LiveTvActivity extends Activity {
         }
     }
     static final Row[] ROWS = {
+        new Row("My List", 0, MYLIST_CAT, -1, false, -1),
         new Row("Podcasts", 0, PODCASTS_ALL_CAT, -1, true, G_PODCASTS),
         new Row("Tunisian", 1, PODCAST_TN_CAT, G_PODCASTS, false, -1),
         new Row("English", 1, PODCAST_EN_CAT, G_PODCASTS, false, -1),
@@ -578,6 +587,36 @@ public class LiveTvActivity extends Activity {
     // v3.54: the user's own provider channels (kind 2 = provider HLS).
     ArrayList<Ch> iptv = new ArrayList<Ch>();
     boolean iptvLoading = false;
+
+    // v1.2: My List -- hold OK to pin/unpin the selected channel.
+    // A plain OK plays; holding it ~600ms toggles the pin instead.
+    // Done with a delayed runnable + key-up, because this Activity
+    // owns all D-pad keys (dispatchKeyEvent) and the normal OK action
+    // runs on key-down -- a hold never reaches the framework's
+    // onKeyLongPress from here. okLongFired is set ONLY when the pin
+    // actually toggles (grid, not radio, not the sidebar), so holding
+    // OK anywhere else still runs the normal action on release.
+    android.os.Handler okHandler = new android.os.Handler();
+    long okDownAt = 0;
+    boolean okLongFired = false;
+    Runnable okLongRunnable = new Runnable() {
+        @Override public void run() {
+            if (okDownAt == 0) return;
+            if (searchPill != null && searchPill.hasFocus()) return;
+            if (!radioMode && col == 1 && chSel >= 0 && chSel < shown.size()) {
+                okLongFired = true;
+                toggleMyList(shown.get(chSel));
+            }
+        }
+    };
+
+    @Override protected void onPause() {
+        super.onPause();
+        // A pending long-OK must not fire after leaving the guide
+        // (it would rebuild a dead grid).
+        okHandler.removeCallbacks(okLongRunnable);
+        okDownAt = 0; okLongFired = false;
+    }
 
     int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
 
@@ -781,6 +820,36 @@ public class LiveTvActivity extends Activity {
         }
     }
 
+    // v1.2: the full guide list (cat 0) as one helper, so My List can
+    // reuse it -- pinned channels are the guide, filtered to the pins,
+    // in guide order. The provider placeholder (kind 3, null url) is
+    // dropped by the My List filter.
+    void addAllGuide() {
+        addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
+        if (iptvConfiguredHere()) {
+            if (iptv.isEmpty()) {
+                shown.add(new Ch(iptvLoading ? "Loading provider channels..." : "No provider channels found", iptvLoading ? "Please wait" : "Test the connection in Settings > My IPTV", null, 0xFF3A4152, 0, "?", 3));
+                if (!iptvLoading) loadIptv();
+            } else { for (Ch c : iptv) shown.add(c); }
+        }
+    }
+
+    // v1.2: My List -- pinned channel URLs, one per line in the "ui"
+    // prefs ("mylist_channels"). Newline-separated, not comma: channel
+    // URLs can contain commas. Family only -- Kids never sees the row.
+    String myListCsv() {
+        return getSharedPreferences("ui", MODE_PRIVATE).getString("mylist_channels", "");
+    }
+    void toggleMyList(Ch c) {
+        if (c == null || c.url == null || c.url.length() == 0 || c.kind == 9) return;
+        String next = Logic.myListToggle(myListCsv(), c.url);
+        getSharedPreferences("ui", MODE_PRIVATE).edit().putString("mylist_channels", next).apply();
+        boolean pinned = Logic.myListContains(next, c.url);
+        Toast.makeText(this, pinned ? ("Pinned to My List: " + c.name) : ("Removed from My List: " + c.name), Toast.LENGTH_SHORT).show();
+        buildChannels();
+        refresh();
+    }
+
     void addAll(Ch[] a) { for (Ch c : a) shown.add(c); }
 
     /** The stations of one radio sub-category, by its index in
@@ -819,13 +888,7 @@ public class LiveTvActivity extends Activity {
         if (cat != RADIO_CAT) radioSub = -1;
         shown.clear();
         if (cat == 0) {
-            addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
-            if (iptvConfiguredHere()) {
-                if (iptv.isEmpty()) {
-                    shown.add(new Ch(iptvLoading ? "Loading provider channels..." : "No provider channels found", iptvLoading ? "Please wait" : "Test the connection in Settings > My IPTV", null, 0xFF3A4152, 0, "?", 3));
-                    if (!iptvLoading) loadIptv();
-                } else { for (Ch c : iptv) shown.add(c); }
-            }
+            addAllGuide();
         }
         else if (cat == 1) { shown.add(AR_GEN[0]); shown.add(AR_GEN[1]); shown.add(AR_GEN[2]); shown.add(AR_GEN[3]); shown.add(AR_GEN[4]); addAll(YT); }
         else if (cat == 2) { addAll(FREE); addAll(AR_NEWS); }
@@ -865,6 +928,19 @@ public class LiveTvActivity extends Activity {
         else if (cat == YT_ALL_CAT) { addAll(YT); addAll(YT_AR); }
         else if (cat == DOC_YT_ALL_CAT) { addAll(DOC_YT_AR); addAll(DOC_YT_EN); addAll(DOC_YT_FR); }
         else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
+        else if (cat == MYLIST_CAT) {
+            // v1.2: My List -- the guide filtered to the pinned URLs,
+            // in guide order. Empty: one placeholder card (kind 3, null
+            // url) that teaches the gesture; refresh() does not count it.
+            addAllGuide();
+            String pins = myListCsv();
+            java.util.List<Ch> kept = new java.util.ArrayList<Ch>();
+            for (Ch c : shown) if (c.url != null && Logic.myListContains(pins, c.url)) kept.add(c);
+            shown.clear(); shown.addAll(kept);
+            if (shown.isEmpty()) {
+                shown.add(new Ch("Nothing pinned yet", "Hold OK on any channel to pin it here", null, 0xFF3A4152, 0, "?", 3));
+            }
+        }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
         // whose name contains it (case-insensitive), across the category.
@@ -882,6 +958,8 @@ public class LiveTvActivity extends Activity {
         if (chSel >= shown.size()) chSel = 0;
         gridCol.removeAllViews();
         cardViews.clear();
+        // v1.2: read the pins once -- every card checks them for its star.
+        String pins = myListCsv();
         for (int r = 0; r * GRID_COLS < shown.size(); r++) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -925,7 +1003,9 @@ public class LiveTvActivity extends Activity {
                 }
                 // v1.1: no red live dot on a radio sub-category card
                 // (kind 9) -- it is a folder, not a live channel.
-                if (ch.kind != 9) {
+                // v1.2: no dot on a placeholder card either (kind 3,
+                // e.g. "Nothing pinned yet") -- it is not a channel.
+                if (ch.kind != 9 && ch.kind != 3) {
                     View rdot = new View(this);
                     rdot.setBackground(redDotBg());
                     FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(20), dp(20));
@@ -933,6 +1013,21 @@ public class LiveTvActivity extends Activity {
                     dlp.topMargin = dp(10);
                     dlp.rightMargin = dp(10);
                     logo.addView(rdot, dlp);
+                }
+                // v1.2: My List -- a gold star, top-left, on pinned
+                // channels, so he can see at a glance what is already
+                // in My List (the red dot stays top-right).
+                if (ch.url != null && Logic.myListContains(pins, ch.url)) {
+                    TextView star = new TextView(this);
+                    star.setText("\u2605");
+                    star.setTextColor(0xFFFFD200);
+                    star.setTextSize(22);
+                    star.setTypeface(star.getTypeface(), android.graphics.Typeface.BOLD);
+                    FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-2, -2);
+                    slp.gravity = Gravity.TOP | Gravity.START;
+                    slp.topMargin = dp(8);
+                    slp.leftMargin = dp(10);
+                    logo.addView(star, slp);
                 }
                 // Name row: YouTube channels get a small red YouTube
                 // badge (play triangle) before the name, so it is clear
@@ -1047,15 +1142,22 @@ public class LiveTvActivity extends Activity {
             }
             card.setBackground(g);
         }
-        topTitle.setText(radioMode ? "Radio \u2014 " + RADIO_SUBS[radioSub < 0 ? 0 : radioSub] : (cat == RADIO_CAT && radioSub >= 0 ? "Radio \u2014 " + RADIO_SUBS[radioSub] : CATS[cat]));
+        // v1.2: My List has no CATS entry (pseudo-cat 26) -- title it
+        // by hand. The "Nothing pinned yet" placeholder is not a
+        // channel, so it does not count in the subtitle or footer.
+        int shownCount = shown.size();
+        if (cat == MYLIST_CAT && shownCount == 1 && shown.get(0).url == null) shownCount = 0;
+        topTitle.setText(radioMode ? "Radio \u2014 " + RADIO_SUBS[radioSub < 0 ? 0 : radioSub] : (cat == RADIO_CAT && radioSub >= 0 ? "Radio \u2014 " + RADIO_SUBS[radioSub] : (cat == MYLIST_CAT ? "My List" : CATS[cat])));
         if (radioMode)
             topSub.setText(shown.size() + " stations \u2014 choose one to play");
         else if (cat == RADIO_CAT && radioSub < 0)
             topSub.setText(RADIO_SUBS.length + " categories \u2014 choose one to open");
+        else if (cat == MYLIST_CAT)
+            topSub.setText(shownCount == 0 ? "Nothing pinned yet \u2014 hold OK on any channel to pin it here" : shownCount + " pinned channels \u2014 choose one to play");
         else
             topSub.setText(shown.size() + " titles \u2014 choose a channel to play"
                 + ((searchQuery != null && searchQuery.length() > 0) ? ("  \u2022  searching: " + searchQuery) : ""));
-        footCount.setText(shown.size() + (radioMode ? " stations" : (cat == RADIO_CAT && radioSub < 0 ? " categories" : " channels")) + " \u2022 free");
+        footCount.setText(shownCount + (radioMode ? " stations" : (cat == RADIO_CAT && radioSub < 0 ? " categories" : " channels")) + " \u2022 free");
         if (searchPill != null) searchPill.setText((searchQuery != null && searchQuery.length() > 0) ? ("X  " + searchQuery) : "Search");
         // v1.1: scroll to the ACTUAL selected row, not a hardcoded 270dp
         // per row. The real row is ~253dp (card ~233dp + 20dp margin),
@@ -1170,10 +1272,32 @@ public class LiveTvActivity extends Activity {
     // see these keys. Back and text input are left alone.
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
+        // v1.2: My List -- OK runs on key-UP now (not key-down), so a
+        // ~600ms hold can toggle the pin instead of playing. The wait
+        // is only the physical press length; a quick tap plays exactly
+        // as before. Repeats while held are ignored. The search pill
+        // keeps the framework's own handling when it has focus.
+        if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                if (e.getRepeatCount() == 0) {
+                    okDownAt = System.currentTimeMillis();
+                    okLongFired = false;
+                    okHandler.postDelayed(okLongRunnable, 600);
+                }
+                return true;
+            }
+            if (e.getAction() == KeyEvent.ACTION_UP) {
+                okHandler.removeCallbacks(okLongRunnable);
+                boolean fired = okLongFired;
+                okDownAt = 0; okLongFired = false;
+                if (fired) return true;
+                if (searchPill != null && searchPill.hasFocus()) return super.dispatchKeyEvent(e);
+                return onKeyDown(code, e);
+            }
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN
                 && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
-                || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
-                || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
+                || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN)) {
             return onKeyDown(code, e);
         }
         return super.dispatchKeyEvent(e);
@@ -1271,7 +1395,7 @@ public class LiveTvActivity extends Activity {
                 final ArrayList<Ch> cached = readIptvCache(type, server, user, pass);
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        if (!cached.isEmpty()) { iptv = cached; if (cat == 0) { buildChannels(); refresh(); } }
+                        if (!cached.isEmpty()) { iptv = cached; if (cat == 0 || cat == MYLIST_CAT) { buildChannels(); refresh(); } }
                     }
                 });
                 ArrayList<Ch> fresh = new ArrayList<Ch>();
@@ -1296,7 +1420,7 @@ public class LiveTvActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         iptvLoading = false; iptv = done;
-                        if (cat == 0) { buildChannels(); refresh(); }
+                        if (cat == 0 || cat == MYLIST_CAT) { buildChannels(); refresh(); }
                     }
                 });
             }
@@ -1352,7 +1476,12 @@ public class LiveTvActivity extends Activity {
             refresh();
             return;
         }
-        if (c.kind == 3) { Toast.makeText(this, "Add your provider in Settings > My IPTV", Toast.LENGTH_SHORT).show(); return; }
+        if (c.kind == 3) {
+            // v1.2: the My List empty placeholder is kind 3 too -- its
+            // toast teaches the gesture instead of the provider setup.
+            Toast.makeText(this, cat == MYLIST_CAT ? "Hold OK on any channel to pin it to My List" : "Add your provider in Settings > My IPTV", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (c.kind == 6) {
             // v4.52: Cemba's own WebView is the default again (it has the
             // red-circle mouse and Back returns to Cemba). But if the box
