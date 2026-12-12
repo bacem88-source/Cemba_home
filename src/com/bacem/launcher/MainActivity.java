@@ -90,10 +90,10 @@ public class MainActivity extends Activity {
     static final String GRANT_CMD = "pm grant com.bacem.launcher android.permission.READ_TV_LISTINGS";
     LinearLayout picksRow, watchRow, musicRow, kidsRow, appsRow, arabicRow;
     TextView clockTv, weatherTv, dateTv, headlineTv, clubLineTv, sublineTv;
-    // v1.1: header logo pills (his ask 2026-12-11) -- small Wi-Fi +
+    // v1.2: header logo pills (his ask 2026-12-11) -- small Wi-Fi +
     // Bluetooth icons replacing the Wi-Fi text pill. The tints are the
     // state at a glance: Wi-Fi green when connected, Bluetooth blue when
-    // on, grey when off (his ask 2026-12-11).
+    // a device is actually connected, grey when off.
     ImageView wifiIv, btIv;
     int wifiIconTint = Color.rgb(96, 210, 130), btIconTint = Color.rgb(0, 130, 252);
     boolean btHasAdapter = false;
@@ -733,36 +733,52 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
         plp.topMargin = hdp(4);
         col.addView(pills, plp);
-        // v1.1: icon state tints (his ask 2026-12-11). Wi-Fi green when
-        // connected to a known network, grey when not -- the same read
-        // the old text pill used (SSID, "unknown" means not connected).
-        // The green is the old dot green, rgb(96, 210, 130). Bluetooth
-        // blue when on, grey when off -- Settings.Global read, no
-        // permission needed, same as the Settings > Box row. The blue is
-        // the Bluetooth brand blue, rgb(0, 130, 252). No adapter at all
-        // (X96mini) -> the pill is hidden, not dimmed.
+        // v1.2: icon state tints, fixed (his photo Dec 11: Wi-Fi grey
+        // while connected, Bluetooth blue while nothing connected). The
+        // old Wi-Fi read used the network name (SSID), but Android hides
+        // the SSID from apps without the location permission, so it always
+        // read "unknown" and the icon stayed grey. Now it asks the system
+        // whether Wi-Fi carries the active connection -- needs only
+        // ACCESS_NETWORK_STATE (normal permission, granted at install).
+        // Bluetooth blue now means a Bluetooth device is actually
+        // connected (a speaker or headphones, via AudioManager), not just
+        // the radio being on -- the old Settings.Global read only said
+        // the radio was on. No adapter at all (X96mini) -> the pill is
+        // hidden, not dimmed.
         wifiIconTint = 0x66FFFFFF;
         try {
-            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager)
-                getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE);
-            if (wm != null && wm.getConnectionInfo() != null) {
-                String ssid = wm.getConnectionInfo().getSSID();
-                if (ssid != null) {
-                    ssid = ssid.replace("\"", "");
-                    if (ssid.length() > 0 && !ssid.toLowerCase(Locale.getDefault()).contains("unknown")) {
-                        wifiIconTint = Color.rgb(96, 210, 130);
-                    }
-                }
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            android.net.Network net = cm != null ? cm.getActiveNetwork() : null;
+            android.net.NetworkCapabilities nc = net != null ? cm.getNetworkCapabilities(net) : null;
+            if (nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) {
+                wifiIconTint = Color.rgb(96, 210, 130);
             }
-        } catch (Exception e) { /* dim: not connected */ }
+        } catch (Exception e) { /* grey: not connected */ }
         btIconTint = 0x66FFFFFF;
         btHasAdapter = false;
         try {
             btHasAdapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter() != null;
-            if (btHasAdapter && android.provider.Settings.Global.getInt(getContentResolver(), "bluetooth_on", 0) == 1) {
-                btIconTint = Color.rgb(0, 130, 252);
+            if (btHasAdapter) {
+                android.media.AudioManager am = (android.media.AudioManager)
+                    getSystemService(android.content.Context.AUDIO_SERVICE);
+                android.media.AudioDeviceInfo[] devs = am != null
+                    ? am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS) : null;
+                if (devs != null) {
+                    for (android.media.AudioDeviceInfo d : devs) {
+                        int t = d.getType();
+                        if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                            || t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                            || t == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET
+                            || t == android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER
+                            || t == android.media.AudioDeviceInfo.TYPE_BLE_BROADCAST) {
+                            btIconTint = Color.rgb(0, 130, 252);
+                            break;
+                        }
+                    }
+                }
             }
-        } catch (Exception e) { /* dim */ }
+        } catch (Exception e) { /* grey */ }
         if (!btHasAdapter && btIv != null) btIv.setVisibility(View.GONE);
         refreshIconTints();
 
@@ -5638,8 +5654,9 @@ public class MainActivity extends Activity {
         return iv;
     }
 
-    // v1.1: re-apply the Wi-Fi / Bluetooth state tints (green/blue when
-    // on, grey when off) after a focus change restores them.
+    // v1.2: re-apply the Wi-Fi / Bluetooth state tints (green when Wi-Fi
+    // connected, blue when a Bluetooth device is connected, grey
+    // otherwise) after a focus change restores them.
     void refreshIconTints() {
         if (wifiIv != null) wifiIv.setColorFilter(wifiIconTint);
         if (btIv != null) btIv.setColorFilter(btIconTint);
