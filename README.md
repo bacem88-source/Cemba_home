@@ -49,7 +49,8 @@ built-in player.
 - **1.2 (code 241)** — Now Playing dancing bars, frame and
   caption follow the theme colour (frame was always red);
   Weather city field text is dark on white (was white on white,
-  invisible).
+  invisible). Podcasts row removed from Watching (it opened the
+  channel page, not the exact episode); podcasts stay in Live TV.
 - **1.2 (code 240)** — YT Music in the Play-from list opens the
   ReVanced YouTube Music build when installed (official app
   otherwise); the widget detects its songs too. Themes are

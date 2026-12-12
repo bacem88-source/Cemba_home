@@ -1372,10 +1372,14 @@ public class MainActivity extends Activity {
         // under Continue watching -- the YouTube podcasts he opened
         // from Live TV, newest first, short show name on the card.
         // Hidden until he has watched a podcast.
-        podcastsLabel = label("Podcasts");
-        watchSecs.get("watch").addView(podcastsLabel);
-        podcastsRow = newRow();
-        watchSecs.get("watch").addView(scrollOf(podcastsRow));
+        // v1.2 code 241 (his ask Dec 12, 2026): Podcasts row
+        // removed from Watching -- it only opened the channel
+        // page, not the exact episode/position. Podcasts stay
+        // in Live TV. Row code kept below, commented out of use:
+        // podcastsLabel = label("Podcasts");
+        // watchSecs.get("watch").addView(podcastsLabel);
+        // podcastsRow = newRow();
+        // watchSecs.get("watch").addView(scrollOf(podcastsRow));
 
         picksLabel = label(t("top_picks"));
         watchSecs.get("picks").addView(picksLabel);
