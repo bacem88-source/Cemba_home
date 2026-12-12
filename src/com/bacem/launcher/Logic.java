@@ -1172,26 +1172,6 @@ public class Logic {
         return true;
     }
 
-    // v1.2 (2026-12-11, his ask): My List -- pinned Live TV channels.
-    // The pins live in the "ui" prefs under "mylist_channels" as one
-    // string, one channel URL per line. Newline-separated, NOT comma:
-    // channel URLs can contain commas (query strings), newlines they
-    // cannot. Pure string logic, unit-tested.
-    public static boolean myListContains(String pins, String url) {
-        if (pins == null || url == null || url.length() == 0) return false;
-        for (String s : pins.split("\n")) if (url.equals(s.trim())) return true;
-        return false;
-    }
-    public static String myListToggle(String pins, String url) {
-        if (url == null || url.length() == 0) return pins == null ? "" : pins;
-        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<String>();
-        if (pins != null) for (String s : pins.split("\n")) { s = s.trim(); if (s.length() > 0) set.add(s); }
-        if (set.contains(url)) set.remove(url); else set.add(url);
-        StringBuilder sb = new StringBuilder();
-        for (String s : set) { if (sb.length() > 0) sb.append('\n'); sb.append(s); }
-        return sb.toString();
-    }
-
     // v1.2 (2026-12-11, his ask): sleep timer -- the Settings row cycles
     // Off -> 30 -> 60 -> 90 -> Off (minutes). Pure logic, unit-tested.
     public static int sleepNextDuration(int current) {

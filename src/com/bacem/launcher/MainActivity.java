@@ -4924,10 +4924,6 @@ public class MainActivity extends Activity {
                 new Runnable() { @Override public void run() { try { startActivity(new Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e1) { try { startActivity(new Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e2) { toast("Voice search isn't available on this box"); } } } });
             settingsRow(settingsContentCol, "Show song title", isNowPlayingListenerEnabled() ? "On - the Now Playing bar shows the real title" : "Off - tap to allow Notification access",
                 new Runnable() { @Override public void run() { try { startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); toast("Turn on Cemba Home, then come back"); } catch (Exception e) { toast("Notification settings not available on this box"); } } });
-            // v4.37: Check for updates lives under Launcher now, not Box --
-            // it updates Cemba Home itself, it is not a box setting.
-            settingsRow(settingsContentCol, "Check for updates", "Version " + appVersionName() + " - tap to check GitHub for a newer Cemba Home",
-                new Runnable() { @Override public void run() { checkForUpdates(true); } });
             // v1.2 (2026-12-11, his ask): sleep timer -- 30 / 60 / 90
             // minutes, then playback stops and the home comes up with a
             // good-night screen. Family only (Kids has its own timer);
@@ -4947,6 +4943,11 @@ public class MainActivity extends Activity {
             // music, tabs, Live TV, profiles, themes, Kids, Settings).
             settingsRow(settingsContentCol, "Read me", "What everything in Cemba Home does, in plain words",
                 new Runnable() { @Override public void run() { try { startActivity(new Intent(MainActivity.this, ReadmeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { toast("Could not open the Read me"); } } });
+            // v1.2 (2026-12-11, his ask): Check for updates goes last
+            // in the list now, after Read me -- it updates Cemba Home
+            // itself, it is not a box setting.
+            settingsRow(settingsContentCol, "Check for updates", "Version " + appVersionName() + " - tap to check GitHub for a newer Cemba Home",
+                new Runnable() { @Override public void run() { checkForUpdates(true); } });
         } else if (settingsCat == 1) {
             // Kids
             settingsRow(settingsContentCol, "Kids apps",
