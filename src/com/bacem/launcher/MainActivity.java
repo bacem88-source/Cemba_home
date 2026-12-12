@@ -465,7 +465,9 @@ public class MainActivity extends Activity {
                 } else {
                     // Moving bars: equalizer columns rising from the
                     // bottom edge, heights from Logic.eqBarHeight.
-                    paint.setColor(0x59FFAA3C);
+                    // v1.2 code 241 (his ask Dec 12, 2026): bars
+                    // follow the theme colour (accent at 35% alpha).
+                    paint.setColor((accent & 0x00FFFFFF) | 0x59000000);
                     int bw = Math.max(4, hdp(8));
                     int gap = Math.max(3, hdp(6));
                     int i = 0;
@@ -698,6 +700,16 @@ public class MainActivity extends Activity {
             // would not take typing with the remote.
             edit.setFocusable(true);
             edit.setFocusableInTouchMode(true);
+            // v1.2 code 241 (his report Dec 12, 2026): white text
+            // on the white dialog box was invisible.
+            edit.setTextColor(0xFF141824);
+            edit.setHintTextColor(0xFF8A93A6);
+            GradientDrawable editBg = new GradientDrawable();
+            editBg.setColor(0xFFFFFFFF);
+            editBg.setCornerRadius(hdp(8));
+            editBg.setStroke(hdp(2), accent);
+            edit.setBackground(editBg);
+            edit.setPadding(hdp(12), hdp(8), hdp(12), hdp(8));
             edit.setTextColor(Color.WHITE);
             edit.setTextSize(hsp(16));
             LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(hdp(420), -2);
