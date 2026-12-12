@@ -1225,4 +1225,33 @@ public class Logic {
     public static boolean radioOwnsBar(boolean hasStation, boolean wantPlay) {
         return hasStation && wantPlay;
     }
+
+    // v1.2 code 232 (his ask Dec 12, 2026): Now Playing background
+    // styles -- all three from the preview, chosen in Widgets
+    // settings, default Moving bars. The animation only runs while
+    // something is actually playing; paused/stopped = plain bar.
+    public static final int NP_BG_BARS = 0;
+    public static final int NP_BG_GLOW = 1;
+    public static final int NP_BG_PICTURE = 2;
+    public static final int NP_BG_OFF = 3;
+    public static int npBgNext(int mode) { return (mode + 1) % 4; }
+    public static String npBgName(int mode) {
+        switch (mode) {
+            case NP_BG_GLOW: return "Colour glow";
+            case NP_BG_PICTURE: return "Blurred picture";
+            case NP_BG_OFF: return "Off";
+            default: return "Moving bars";
+        }
+    }
+    // Equalizer bar height 0..1 for bar i at time tMs. Two sines per
+    // bar so neighbours do not move together; deterministic, no
+    // state, and never fully flat while playing.
+    public static double eqBarHeight(int i, long tMs) {
+        double t = tMs / 1000.0;
+        double v = 0.5 + 0.32 * Math.sin(t * 5.1 + i * 1.37)
+                       + 0.18 * Math.sin(t * 8.7 + i * 2.91);
+        if (v < 0.06) v = 0.06;
+        if (v > 1.0) v = 1.0;
+        return v;
+    }
 }

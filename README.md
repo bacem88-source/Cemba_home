@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 231)**
+Current version: **1.2 (code 232)**
 
 ## Install
 
@@ -46,6 +46,11 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 232)** — Now Playing background: while something plays,
+  the bar comes alive behind the title — Moving bars (default),
+  Colour glow, or Blurred picture. Pick the style in Widgets settings
+  (Now Playing background row); paused or stopped, the bar is plain
+  again.
 - **1.2 (code 231)** — Radio is Family only: the Radio tab no longer
   shows in the Kids profile, and switching to Kids stops the radio if
   it was playing.

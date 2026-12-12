@@ -525,6 +525,25 @@ public class LogicTest {
            Logic.radioOwnsBar(false, true), false);
         eq("No station, not playing, does not own the bar",
            Logic.radioOwnsBar(false, false), false);
+        // ---------- v1.2 code 232: Now Playing background styles ----------
+        eq("NP background cycles bars to glow",
+           Logic.npBgNext(Logic.NP_BG_BARS), Logic.NP_BG_GLOW);
+        eq("NP background cycles glow to picture",
+           Logic.npBgNext(Logic.NP_BG_GLOW), Logic.NP_BG_PICTURE);
+        eq("NP background cycles picture to off",
+           Logic.npBgNext(Logic.NP_BG_PICTURE), Logic.NP_BG_OFF);
+        eq("NP background cycles off back to bars",
+           Logic.npBgNext(Logic.NP_BG_OFF), Logic.NP_BG_BARS);
+        eq("NP background default name is Moving bars",
+           Logic.npBgName(Logic.NP_BG_BARS), "Moving bars");
+        eq("NP background unknown mode names as Moving bars",
+           Logic.npBgName(99), "Moving bars");
+        eq("EQ bar height stays in range",
+           Logic.eqBarHeight(3, 123456) >= 0.06 && Logic.eqBarHeight(3, 123456) <= 1.0, true);
+        eq("EQ bar height moves over time",
+           Logic.eqBarHeight(0, 0) != Logic.eqBarHeight(0, 300), true);
+        eq("EQ neighbouring bars differ",
+           Logic.eqBarHeight(0, 1000) != Logic.eqBarHeight(1, 1000), true);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -368,6 +368,134 @@ public class MainActivity extends Activity {
     // button reads "Radio" or "YouTube" to match.
     String nowPlayingPkg = "";
     java.util.List<TextView> nowPlayingSourceBtns = new java.util.ArrayList<TextView>();
+    // v1.2 code 232 (his ask Dec 12, 2026): the Now Playing bar
+    // background comes alive while something plays -- Moving bars
+    // (default), Colour glow or Blurred picture, chosen in Widgets
+    // settings. nowPlayingActive is the truth from the media
+    // sessions / radio state (refreshNowPlayingFromSessions), never
+    // guessed from the title text.
+    java.util.List<NowPlayingBg> nowPlayingBgs = new java.util.ArrayList<NowPlayingBg>();
+    boolean nowPlayingActive = false;
+    Bitmap nowPlayingArt = null;      // raw session artwork, if any
+    Bitmap nowPlayingArtBlur = null;  // tiny downscale = the blur
+    int npTickCount = 0;
+    int npBgMode() {
+        return getSharedPreferences("ui", MODE_PRIVATE).getInt("np_bg_mode", Logic.NP_BG_BARS);
+    }
+    void applyNpBg() {
+        int mode = npBgMode();
+        java.util.Iterator<NowPlayingBg> it = nowPlayingBgs.iterator();
+        while (it.hasNext()) {
+            NowPlayingBg bg = it.next();
+            bg.mode = mode;
+            bg.playing = nowPlayingActive;
+            bg.art = nowPlayingArtBlur;
+            bg.invalidateSelf();
+        }
+    }
+    void setNowPlayingActive(boolean active) {
+        nowPlayingActive = active;
+        applyNpBg();
+        // Always (re)schedule while active: onPause stops the clock,
+        // and onResume's session refresh lands here with active
+        // already true -- it must still restart the animation.
+        handler.removeCallbacks(npBgTick);
+        if (active) handler.postDelayed(npBgTick, 90);
+    }
+    // Animation clock for the bar background. ~11 fps is plenty for
+    // bars/glow and kind to the 2 GB box. Every ~2 s it re-checks
+    // the sessions, so pausing in the player (or with the bar's own
+    // Pause button) stops the animation without waiting for the
+    // next onResume -- a pause does not fire a sessions-changed
+    // event, which is exactly how the bar used to go stale.
+    final Runnable npBgTick = new Runnable() {
+        @Override public void run() {
+            if (!nowPlayingActive || !resumed) return;
+            java.util.Iterator<NowPlayingBg> it = nowPlayingBgs.iterator();
+            while (it.hasNext()) it.next().invalidateSelf();
+            npTickCount++;
+            // The refresh reschedules the clock itself through
+            // setNowPlayingActive, so only self-schedule on the
+            // ticks that do not refresh -- never two chains.
+            if (npTickCount % 22 == 0) refreshNowPlayingFromSessions();
+            else if (nowPlayingActive) handler.postDelayed(npBgTick, 90);
+        }
+    };
+    // The bar's background: same dark glass + red stroke as before,
+    // with the playing animation drawn between them, clipped to the
+    // rounded corners. Static (plain) whenever nothing plays.
+    class NowPlayingBg extends android.graphics.drawable.Drawable {
+        int mode = Logic.NP_BG_BARS;
+        boolean playing = false;
+        Bitmap art = null;
+        final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        final android.graphics.RectF rect = new android.graphics.RectF();
+        final android.graphics.Path clip = new android.graphics.Path();
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            if (b.width() <= 0 || b.height() <= 0) return;
+            rect.set(b);
+            float r = hdp(16);
+            paint.setShader(null);
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            paint.setColor(0xB3141824);
+            c.drawRoundRect(rect, r, r, paint);
+            if (playing && mode != Logic.NP_BG_OFF) {
+                c.save();
+                clip.reset();
+                clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW);
+                c.clipPath(clip);
+                long t = System.currentTimeMillis();
+                if (mode == Logic.NP_BG_PICTURE && art != null && !art.isRecycled()) {
+                    paint.setFilterBitmap(true);
+                    c.drawBitmap(art, null, rect, paint);
+                    paint.setColor(0x8C0A0C18);
+                    c.drawRect(rect, paint);
+                } else if (mode == Logic.NP_BG_GLOW || mode == Logic.NP_BG_PICTURE) {
+                    // Colour glow -- also the Blurred picture fallback
+                    // when the player gives no artwork (the radio).
+                    double ts = t / 1000.0;
+                    glow(c, b, 0.28 + 0.16 * Math.sin(ts * 0.35), 0.30, 0x787846C8);
+                    glow(c, b, 0.55 + 0.16 * Math.sin(ts * 0.27 + 2.1), 0.75, 0x781E78DC);
+                    glow(c, b, 0.82 + 0.12 * Math.sin(ts * 0.31 + 4.2), 0.35, 0x78E66E28);
+                    paint.setShader(null);
+                    paint.setColor(0x590A0C18);
+                    c.drawRect(rect, paint);
+                } else {
+                    // Moving bars: equalizer columns rising from the
+                    // bottom edge, heights from Logic.eqBarHeight.
+                    paint.setColor(0x59FFAA3C);
+                    int bw = Math.max(4, hdp(8));
+                    int gap = Math.max(3, hdp(6));
+                    int i = 0;
+                    for (int x = b.left + gap; x + bw < b.right; x += bw + gap, i++) {
+                        float bh = (float) (Logic.eqBarHeight(i, t) * (b.height() - hdp(8)));
+                        android.graphics.RectF bar = new android.graphics.RectF(
+                                x, b.bottom - bh, x + bw, b.bottom);
+                        c.drawRoundRect(bar, bw / 2f, bw / 2f, paint);
+                    }
+                }
+                c.restore();
+            }
+            paint.setShader(null);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1, hdp(1)));
+            paint.setColor(0xFFFF0000);
+            c.drawRoundRect(rect, r, r, paint);
+        }
+        void glow(android.graphics.Canvas c, android.graphics.Rect b,
+                  double fx, double fy, int color) {
+            float cx = (float) (b.left + b.width() * fx);
+            float cy = (float) (b.top + b.height() * fy);
+            float rad = Math.max(b.width() * 0.34f, b.height() * 1.6f);
+            paint.setShader(new android.graphics.RadialGradient(cx, cy, rad,
+                    color, color & 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+            c.drawCircle(cx, cy, rad, paint);
+        }
+        @Override public void setAlpha(int a) { paint.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { paint.setColorFilter(f); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
     void setNowPlayingSource(String pkg) {
         nowPlayingPkg = pkg == null ? "" : pkg;
         String label = getPackageName().equals(nowPlayingPkg) ? "Radio" : "YouTube";
@@ -411,6 +539,11 @@ public class MainActivity extends Activity {
                     && RadioService.curName != null) {
                 setNowPlayingTitle(Logic.nowPlayingTitle("Radio", RadioService.curName));
                 setNowPlayingSource(getPackageName());
+                // v1.2 code 232: radio has no session artwork -- the
+                // Blurred picture style falls back to Colour glow.
+                nowPlayingArt = null;
+                nowPlayingArtBlur = null;
+                setNowPlayingActive(true);
                 return;
             }
             if (mediaSessionMgr == null) mediaSessionMgr = (android.media.session.MediaSessionManager) getSystemService(android.content.Context.MEDIA_SESSION_SERVICE);
@@ -428,8 +561,29 @@ public class MainActivity extends Activity {
                 String pkg = c.getPackageName();
                 setNowPlayingTitle(Logic.nowPlayingTitle(Logic.nowPlayingAppLabel(pkg), title));
                 setNowPlayingSource(pkg);
+                // v1.2 code 232: keep the session artwork for the
+                // Blurred picture background. The blur is a tiny
+                // downscale stretched back up -- no RenderScript,
+                // kind to the 2 GB box. Only redone when the
+                // artwork object itself changes.
+                Bitmap art = md.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART);
+                if (art == null) art = md.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART);
+                if (art != nowPlayingArt) {
+                    nowPlayingArt = art;
+                    nowPlayingArtBlur = null;
+                    if (art != null && art.getWidth() > 0 && art.getHeight() > 0) {
+                        int tw = 32;
+                        int th = Math.max(1, art.getHeight() * tw / art.getWidth());
+                        try { nowPlayingArtBlur = Bitmap.createScaledBitmap(art, tw, th, true); }
+                        catch (Throwable t) { nowPlayingArtBlur = null; }
+                    }
+                }
+                setNowPlayingActive(true);
                 return;
             }
+            // v1.2 code 232: no session is playing -- the background
+            // animation stops, whatever the title still says.
+            setNowPlayingActive(false);
             // v1.2: nothing is playing and the bar still shows the radio,
             // but the radio service has no station any more (stream died,
             // sleep timer stopped it): back to the resting text.
@@ -1163,6 +1317,9 @@ public class MainActivity extends Activity {
                         // YouTube / Spotify (Logic.isNowPlayingApp), never
                         // the radio -- the source follows the shown title.
                         setNowPlayingSource("");
+                        // v1.2 code 232: sync the background animation
+                        // with the real playing state right away.
+                        refreshNowPlayingFromSessions();
                     }
                 }
             };
@@ -1316,6 +1473,10 @@ public class MainActivity extends Activity {
         resumed = false;
         // v1.1: stop the moving profile avatar while the home is hidden.
         try { pauseAvatarAnim(); } catch (Throwable t) {}
+        // v1.2 code 232: stop the Now Playing background clock while
+        // hidden; onResume refreshes the sessions and restarts it if
+        // something is still playing.
+        try { handler.removeCallbacks(npBgTick); } catch (Throwable t) {}
         try {
             if (kidsMode()) {
                 startService(new Intent(this, KidsTimerService.class)
@@ -3186,11 +3347,17 @@ public class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(hdp(16), hdp(10), hdp(16), hdp(10));
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(0xB3141824);
-        g.setCornerRadius(hdp(16));
-        g.setStroke(hdp(1), 0xFFFF0000);
-        bar.setBackground(g);
+        // v1.2 code 232: animated background (Moving bars / Colour
+        // glow / Blurred picture) behind the same dark glass + red
+        // stroke. Before this it was a plain GradientDrawable with
+        // exactly those colours -- the resting look is unchanged.
+        NowPlayingBg bg = new NowPlayingBg();
+        bg.mode = npBgMode();
+        bg.playing = nowPlayingActive;
+        bg.art = nowPlayingArtBlur;
+        nowPlayingBgs.add(bg);
+        while (nowPlayingBgs.size() > 4) nowPlayingBgs.remove(0); // bars rebuild often
+        bar.setBackground(bg);
         TextView cap = new TextView(this);
         cap.setText(t("now_playing"));
         cap.setTextColor(0xFFFF0000);
@@ -3326,6 +3493,20 @@ public class MainActivity extends Activity {
                 panelNowPlayingTitleTv = nowPlayingTitleTv;
                 nowPlayingBar.setLayoutParams(new LinearLayout.LayoutParams(dp(1000), dp(56)));
                 widgetsPanel.addView(nowPlayingBar);
+            }
+            // v1.2 code 232 (his ask Dec 12, 2026): all three Now
+            // Playing background styles, editable here in Widgets
+            // settings, default Moving bars.
+            if ("nowplaying".equals(w)) {
+                panelRow(widgetsPanel, "Now Playing background: " + Logic.npBgName(npBgMode()),
+                    "Tap to change Moving bars / Colour glow / Blurred picture / Off - only while something plays",
+                    new Runnable() { @Override public void run() {
+                        int n = Logic.npBgNext(npBgMode());
+                        getSharedPreferences("ui", MODE_PRIVATE).edit().putInt("np_bg_mode", n).apply();
+                        toast("Now Playing background: " + Logic.npBgName(n));
+                        applyNpBg();
+                        fillWidgetsPanel();
+                    } });
             }
             panelRow(widgetsPanel, label + " size: " + Logic.widgetSizeName(widgetSizeFor(w)),
                 "Tap to change Small / Medium / Large for this widget",
