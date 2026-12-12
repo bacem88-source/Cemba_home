@@ -1462,6 +1462,19 @@ public class LiveTvActivity extends Activity {
             i.putExtra("color", c.color);
             i.putExtra("init", c.init);
             if (c.alt != null) i.putExtra("alt", c.alt);
+            // v1.2 (2026-12-11, his ask): background radio -- hand the
+            // service this category's stations so Prev/Next on the Now
+            // Playing bar can switch, and mark this as a fresh pick so
+            // the radio screen starts it (leaving the screen then keeps
+            // it playing; see RadioService).
+            Ch[] stations = radioSubStations(radioSub < 0 ? 0 : radioSub);
+            int idx = -1;
+            for (int s = 0; s < stations.length; s++)
+                if (stations[s].url != null && stations[s].url.equals(c.url)) { idx = s; break; }
+            if (idx < 0) { stations = new Ch[] { c }; idx = 0; }
+            RadioService.pendingList = stations;
+            RadioService.pendingIndex = idx;
+            i.putExtra("play", true);
             startActivity(i);
         } else {
             Intent i = new Intent(this, PlayerActivity.class);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bacem.launcher" android:versionCode="227" android:versionName="1.2">
+    package="com.bacem.launcher" android:versionCode="228" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
@@ -16,6 +16,11 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <!-- v1.2 (2026-12-11): background radio. The radio service plays
+         the stream in the background (mediaPlayback) and shows in the
+         Now Playing bar; WAKE_LOCK keeps the CPU on for the audio. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <!-- v1.1 (2026-12-11): Kids app blocker. UsageStats lets the timer
@@ -115,5 +120,7 @@
         <service android:name=".SleepTimerService" android:exported="false"
             android:process=":sleep"
             android:foregroundServiceType="dataSync"/>
+        <service android:name=".RadioService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback"/>
     </application>
 </manifest>

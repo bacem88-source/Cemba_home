@@ -2,12 +2,22 @@ package com.bacem.launcher;
 
 /** Minimal full-screen HLS player for the guide's free-playlist channels:
  *  framework VideoView (MediaPlayer, no new dependency). OK pauses/resumes,
- *  Back stops and exits. */
+ *  Back stops and exits.
+ *
+ *  Radio is different since v1.2 (2026-12-11, his ask): playback lives
+ *  in RadioService so it keeps playing in the background and shows in
+ *  the Now Playing bar. This activity is then just the radio screen
+ *  (logo, name, equalizer) controlling the service -- leaving the
+ *  screen no longer stops the radio. Before that, radio played in the
+ *  VideoView here and onPause paused it, so Home/Back always killed
+ *  it; that path is gone for radio, kept for the HLS channels. */
 import android.app.Activity;
 import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -27,6 +37,14 @@ public class PlayerActivity extends Activity {
     EqView eq = null;
     android.widget.LinearLayout radioLayout = null;
     TextView radioHint = null;
+    TextView radioLogo = null;
+    TextView radioName = null;
+    // v1.2 background radio: this screen expects a station in the
+    // service; if the service loses it (stream dead, stopped), the
+    // screen closes itself, like the old player finished on error.
+    boolean expectStation = false;
+    Handler tickHandler = null;
+    Runnable tickR = null;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -42,8 +60,10 @@ public class PlayerActivity extends Activity {
         String stInit = getIntent().getStringExtra("init");
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
-        vv = new VideoView(this);
-        root.addView(vv, new FrameLayout.LayoutParams(-1, -1));
+        if (!isRadio) {
+            vv = new VideoView(this);
+            root.addView(vv, new FrameLayout.LayoutParams(-1, -1));
+        }
         status = new TextView(this);
         status.setText((name != null ? name : "Live") + "\nLoading\u2026");
         status.setTextColor(Color.WHITE);
@@ -53,43 +73,41 @@ public class PlayerActivity extends Activity {
         if (isRadio) {
             // v1.1: radio screen -- a big round logo (station initials
             // in the station colour, same as its card), the station
-            // name, animated equalizer bars, and the pause hint. The
-            // VideoView stays black behind it (audio has no video).
+            // name, animated equalizer bars, and the pause hint.
             radioLayout = new android.widget.LinearLayout(this);
             radioLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
             radioLayout.setGravity(Gravity.CENTER);
-            radioLayout.setVisibility(View.GONE);
             int pad = dp(24);
             radioLayout.setPadding(pad, pad, pad, pad);
             // Logo: initials in a coloured circle.
-            TextView logo = new TextView(this);
-            logo.setText(stInit != null && stInit.length() > 0 ? stInit : "?");
-            logo.setTextColor(Color.WHITE);
-            logo.setTextSize(64);
-            logo.setTypeface(logo.getTypeface(), android.graphics.Typeface.BOLD);
-            logo.setGravity(Gravity.CENTER);
+            radioLogo = new TextView(this);
+            radioLogo.setText(stInit != null && stInit.length() > 0 ? stInit : "?");
+            radioLogo.setTextColor(Color.WHITE);
+            radioLogo.setTextSize(64);
+            radioLogo.setTypeface(radioLogo.getTypeface(), android.graphics.Typeface.BOLD);
+            radioLogo.setGravity(Gravity.CENTER);
             android.graphics.drawable.GradientDrawable circle =
                 new android.graphics.drawable.GradientDrawable();
             circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             circle.setColor(stColor);
-            logo.setBackground(circle);
+            radioLogo.setBackground(circle);
             int logoSize = dp(200);
             android.widget.LinearLayout.LayoutParams llp =
                 new android.widget.LinearLayout.LayoutParams(logoSize, logoSize);
             llp.gravity = Gravity.CENTER;
-            radioLayout.addView(logo, llp);
+            radioLayout.addView(radioLogo, llp);
             // Station name.
-            TextView rname = new TextView(this);
-            rname.setText(name != null ? name : "Radio");
-            rname.setTextColor(Color.WHITE);
-            rname.setTextSize(32);
-            rname.setTypeface(rname.getTypeface(), android.graphics.Typeface.BOLD);
-            rname.setGravity(Gravity.CENTER);
+            radioName = new TextView(this);
+            radioName.setText(name != null ? name : "Radio");
+            radioName.setTextColor(Color.WHITE);
+            radioName.setTextSize(32);
+            radioName.setTypeface(radioName.getTypeface(), android.graphics.Typeface.BOLD);
+            radioName.setGravity(Gravity.CENTER);
             android.widget.LinearLayout.LayoutParams nlp =
                 new android.widget.LinearLayout.LayoutParams(-2, -2);
             nlp.topMargin = dp(28);
             nlp.gravity = Gravity.CENTER;
-            radioLayout.addView(rname, nlp);
+            radioLayout.addView(radioName, nlp);
             // Animated equalizer.
             eq = new EqView(this);
             eq.setBarColor(0xFFFFD200);
@@ -113,6 +131,20 @@ public class PlayerActivity extends Activity {
         }
         setContentView(root);
         if (url == null) { toast("No stream"); finish(); return; }
+        if (isRadio) {
+            // v1.2: hand the station to RadioService. "play" is set when
+            // he picked the station in the guide; without it (opened
+            // from the Now Playing bar or the notification) the service
+            // already has the station and this screen just shows it.
+            status.setVisibility(View.GONE);
+            boolean play = getIntent().getBooleanExtra("play", false);
+            if (play || !RadioService.hasStation) {
+                RadioService.command(this, RadioService.ACTION_PLAY, getIntent());
+            }
+            expectStation = true;
+            syncRadioUi();
+            return;
+        }
         if (ua != null && ua.length() > 0) {
             // v3.66: some CDNs (L'Equipe) only answer a desktop browser UA.
             java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
@@ -123,29 +155,19 @@ public class PlayerActivity extends Activity {
         }
         vv.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(MediaPlayer mp) {
-                if (isRadio) {
-                    // v1.1: show the radio screen (logo + name +
-                    // equalizer) and start the bars moving.
-                    status.setVisibility(View.GONE);
-                    if (radioLayout != null) radioLayout.setVisibility(View.VISIBLE);
-                    if (eq != null) eq.start();
-                } else {
-                    status.setVisibility(View.GONE);
-                }
+                status.setVisibility(View.GONE);
                 vv.start();
             }
         });
         vv.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             @Override public boolean onError(MediaPlayer mp, int what, int extra) {
-                // v1.1: fallback -- if this station has an alternate
+                // v1.1: fallback -- if this channel has an alternate
                 // stream and we have not tried it yet, try it before
                 // giving up (his ask 2026-11-29: check other links).
                 if (altUrl != null && !triedAlt) {
                     triedAlt = true;
-                    status.setText((playName != null ? playName : "Radio") + "\nTrying another link\u2026");
+                    status.setText((playName != null ? playName : "Live") + "\nTrying another link\u2026");
                     status.setVisibility(View.VISIBLE);
-                    if (radioLayout != null) radioLayout.setVisibility(View.GONE);
-                    if (eq != null) eq.stop();
                     if (playUa != null && playUa.length() > 0) {
                         java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
                         headers.put("User-Agent", playUa);
@@ -163,24 +185,66 @@ public class PlayerActivity extends Activity {
         vv.requestFocus();
     }
 
+    /** v1.2: the radio screen mirrors RadioService -- station name and
+     *  logo (Prev/Next can change them from the bar), equalizer moving
+     *  only while sound is coming out, hint for the OK key. */
+    void syncRadioUi() {
+        if (!isRadio) return;
+        if (RadioService.hasStation) {
+            if (radioName != null && RadioService.curName != null)
+                radioName.setText(RadioService.curName);
+            if (radioLogo != null) {
+                radioLogo.setText(RadioService.curInit != null && RadioService.curInit.length() > 0
+                        ? RadioService.curInit : "?");
+                android.graphics.drawable.GradientDrawable circle =
+                    new android.graphics.drawable.GradientDrawable();
+                circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                circle.setColor(RadioService.curColor);
+                radioLogo.setBackground(circle);
+            }
+        }
+        boolean playing = RadioService.playing;
+        if (eq != null) { if (playing) eq.start(); else eq.stop(); }
+        if (radioHint != null) {
+            radioHint.setText(RadioService.playing || (RadioService.hasStation && RadioService.wantPlay)
+                    ? "\u266B Radio \u2014 press OK to pause"
+                    : "Paused \u2014 press OK to resume");
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (!isRadio) return;
+        syncRadioUi();
+        if (tickHandler == null) tickHandler = new Handler(Looper.getMainLooper());
+        if (tickR == null) tickR = new Runnable() {
+            @Override public void run() {
+                // The stream died or the radio was stopped: close the
+                // screen, like the old player finished on error.
+                if (expectStation && !RadioService.hasStation) { finish(); return; }
+                syncRadioUi();
+                tickHandler.postDelayed(tickR, 500);
+            }
+        };
+        tickHandler.removeCallbacks(tickR);
+        tickHandler.postDelayed(tickR, 500);
+    }
+
     @Override public boolean onKeyDown(int code, KeyEvent e) {
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            if (isRadio) {
+                // v1.2: OK pauses/resumes the background radio. Leaving
+                // the screen (Back/Home) keeps it playing.
+                RadioService.command(this, RadioService.ACTION_TOGGLE, null);
+                syncRadioUi();
+                return true;
+            }
             if (vv.isPlaying()) {
                 vv.pause();
-                if (isRadio) {
-                    if (eq != null) eq.stop();
-                    if (radioHint != null) radioHint.setText("Paused \u2014 press OK to resume");
-                } else {
-                    status.setText("Paused \u2014 press OK to resume");
-                    status.setVisibility(View.VISIBLE);
-                }
+                status.setText("Paused \u2014 press OK to resume");
+                status.setVisibility(View.VISIBLE);
             } else {
-                if (isRadio) {
-                    if (eq != null) eq.start();
-                    if (radioHint != null) radioHint.setText("\u266B Radio \u2014 press OK to pause");
-                } else {
-                    status.setVisibility(View.GONE);
-                }
+                status.setVisibility(View.GONE);
                 vv.start();
             }
             return true;
@@ -191,13 +255,17 @@ public class PlayerActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         if (eq != null) eq.stop();
-        if (vv != null) vv.pause();
+        if (tickHandler != null && tickR != null) tickHandler.removeCallbacks(tickR);
+        // v1.2: radio keeps playing in RadioService when this screen
+        // goes away -- only the HLS player pauses here.
+        if (!isRadio && vv != null) vv.pause();
     }
 
     @Override protected void onDestroy() {
         super.onDestroy();
         if (eq != null) eq.stop();
-        if (vv != null) vv.stopPlayback();
+        if (tickHandler != null && tickR != null) tickHandler.removeCallbacks(tickR);
+        if (!isRadio && vv != null) vv.stopPlayback();
     }
 
     int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }

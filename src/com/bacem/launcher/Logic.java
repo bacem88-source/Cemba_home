@@ -975,7 +975,19 @@ public class Logic {
         for (String p : youtubeMusicPkgs()) if (p.equals(pkg)) return "YouTube (SmartTube)";
         if ("com.google.android.youtube.tv".equals(pkg)) return "YouTube";
         if ("com.spotify.tv.android".equals(pkg) || "com.spotify.music".equals(pkg)) return "Spotify";
+        // v1.2 (2026-12-11, his ask): background radio -- the launcher's
+        // own MediaSession is the radio, so the bar reads
+        // "Radio - Mosaique FM" instead of "YouTube - Mosaique FM".
+        if ("com.bacem.launcher".equals(pkg)) return "Radio";
         return "YouTube";
+    }
+
+    /** v1.2: Prev/Next station index for background radio, wrapping at
+     *  both ends of the category list. */
+    public static int radioStep(int index, int count, int delta) {
+        if (count <= 0) return 0;
+        int n = (index + delta) % count;
+        return n < 0 ? n + count : n;
     }
 
     /** Now Playing bar text: "App - Title", or "App - playing in background"

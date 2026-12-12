@@ -505,6 +505,17 @@ public class LogicTest {
            Logic.recentAdd(podA, "", 8), podA);
         eq("Recent add to null list gives the URL",
            Logic.recentAdd(null, podA, 8), podA);
+        // ---------- v1.2: background radio in the Now Playing bar ----------
+        eq("Now Playing label: own package is Radio",
+           Logic.nowPlayingAppLabel("com.bacem.launcher"), "Radio");
+        eq("Now Playing title: Radio - station",
+           Logic.nowPlayingTitle(Logic.nowPlayingAppLabel("com.bacem.launcher"), "Mosaique FM"), "Radio - Mosaique FM");
+        eq("Radio step forward", Logic.radioStep(0, 5, 1), 1);
+        eq("Radio step wraps past the last station", Logic.radioStep(4, 5, 1), 0);
+        eq("Radio step back", Logic.radioStep(3, 5, -1), 2);
+        eq("Radio step wraps before the first station", Logic.radioStep(0, 5, -1), 4);
+        eq("Radio step with one station stays", Logic.radioStep(0, 1, 1), 0);
+        eq("Radio step with no stations is 0", Logic.radioStep(0, 0, 1), 0);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

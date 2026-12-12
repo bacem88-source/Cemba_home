@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 227)**
+Current version: **1.2 (code 228)**
 
 ## Install
 
@@ -24,6 +24,8 @@ the X96mini (Android 7). Minimum Android 7.0.
 - **Live TV** — Tunisian, Arabic, French and English live channels in a
   grouped sidebar (Podcasts, All channels, YouTube live, Kids).
 - **Radio** — Tunisian, Arabic, French, Canadian, US and world stations.
+  Radio keeps playing in the background and shows in the Now Playing
+  bar — Pause, Prev and Next work from there.
 - **Watching** — Continue watching and Top picks from the box's apps,
   plus movies and series with TMDB details. A **Podcasts** row under
   Continue watching shows the YouTube podcasts you opened most
@@ -48,6 +50,10 @@ built-in player.
   gold star on pinned channels, Family only. Wi-Fi and Bluetooth icons
   now read right: Wi-Fi is green when actually connected, Bluetooth is
   blue only when a speaker or headphones are connected.
+- **1.2 (code 228)** — Background radio: the radio keeps playing when
+  you leave the player screen and shows in the Now Playing bar
+  ("Radio - station"). Pause works from the bar, Prev/Next switch
+  stations, and tapping the bar goes back to the radio screen.
 - **1.2 (code 227)** — Podcasts row in Watching: the YouTube podcasts
   you opened from Live TV, newest first, short show name on the card.
   Tap one to open it again in YouTube.

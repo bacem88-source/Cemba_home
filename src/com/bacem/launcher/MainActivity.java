@@ -361,6 +361,38 @@ public class MainActivity extends Activity {
     // v3.55: the Now Playing title listener -- the receiver registered in
     // onCreate that the NowPlayingListener broadcasts the real title to.
     android.content.BroadcastReceiver nowPlayingReceiver;
+    // v1.2 (2026-12-11, his ask): background radio in the Now Playing
+    // bar -- which app the bar's title came from, so OK on the bar (and
+    // the source button) goes back to the right place: the radio screen
+    // when the radio is the source, SmartTube otherwise. The source
+    // button reads "Radio" or "YouTube" to match.
+    String nowPlayingPkg = "";
+    java.util.List<TextView> nowPlayingSourceBtns = new java.util.ArrayList<TextView>();
+    void setNowPlayingSource(String pkg) {
+        nowPlayingPkg = pkg == null ? "" : pkg;
+        String label = getPackageName().equals(nowPlayingPkg) ? "Radio" : "YouTube";
+        java.util.Iterator<TextView> it = nowPlayingSourceBtns.iterator();
+        while (it.hasNext()) {
+            TextView b = it.next();
+            if (b.getParent() == null) { it.remove(); continue; } // bar was rebuilt
+            b.setText(label);
+        }
+    }
+    void openNowPlayingSource() {
+        if (getPackageName().equals(nowPlayingPkg) && RadioService.hasStation) {
+            Intent i = new Intent(this, PlayerActivity.class);
+            i.putExtra("radio", true);
+            i.putExtra("name", RadioService.curName);
+            i.putExtra("url", RadioService.curUrl);
+            i.putExtra("color", RadioService.curColor);
+            i.putExtra("init", RadioService.curInit);
+            i.putExtra("ua", RadioService.curUa);
+            i.putExtra("alt", RadioService.curAlt);
+            startActivity(i);
+            return;
+        }
+        openYouTubeMusic();
+    }
     // v3.58: the media-session route to the real title -- SmartTube does not
     // reliably post a media notification on this box, so the listener alone
     // never sees a title. Reading the active media session instead asks the
@@ -383,7 +415,15 @@ public class MainActivity extends Activity {
                 if (title == null || title.trim().length() == 0) continue;
                 String pkg = c.getPackageName();
                 setNowPlayingTitle(Logic.nowPlayingTitle(Logic.nowPlayingAppLabel(pkg), title));
+                setNowPlayingSource(pkg);
                 return;
+            }
+            // v1.2: nothing is playing and the bar still shows the radio,
+            // but the radio service has no station any more (stream died,
+            // sleep timer stopped it): back to the resting text.
+            if (getPackageName().equals(nowPlayingPkg) && !RadioService.hasStation) {
+                setNowPlayingTitle("YouTube - tap to start");
+                setNowPlayingSource("");
             }
         } catch (Exception e) {}
     }
@@ -1099,7 +1139,13 @@ public class MainActivity extends Activity {
             nowPlayingReceiver = new android.content.BroadcastReceiver() {
                 @Override public void onReceive(android.content.Context ctx, Intent intent) {
                     String s = intent.getStringExtra(NowPlayingListener.EXTRA_TITLE);
-                    if (s != null && s.length() > 0) setNowPlayingTitle(s);
+                    if (s != null && s.length() > 0) {
+                        setNowPlayingTitle(s);
+                        // Notification titles only ever come from SmartTube /
+                        // YouTube / Spotify (Logic.isNowPlayingApp), never
+                        // the radio -- the source follows the shown title.
+                        setNowPlayingSource("");
+                    }
                 }
             };
             registerReceiver(nowPlayingReceiver, new android.content.IntentFilter(NowPlayingListener.ACTION_TITLE));
@@ -3145,7 +3191,13 @@ public class MainActivity extends Activity {
         bar.addView(prevBtn);
         bar.addView(miniBtn("Pause", new Runnable() { @Override public void run() { mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE); } }));
         bar.addView(miniBtn("Next", new Runnable() { @Override public void run() { mediaKey(KeyEvent.KEYCODE_MEDIA_NEXT); } }));
-        bar.addView(miniBtn("YouTube", new Runnable() { @Override public void run() { openYouTubeMusic(); } }));
+        // v1.2: the source button goes back to whatever is playing --
+        // the radio screen when the radio is the source (label reads
+        // "Radio"), SmartTube otherwise (label reads "YouTube").
+        final TextView srcBtn = miniBtn(getPackageName().equals(nowPlayingPkg) ? "Radio" : "YouTube",
+                new Runnable() { @Override public void run() { openNowPlayingSource(); } });
+        nowPlayingSourceBtns.add(srcBtn);
+        bar.addView(srcBtn);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, hdp(56));
         lp.topMargin = hdp(6);
         bar.setLayoutParams(lp);
@@ -3153,8 +3205,9 @@ public class MainActivity extends Activity {
         // v3.51: OK on the bar itself starts YouTube (SmartTube) -- pressing OK
         // while the bar is focused did nothing before. Right on the bar moves
         // into the buttons (focus could skip them otherwise); Left on Prev
-        // comes back to the bar.
-        bar.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openYouTubeMusic(); } });
+        // comes back to the bar. v1.2: OK goes to the current source -- the
+        // radio screen when the radio is playing.
+        bar.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openNowPlayingSource(); } });
         bar.setOnKeyListener(new View.OnKeyListener() {
             @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
                 if (e.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { prevBtn.requestFocus(); return true; }
