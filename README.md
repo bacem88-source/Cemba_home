@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 241)**
+Current version: **1.2 (code 242)**
 
 ## Install
 
@@ -46,6 +46,9 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 242)** — Kids apps choice wins over the Family
+  hide: apps added in Settings > Kids apps (YouTube, Cartoony)
+  now appear in the Kids profile even if hidden in Family.
 - **1.2 (code 241)** — Now Playing dancing bars, frame and
   caption follow the theme colour (frame was always red);
   Weather city field text is dark on white (was white on white,

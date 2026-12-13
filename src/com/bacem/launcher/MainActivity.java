@@ -7205,6 +7205,7 @@ public class MainActivity extends Activity {
                                         if (checked[i]) s.add(all.get(i).comp.getPackageName());
                                     saveCsvSet("kids_apps", s);
                                     fillSettingsPanel();
+                                    loadApps(); // 242: refresh home row at once
                                     toast("Kids apps saved");
                                 }
                             })
@@ -9483,8 +9484,12 @@ public class MainActivity extends Activity {
         });
         Set<String> kids = kidsMode() ? csvSet("kids_apps") : null;
         for (AppItem ai : sorted)
-            if (!hidden.contains(ai.comp.getPackageName())
-                && (kids == null || kids.contains(ai.comp.getPackageName()))) appsRow.addView(appCircle(ai));
+            // v1.2 code 242 (his report Dec 13, 2026): in Kids the
+            // Kids apps choice wins over the Family hide -- YouTube
+            // and Cartoony added in Kids apps never appeared
+            // because they were hidden on the Family home row.
+            if (kids != null ? kids.contains(ai.comp.getPackageName())
+                : !hidden.contains(ai.comp.getPackageName())) appsRow.addView(appCircle(ai));
     }
 
     // ---------- Shortcut tiles ----------
