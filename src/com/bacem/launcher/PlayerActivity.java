@@ -31,6 +31,7 @@ public class PlayerActivity extends Activity {
     TextView status;
     boolean isRadio = false;
     String altUrl = null;
+    int altIdx = 0;
     boolean triedAlt = false;
     String playName = null;
     String playUa = null;
@@ -164,16 +165,23 @@ public class PlayerActivity extends Activity {
                 // v1.1: fallback -- if this channel has an alternate
                 // stream and we have not tried it yet, try it before
                 // giving up (his ask 2026-11-29: check other links).
-                if (altUrl != null && !triedAlt) {
-                    triedAlt = true;
+                // 244: keep retrying different links (his ask) --
+                // alt carries several URLs, one per line.
+                String nextAlt = null;
+                if (altUrl != null) {
+                    String[] parts = altUrl.split("\n");
+                    if (altIdx < parts.length) nextAlt = parts[altIdx++];
+                }
+                if (nextAlt != null) {
+                    altUrl = altUrl; // keep list; altIdx tracks progress
                     status.setText((playName != null ? playName : "Live") + "\nTrying another link\u2026");
                     status.setVisibility(View.VISIBLE);
                     if (playUa != null && playUa.length() > 0) {
                         java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
                         headers.put("User-Agent", playUa);
-                        vv.setVideoURI(Uri.parse(altUrl), headers);
+                        vv.setVideoURI(Uri.parse(nextAlt), headers);
                     } else {
-                        vv.setVideoURI(Uri.parse(altUrl));
+                        vv.setVideoURI(Uri.parse(nextAlt));
                     }
                     return true;
                 }

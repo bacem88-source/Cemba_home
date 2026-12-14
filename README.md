@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 243)**
+Current version: **1.2 (code 244)**
 
 ## Install
 
@@ -45,6 +45,13 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 244)** — Player keeps retrying different links:
+  channels carry several backup streams (beIN 1–9, Bloomberg,
+  Sky News Arabia, DW) and the player tries each before giving
+  up. New Live TV categories like Morph, organized under All
+  channels: Religious (Iqraa, Iqraa Quran, Quran TV), Business
+  (Bloomberg, Sky News Arabia), Education (DW, Euronews EN/FR).
 
 - **1.2 (code 243)** — Dead-code cleanup (Ponytail audit,
   ~165 lines). Live TV: groups start closed (sub-list opens on

@@ -55,7 +55,7 @@ public class LiveTvActivity extends Activity {
         }
         // v1.1: fallback stream -- if the main URL fails, the player
         // tries this one before giving up (his ask 2026-11-29).
-        Ch alt(String a) { alt = a; return this; }
+        Ch alt(String a) { alt = alt == null ? a : alt + "\n" + a; return this; }
     }
     static final String DESK_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     // Tunisian channels on YouTube (Watania 1/2 moved to direct HLS below).
@@ -143,17 +143,17 @@ public class LiveTvActivity extends Activity {
     // is bundled here otherwise.
     static final Ch[] SPORT = {
         // v4.37: beIN Sports 1 first in Sport (his ask).
-        new Ch("beIN Sports 1", "Sport - beIN - free restream", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1),
+        new Ch("beIN Sports 1", "Sport - beIN", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"),
         new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1),
         new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTS/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
-        new Ch("beIN Sports 2", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1),
-        new Ch("beIN Sports 3", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1),
-        new Ch("beIN Sports 4", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1),
-        new Ch("beIN Sports 5", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1),
-        new Ch("beIN Sports 6", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1),
-        new Ch("beIN Sports 7", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1),
-        new Ch("beIN Sports 8", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1),
-        new Ch("beIN Sports 9", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1),
+        new Ch("beIN Sports 2", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 3", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 4", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 5", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 6", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 7", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 8", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 9", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fr_hd/index.m3u8"),
         new Ch("Arryadia", "Sport - Morocco", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, 0, "AR", 1),
         new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_ktvsport, "KS", 1),
         new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, R.drawable.lg_ktvsportplus, "KP", 1),
@@ -462,7 +462,21 @@ public class LiveTvActivity extends Activity {
         // a full-screen web view; the site's own player plays the video.
         new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, R.drawable.lg_cartoony, "CT", 6),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites" };
+    static final Ch[] RELIGIOUS = {
+        new Ch("Iqraa", "Religious - Arabic", "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv3/playlist.m3u8", 0xFF2E7D32, 0, "IQ", 1),
+        new Ch("Iqraa Quran", "Religious - Quran", "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv2/playlist.m3u8", 0xFF1B5E20, 0, "IQ", 1),
+        new Ch("Quran TV", "Religious - Quran", "https://ncdn.telewebion.ir/quran/live/playlist.m3u8", 0xFF33691E, 0, "QT", 1),
+    };
+    static final Ch[] BUSINESS = {
+        new Ch("Bloomberg TV", "Business - English", "https://bloomberg.com/media-manifest/streams/us.m3u8", 0xFF0F2A44, 0, "BB", 1).alt("https://bloomberg.com/media-manifest/streams/eu.m3u8").alt("https://bloomberg.com/media-manifest/streams/asia.m3u8"),
+        new Ch("Sky News Arabia", "Business & news - Arabic", "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8", 0xFF6A1B9A, R.drawable.lg_skynewsarabia, "SN", 1).alt("https://stream.skynewsarabia.com/hls/sna.m3u8"),
+    };
+    static final Ch[] EDUCATION = {
+        new Ch("DW Documentary", "Education - English", "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8", 0xFF1565C0, 0, "DW", 1).alt("https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8"),
+        new Ch("Euronews English", "Education & news - English", "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8", 0xFF00695C, 0, "EN", 1),
+        new Ch("Euronews French", "Education & news - French", "https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8", 0xFF00897B, 0, "EF", 1),
+    };
+    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites", "Religious", "Business", "Education" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
@@ -496,6 +510,9 @@ public class LiveTvActivity extends Activity {
     static final int KIDS_SERIES_CAT = 12;
     static final int KIDS_CAT = 13;
     static final int FAV_CAT = 26;
+    static final int RELIGIOUS_CAT = 27;
+    static final int BUSINESS_CAT = 28;
+    static final int EDUCATION_CAT = 29;
     // v1.1: the old KIDS_CATS / isKidsCat flat-list helpers are gone --
     // Kids mode is a group in the grouped sidebar now (see ROWS).
 
@@ -527,6 +544,9 @@ public class LiveTvActivity extends Activity {
         new Row("Documentary", 1, 8, G_ALL, false, -1),
         new Row("Movies", 1, 9, G_ALL, false, -1),
         new Row("Music", 1, 10, G_ALL, false, -1),
+        new Row("Religious", 1, RELIGIOUS_CAT, G_ALL, false, -1),
+        new Row("Business", 1, BUSINESS_CAT, G_ALL, false, -1),
+        new Row("Education", 1, EDUCATION_CAT, G_ALL, false, -1),
         new Row("\u2605 Favorites", 0, FAV_CAT, -1, false, -1),
         new Row("Podcasts", 0, PODCASTS_ALL_CAT, -1, true, G_PODCASTS),
         new Row("Tunisian", 1, PODCAST_TN_CAT, G_PODCASTS, false, -1),
@@ -945,12 +965,15 @@ public class LiveTvActivity extends Activity {
             if (favs.isEmpty()) shown.add(new Ch("No favorites yet", "Hold OK on a channel to add it here", null, 0xFF3A4152, 0, "\u2605", 3));
             else {
                 java.util.List<Ch> all = new java.util.ArrayList<Ch>();
-                for (Ch[] a : new Ch[][]{FREE,AR_NEWS,AR_GEN,SPORT,WORLD,SERIES,DOC,MOVIES,MUSIC,KIDS_MOVIES,KIDS_SERIES,KIDS_LIVE,YT,YT_AR,PODCAST_TN,PODCAST_EN,PODCAST_FR}) for (Ch c : a) all.add(c);
+                for (Ch[] a : new Ch[][]{FREE,AR_NEWS,AR_GEN,SPORT,WORLD,SERIES,DOC,MOVIES,MUSIC,RELIGIOUS,BUSINESS,EDUCATION,KIDS_MOVIES,KIDS_SERIES,KIDS_LIVE,YT,YT_AR,PODCAST_TN,PODCAST_EN,PODCAST_FR}) for (Ch c : a) all.add(c);
                 for (Ch c : iptv) all.add(c);
                 java.util.Set<String> seen = new java.util.HashSet<String>();
                 for (Ch c : all) if (c.url != null && favs.contains(c.url) && seen.add(c.url)) shown.add(c);
             }
         }
+        else if (cat == RELIGIOUS_CAT) { addAll(RELIGIOUS); }
+        else if (cat == BUSINESS_CAT) { addAll(BUSINESS); }
+        else if (cat == EDUCATION_CAT) { addAll(EDUCATION); }
         else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
