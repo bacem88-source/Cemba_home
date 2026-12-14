@@ -567,15 +567,17 @@ public class LiveTvActivity extends Activity {
     // Radio mode rows: the 7 radio sub-categories as a plain list
     // (his ask: the Radio tab is a list like Live TV). Each row's
     // cat is the sub-category index (0-6), not a CATS index.
+    // 248: Live radio streaming removed here too (247 missed this
+    // list, shifting every row by one -- his photo). Its stations
+    // live in Tunisian with YouTube/studio icons.
     static final Row[] RADIO_ROWS = {
-        new Row("Live radio streaming", 0, 0, -1, false, -1),
-        new Row("Tunisian", 0, 1, -1, false, -1),
-        new Row("Arabic", 0, 2, -1, false, -1),
-        new Row("World", 0, 3, -1, false, -1),
-        new Row("Canadian", 0, 4, -1, false, -1),
-        new Row("French", 0, 5, -1, false, -1),
-        new Row("USA", 0, 6, -1, false, -1),
-        new Row("Quran", 0, 7, -1, false, -1),
+        new Row("Tunisian", 0, 0, -1, false, -1),
+        new Row("Arabic", 0, 1, -1, false, -1),
+        new Row("World", 0, 2, -1, false, -1),
+        new Row("Canadian", 0, 3, -1, false, -1),
+        new Row("French", 0, 4, -1, false, -1),
+        new Row("USA", 0, 5, -1, false, -1),
+        new Row("Quran", 0, 6, -1, false, -1),
     };
 
     // v4.39: true when Cemba Home is in the Kids profile. The Live TV
