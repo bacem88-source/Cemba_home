@@ -60,7 +60,8 @@ public class Tmdb {
 
     // ---------- model ----------
     public static class Title {
-        public String id = "", title = "", date = "", poster = "", overview = "";
+        public String id = "", title = "", date = "", poster = "", overview = "", backdrop = "";
+        public double rating;
         public String mediaType = ""; // "movie" or "tv"
         public boolean isSeries() { return "tv".equals(mediaType); }
     }
@@ -195,6 +196,9 @@ public class Tmdb {
             }
             t.overview = Iptv.jstr(m, "overview");
             t.poster = posterUrl(Iptv.jstr(m, "poster_path"));
+            t.backdrop = posterUrl(Iptv.jstr(m, "backdrop_path"));
+            Object va = m.get("vote_average");
+            if (va instanceof Number) t.rating = ((Number) va).doubleValue();
             if (t.title.length() == 0 || t.poster.length() == 0) continue;
             out.add(t);
         }
@@ -290,6 +294,8 @@ public class Tmdb {
             sb.append(",\"poster\":").append(jsonStr(t.poster));
             sb.append(",\"overview\":").append(jsonStr(t.overview));
             sb.append(",\"media_type\":").append(jsonStr(t.mediaType));
+            sb.append(",\"backdrop\":").append(jsonStr(t.backdrop));
+            sb.append(",\"rating\":").append(t.rating);
             sb.append("}");
         }
         sb.append("]");
@@ -311,6 +317,9 @@ public class Tmdb {
             t.poster = Iptv.jstr(m, "poster");
             t.overview = Iptv.jstr(m, "overview");
             t.mediaType = Iptv.jstr(m, "media_type");
+            t.backdrop = Iptv.jstr(m, "backdrop");
+            Object rv = m.get("rating");
+            if (rv instanceof Number) t.rating = ((Number) rv).doubleValue();
             if (t.title.length() == 0) continue;
             out.add(t);
         }

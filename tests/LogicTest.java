@@ -105,8 +105,8 @@ public class LogicTest {
            Logic.kidsTimerUp(true, 0, 0, 0L, t0, "20:00", 2 * 60), true);
         eq("Before bedtime is not time up",
            Logic.kidsTimerUp(true, 0, 0, 0L, t0, "20:00", 19 * 60), false);
-        eq("Ring color is gold at 12C", Logic.wxRingColor(12), 0xFFE8C874);
-        eq("Ring color follows the accent when cold", Logic.wxRingColor(-3), 0xFFE8C874);
+        eq("Ring color is gold at 12C", Logic.wxRingColorFor(12, 0xFFE8C874), 0xFFE8C874);
+        eq("Ring color follows the accent when cold", Logic.wxRingColorFor(-3, 0xFFE8C874), 0xFFE8C874);
         eq("Ring fraction clamps at cold", Logic.wxRingFrac(-20), 0.05f);
         eq("Ring fraction full at 35C", Logic.wxRingFrac(35), 1f);
         eq("Themed ring uses the accent in the mild band", Logic.wxRingColorFor(12, 0xFF4DD0E1), 0xFF4DD0E1);

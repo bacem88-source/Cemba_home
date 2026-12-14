@@ -146,6 +146,15 @@ public class LiveTvActivity extends Activity {
         new Ch("beIN Sports 1", "Sport - beIN - free restream", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1),
         new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1),
         new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTS/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
+        new Ch("beIN Sports 2", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1),
+        new Ch("beIN Sports 3", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1),
+        new Ch("beIN Sports 4", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1),
+        new Ch("beIN Sports 5", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1),
+        new Ch("beIN Sports 6", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1),
+        new Ch("beIN Sports 7", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1),
+        new Ch("beIN Sports 8", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1),
+        new Ch("beIN Sports 9", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1),
+        new Ch("Arryadia", "Sport - Morocco", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, 0, "AR", 1),
         new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_ktvsport, "KS", 1),
         new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, R.drawable.lg_ktvsportplus, "KP", 1),
         new Ch("Jordan Sport", "Jordan - sport - free", "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8", 0xFF1565C0, R.drawable.lg_jordansport, "JS", 1),
@@ -289,6 +298,14 @@ public class LiveTvActivity extends Activity {
         new Ch("WOSU 89.7 NPR News", "USA - news - Ohio", "https://wosu.streamguys1.com/NPR_128", 0xFF1565C0, 0, "WOSU", 7),
         new Ch("Radio Paradise", "USA - music mix", "http://stream-uk1.radioparadise.com/aac-320", 0xFF6A1B9A, 0, "RP", 7),
         new Ch("SomaFM Groove Salad", "USA - ambient music", "https://ice2.somafm.com/groovesalad-128-mp3", 0xFF00897B, 0, "SF", 7),
+    };
+    static final Ch[] RADIO_QURAN = {
+        new Ch("Quran - Mishary Alafasy", "Quran radio", "https://radio.mp3islam.com/listen/mishary/radio.mp3", 0xFF2E7D32, 0, "QA", 7),
+        new Ch("Quran - Abdulbasit", "Quran radio", "https://radio.mp3islam.com/listen/abdulbasit/radio.mp3", 0xFF1B5E20, 0, "QB", 7),
+        new Ch("Quran - Sudais", "Quran radio", "https://radio.mp3islam.com/listen/sudais/radio.mp3", 0xFF00695C, 0, "QS", 7),
+        new Ch("Quran Radio Kuwait", "Quran radio", "https://radio.mp3islam.com/listen/quran_radio/radio.mp3", 0xFF33691E, 0, "QK", 7),
+        new Ch("Quran Radio Nablus", "Quran radio", "http://www.quran-radio.org:8002/", 0xFF558B2F, 0, "QN", 7),
+        new Ch("Zitouna FM", "Tunisia - coran & religion", "https://radio.radiotunisienne.tn/radiozaitouna", 0xFF2E7D32, 0, "ZF", 7),
     };
     // v1.1 (2026-11-30, his ask): radios WITH VIDEO -- the Tunisian
     // radios that stream their studio live. IFM and Diwan FM Live are
@@ -445,7 +462,7 @@ public class LiveTvActivity extends Activity {
         // a full-screen web view; the site's own player plays the video.
         new Ch("Cartoony", "Cartoons site - Conan + more, opens in Cemba", "https://cartoony.net/", 0xFF8E24AA, R.drawable.lg_cartoony, "CT", 6),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News \u2014 free", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All" };
+    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
@@ -478,6 +495,7 @@ public class LiveTvActivity extends Activity {
     static final int KIDS_MOVIES_CAT = 11;
     static final int KIDS_SERIES_CAT = 12;
     static final int KIDS_CAT = 13;
+    static final int FAV_CAT = 26;
     // v1.1: the old KIDS_CATS / isKidsCat flat-list helpers are gone --
     // Kids mode is a group in the grouped sidebar now (see ROWS).
 
@@ -488,10 +506,10 @@ public class LiveTvActivity extends Activity {
     // Groups: Podcasts first, then All channels, YouTube live
     // (Tunisian, Arabic, Documentary > Arabic/English/French), Kids.
     // Radio is NOT here any more -- it is its own tab (radio mode).
-    static final int G_PODCASTS = 0, G_ALL = 1, G_YT = 2, G_DOC = 3, G_KIDS = 4;
+    static final int G_PODCASTS = 0, G_ALL = 1, G_YT = 2, G_DOC = 3, G_KIDS = 4, G_FAV = 5;
     // parent group of each group (-1 = top level). Documentary lives
     // under YouTube live, so its rows need both groups expanded.
-    static final int[] GROUP_PARENT = { -1, -1, -1, G_YT, -1 };
+    static final int[] GROUP_PARENT = { -1, -1, -1, G_YT, -1, -1 };
     static class Row {
         String label; int level; int cat; int group; boolean isGroup; int groupId;
         Row(String l, int lv, int c, int g, boolean ig, int gid) {
@@ -499,13 +517,9 @@ public class LiveTvActivity extends Activity {
         }
     }
     static final Row[] ROWS = {
-        new Row("Podcasts", 0, PODCASTS_ALL_CAT, -1, true, G_PODCASTS),
-        new Row("Tunisian", 1, PODCAST_TN_CAT, G_PODCASTS, false, -1),
-        new Row("English", 1, PODCAST_EN_CAT, G_PODCASTS, false, -1),
-        new Row("French", 1, PODCAST_FR_CAT, G_PODCASTS, false, -1),
         new Row("All channels", 0, 0, -1, true, G_ALL),
         new Row("Tunisia", 1, 1, G_ALL, false, -1),
-        new Row("News \u2014 free", 1, 2, G_ALL, false, -1),
+        new Row("News", 1, 2, G_ALL, false, -1),
         new Row("Arabic", 1, 3, G_ALL, false, -1),
         new Row("Sport", 1, 4, G_ALL, false, -1),
         new Row("World", 1, 6, G_ALL, false, -1),
@@ -513,6 +527,11 @@ public class LiveTvActivity extends Activity {
         new Row("Documentary", 1, 8, G_ALL, false, -1),
         new Row("Movies", 1, 9, G_ALL, false, -1),
         new Row("Music", 1, 10, G_ALL, false, -1),
+        new Row("\u2605 Favorites", 0, FAV_CAT, -1, false, -1),
+        new Row("Podcasts", 0, PODCASTS_ALL_CAT, -1, true, G_PODCASTS),
+        new Row("Tunisian", 1, PODCAST_TN_CAT, G_PODCASTS, false, -1),
+        new Row("English", 1, PODCAST_EN_CAT, G_PODCASTS, false, -1),
+        new Row("French", 1, PODCAST_FR_CAT, G_PODCASTS, false, -1),
         new Row("YouTube live", 0, YT_ALL_CAT, -1, true, G_YT),
         new Row("Tunisian", 1, 5, G_YT, false, -1),
         new Row("Arabic", 1, YT_AR_CAT, G_YT, false, -1),
@@ -536,6 +555,7 @@ public class LiveTvActivity extends Activity {
         new Row("Canadian", 0, 4, -1, false, -1),
         new Row("French", 0, 5, -1, false, -1),
         new Row("USA", 0, 6, -1, false, -1),
+        new Row("Quran", 0, 7, -1, false, -1),
     };
 
     // v4.39: true when Cemba Home is in the Kids profile. The Live TV
@@ -559,7 +579,7 @@ public class LiveTvActivity extends Activity {
     // show the sub-lists open). radioMode = the Radio tab: the sidebar
     // is the 7 radio sub-categories and the grid is their stations.
     int rowSel = 0;
-    boolean[] expanded = { true, true, true, true, true };
+    boolean[] expanded = { false, false, false, false, false, false }; // 243: groups start closed, sub-list opens on click (his ask)
     boolean radioMode = false;
     ArrayList<Row> visibleRows = new ArrayList<Row>();
     // v1.1: Radio drill-down -- -1 = the grid shows the radio
@@ -568,9 +588,9 @@ public class LiveTvActivity extends Activity {
     // buildChannels). Only used by the old in-guide Radio category;
     // radio mode uses the sidebar instead, so radioSub stays -1 there.
     int radioSub = -1;
-    static final String[] RADIO_SUBS = { "Live radio streaming", "Tunisian", "Arabic", "World", "Canadian", "French", "USA" };
-    static final int[] RADIO_SUB_COLORS = { 0xFFE62832, 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00 };
-    static final String[] RADIO_SUB_INITS = { "LIVE", "TN", "AR", "W", "CA", "FR", "US" };
+    static final String[] RADIO_SUBS = { "Live radio streaming", "Tunisian", "Arabic", "World", "Canadian", "French", "USA", "Quran" };
+    static final int[] RADIO_SUB_COLORS = { 0xFFE62832, 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00, 0xFF2E7D32 };
+    static final String[] RADIO_SUB_INITS = { "LIVE", "TN", "AR", "W", "CA", "FR", "US", "QR" };
     // v1.1: one view per VISIBLE sidebar row (not per CATS entry --
     // the sidebar is grouped now). Rebuilt by buildCats() whenever
     // a group expands or collapses.
@@ -714,7 +734,7 @@ public class LiveTvActivity extends Activity {
         int startCat = getIntent().getIntExtra("cat", -1);
         if (startCat >= 0 && startCat < CATS.length) cat = startCat;
         // v4.39: Kids mode opens straight on the Kids category.
-        if (kidsMode()) cat = KIDS_CAT;
+        if (kidsMode()) { cat = KIDS_CAT; expanded[G_KIDS] = true; }
         // v1.1: Radio tab -- the sidebar is the 7 sub-categories and
         // the grid is the first one's stations. radioSub is the
         // selected sub-category (0 = Live radio streaming).
@@ -836,10 +856,30 @@ public class LiveTvActivity extends Activity {
             case 4: return RADIO_CA;
             case 5: return RADIO_FR;
             case 6: return RADIO_US;
+            case 7: return RADIO_QURAN;
             default: return RADIO_TN;
         }
     }
 
+    java.util.Set<String> favUrls() {
+        String v = getSharedPreferences("ui", MODE_PRIVATE).getString("live_favs", "");
+        java.util.Set<String> out = new java.util.HashSet<String>();
+        if (v != null) for (String u : v.split("\n")) if (u.length() > 0) out.add(u);
+        return out;
+    }
+    void toggleFav() {
+        if (shown.isEmpty() || chSel >= shown.size()) return;
+        Ch c = shown.get(chSel);
+        if (c.url == null || c.url.length() == 0 || c.kind == 3 || c.kind == 9) return;
+        java.util.Set<String> favs = favUrls();
+        boolean added = !favs.contains(c.url);
+        if (added) favs.add(c.url); else favs.remove(c.url);
+        StringBuilder sb = new StringBuilder();
+        for (String u : favs) sb.append(u).append("\n");
+        getSharedPreferences("ui", MODE_PRIVATE).edit().putString("live_favs", sb.toString()).commit();
+        Toast.makeText(this, (added ? "\u2605 Added to Favorites: " : "Removed from Favorites: ") + c.name, Toast.LENGTH_SHORT).show();
+        if (cat == FAV_CAT) { buildChannels(); refresh(); }
+    }
     void buildChannels() {
         // v1.1: Radio tab (radio mode) -- the sidebar IS the list of
         // sub-categories, so the grid is just that sub-category's
@@ -900,6 +940,17 @@ public class LiveTvActivity extends Activity {
         else if (cat == PODCASTS_ALL_CAT) { addAll(PODCAST_TN); addAll(PODCAST_EN); addAll(PODCAST_FR); }
         else if (cat == YT_ALL_CAT) { addAll(YT); addAll(YT_AR); }
         else if (cat == DOC_YT_ALL_CAT) { addAll(DOC_YT_AR); addAll(DOC_YT_EN); addAll(DOC_YT_FR); }
+        else if (cat == FAV_CAT) {
+            java.util.Set<String> favs = favUrls();
+            if (favs.isEmpty()) shown.add(new Ch("No favorites yet", "Hold OK on a channel to add it here", null, 0xFF3A4152, 0, "\u2605", 3));
+            else {
+                java.util.List<Ch> all = new java.util.ArrayList<Ch>();
+                for (Ch[] a : new Ch[][]{FREE,AR_NEWS,AR_GEN,SPORT,WORLD,SERIES,DOC,MOVIES,MUSIC,KIDS_MOVIES,KIDS_SERIES,KIDS_LIVE,YT,YT_AR,PODCAST_TN,PODCAST_EN,PODCAST_FR}) for (Ch c : a) all.add(c);
+                for (Ch c : iptv) all.add(c);
+                java.util.Set<String> seen = new java.util.HashSet<String>();
+                for (Ch c : all) if (c.url != null && favs.contains(c.url) && seen.add(c.url)) shown.add(c);
+            }
+        }
         else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
@@ -1223,6 +1274,9 @@ public class LiveTvActivity extends Activity {
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
                 return onKeyDown(code, e);
+            // 243: hold OK on a channel = favorite toggle.
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1 && col == 1 && !radioMode)
+                toggleFav();
             return true;
         }
         if (e.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_SEARCH) {

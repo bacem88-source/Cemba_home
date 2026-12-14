@@ -502,7 +502,6 @@ public class Logic {
     /** Weather ring color: always the theme accent (gold on his theme).
      *  v3.54: the temperature bands are gone -- the ring follows the theme,
      *  the fill fraction still comes from the temperature. */
-    public static int wxRingColor(int temp) { return wxRingColorFor(temp, 0xFFE8C874); }
 
     /** Theme-aware ring color: the ring is the theme accent at any temperature. */
     public static int wxRingColorFor(int temp, int accent) {

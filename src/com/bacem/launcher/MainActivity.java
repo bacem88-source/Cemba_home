@@ -1407,8 +1407,11 @@ public class MainActivity extends Activity {
 
         newsLabel = label(t("news"));
         watchSecs.get("news").addView(newsLabel);
-        newsRow = newRow();
-        watchSecs.get("news").addView(scrollOf(newsRow));
+        // 243: News grouped by source (his ask) -- vertical stack of
+        // source rows, each row scrolls sideways on its own.
+        newsRow = new LinearLayout(this);
+        newsRow.setOrientation(LinearLayout.VERTICAL);
+        watchSecs.get("news").addView(newsRow);
 
         // v1.1: Arabic tab in Watching (his ask 2026-11-30) -- Netfly's
         // Arabic movies & series, as real cards (tap to watch in
@@ -3011,117 +3014,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    View weatherCard(int size) {
-        FrameLayout card = new FrameLayout(this);
-        card.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override public void getOutline(View v, android.graphics.Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), hdp(16));
-            }
-        });
-        card.setClipToOutline(true);
-        View shade = new View(this);
-        shade.setBackgroundColor(0x690E121A);
-        card.addView(shade, new FrameLayout.LayoutParams(-1, -1));
-        // PLUI climate style (v3.19): the temperature sits inside a glowing ring on
-        // the left; condition, H/L and the humidity/wind/pressure line stack right.
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.HORIZONTAL);
-        body.setPadding(hdp(14), hdp(12), hdp(14), hdp(10));
-        body.setGravity(Gravity.CENTER_VERTICAL);
-        // v3.55: the ring box is the ring's own size and the ring is centred in
-        // it -- on Small the 64dp ring used to sit top-left in a fixed 96dp box
-        // while the temperature was centred in the box, so the 6\u00B0 landed at the
-        // bottom-right of the ring (N5 Max photo).
-        int ring = hdp(Logic.wxRingSize(size));
-        FrameLayout ringBox = new FrameLayout(this);
-        wxRingV = new RingView(this);
-        ringBox.addView(wxRingV, new FrameLayout.LayoutParams(ring, ring, Gravity.CENTER));
-        wxCardBig = new TextView(this);
-        wxCardBig.setText("...");
-        wxCardBig.setTextColor(Color.WHITE);
-        wxCardBig.setTextSize(hsp(size == 0 ? 20 : 26));
-        wxCardBig.setTypeface(wxCardBig.getTypeface(), android.graphics.Typeface.BOLD);
-        wxCardBig.setShadowLayer(8, 0, 2, Color.BLACK);
-        wxCardBig.setGravity(Gravity.CENTER);
-        ringBox.addView(wxCardBig, new FrameLayout.LayoutParams(-1, -1));
-        body.addView(ringBox, new LinearLayout.LayoutParams(ring, ring));
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
-        tlp.leftMargin = hdp(12);
-        texts.setLayoutParams(tlp);
-        TextView cap = new TextView(this);
-        wxCapTv = cap;
-        cap.setText(t("weather"));
-        // v3.51: "WEATHER - KITCHENER" wrapped to two lines in English.
-        cap.setSingleLine(true);
-        cap.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        cap.setTextColor(Color.rgb(232, 200, 116));
-        cap.setTextSize(hsp(13));
-        cap.setShadowLayer(6, 0, 2, Color.BLACK);
-        texts.addView(cap);
-        wxCardSub = new TextView(this);
-        wxCardSub.setTextColor(Color.rgb(225, 225, 230));
-        wxCardSub.setTextSize(hsp(15));
-        wxCardSub.setShadowLayer(6, 0, 2, Color.BLACK);
-        texts.addView(wxCardSub);
-        wxCardDays = new TextView(this);
-        wxCardDays.setTextColor(Color.rgb(190, 215, 245));
-        wxCardDays.setTextSize(hsp(14));
-        wxCardDays.setShadowLayer(6, 0, 2, Color.BLACK);
-        LinearLayout.LayoutParams dlp2 = new LinearLayout.LayoutParams(-2, -2);
-        dlp2.topMargin = hdp(4);
-        texts.addView(wxCardDays, dlp2);
-        wxCardMeta = new TextView(this);
-        wxCardMeta.setTextColor(Color.rgb(190, 215, 245));
-        wxCardMeta.setTextSize(hsp(12));
-        wxCardMeta.setShadowLayer(6, 0, 2, Color.BLACK);
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-2, -2);
-        mlp.topMargin = hdp(6);
-        texts.addView(wxCardMeta, mlp);
-        // v3.51: start from the last fetched values, not "..." -- the home row
-        // is rebuilt when he comes back home, and the fetch only runs every
-        // 30 min, so a fresh card would sit empty until then.
-        if (lastWxOk) {
-            wxCardBig.setText(lastTemp + "\u00B0");
-            wxCardSub.setText(lastWxLab);
-            wxCardDays.setText("H " + lastWxHi + "\u00B0   L " + lastWxLo + "\u00B0");
-            wxCardMeta.setText(lastWxMeta);
-            wxRingV.setRing(Logic.wxRingColorFor(lastTemp, accent), Logic.wxRingFrac(lastTemp));
-        }
-        body.addView(texts);
-        card.addView(body, new FrameLayout.LayoutParams(-1, -1));
-        // v3.50: the condition icon stays off Small -- at 260dp it sat on top
-        // of the "METEO - KITCHENER" cap (his photo). The condition is already
-        // written out as text ("Fog"), so Small loses nothing.
-        if (size != 0) {
-            wxIconIv = new ImageView(this);
-            wxIconIv.setImageResource(R.drawable.wx_ic_sun);
-            FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(hdp(34), hdp(34),
-                Gravity.TOP | Gravity.RIGHT);
-            ilp.topMargin = hdp(10); ilp.rightMargin = hdp(10);
-            card.addView(wxIconIv, ilp);
-        } else { wxIconIv = null; }
-        card.setContentDescription(Weather.city(this) + " weather forecast");
-        focusable(card);
-        card.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { cycleWidgetSizeFor("weather"); return true; } });
-        card.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                try {
-                    Intent i = new Intent();
-                    i.setClassName("com.bacem.launcher", "com.bacem.launcher.WeatherActivity");
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(i);
-                } catch (Exception e) { fetchWeather(); }
-            }
-        });
-        int wh = Logic.widgetHeight(size);
-        int ww = size == 0 ? 260 : size == 2 ? 360 : 320;
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(hdp(ww), hdp(wh));
-        lp.rightMargin = hdp(12);
-        card.setLayoutParams(lp);
-        return card;
-    }
 
     // Widget card base: flat translucent dark glass, rounded corners (v3.21:
     // the photo inside is gone -- the wallpaper shows through).
@@ -3189,45 +3081,6 @@ public class MainActivity extends Activity {
             sunLineTv.setText("");
     }
 
-    View sunCard(int size) {
-        FrameLayout card = photoCard(size == 0 ? 150 : size == 2 ? 210 : 180, Logic.widgetHeight(size), 12);
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(hdp(14), hdp(10), hdp(12), hdp(8));
-        sunCapTv = cardCap(t("sun"), Color.rgb(232, 200, 116));
-        texts.addView(sunCapTv);
-        sunRiseTv = cardLine(14, Color.WHITE);
-        sunRiseTv.setText("Sunrise  --");
-        texts.addView(iconLine(R.drawable.wx_ic_sun, sunRiseTv));
-        sunSetTv = cardLine(14, Color.WHITE);
-        sunSetTv.setText("Sunset  --");
-        texts.addView(iconLine(R.drawable.wx_ic_moon, sunSetTv));
-        sunLenTv = cardLine(12, Color.rgb(225, 232, 240));
-        sunLenTv.setText("");
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-2, -2);
-        llp.topMargin = hdp(9);
-        texts.addView(sunLenTv, llp);
-        // v3.51: start from the last fetched values (see weatherCard).
-        if (lastSunrise.length() > 0) sunRiseTv.setText(lastSunrise);
-        if (lastSunset.length() > 0) sunSetTv.setText(lastSunset);
-        if (lastSunLen.length() > 0) sunLenTv.setText(lastSunLen);
-        card.addView(texts, new FrameLayout.LayoutParams(-1, -1));
-        card.setContentDescription("Sun - sunrise and sunset");
-        card.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-        focusable(card);
-        card.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { cycleWidgetSizeFor("sun"); return true; } });
-        card.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                try {
-                    Intent i = new Intent();
-                    i.setClassName("com.bacem.launcher", "com.bacem.launcher.WeatherActivity");
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(i);
-                } catch (Exception e) { fetchWeather(); }
-            }
-        });
-        return card;
-    }
 
     // ---------- Matches today widget (his ask 2026-11-30) ----------
     // Card like his photo: stadium background, "Matches today", the next
@@ -4386,14 +4239,6 @@ public class MainActivity extends Activity {
     }
 
     // v4.53: picture for each calendar day, by activity.
-    int calendarPicRes(int dow) {
-        if (dow == 2) return R.drawable.cal_swim;
-        if (dow == 3 || dow == 4) return R.drawable.cal_teacher;
-        if (dow == 5) return R.drawable.cal_art;
-        if (dow == 6) return R.drawable.cal_pizza;
-        if (dow == 7) return R.drawable.cal_family;
-        return R.drawable.cal_popsicle; // Sunday
-    }
 
     // v1.1: Retro Games panel. The game stick is on the TV's HDMI port, not
     // on the box, so Cemba cannot switch the TV input itself and cannot
@@ -4604,10 +4449,6 @@ public class MainActivity extends Activity {
         return cell;
     }
 
-    boolean isPkgInstalled(String pkg) {
-        try { getPackageManager().getPackageInfo(pkg, 0); return true; }
-        catch (Exception e) { return false; }
-    }
 
     void openKidsGame(String gname, String gpkg) {
         try {
@@ -6067,10 +5908,10 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 final java.util.List<String[]> items = new java.util.ArrayList<String[]>();
-                fetchFeed(items, "https://www.cbc.ca/webfeed/rss/rss-topstories", "CBC NEWS", 3);
-                fetchFeed(items, "https://ici.radio-canada.ca/rss/4159", "RADIO-CANADA", 3);
-                fetchFeed(items, "https://www.mosaiquefm.net/fr/rss", "MOSAIQUE FM", 3);
-                fetchFeed(items, "https://www.mosaiquefm.net/rss", "MOSAIQUE FM (AR)", 3);
+                fetchFeed(items, "https://www.cbc.ca/webfeed/rss/rss-topstories", "CBC NEWS", 5);
+                fetchFeed(items, "https://ici.radio-canada.ca/rss/4159", "RADIO-CANADA", 5);
+                fetchFeed(items, "https://www.mosaiquefm.net/fr/rss", "MOSAIQUE FM", 5);
+                fetchFeed(items, "https://www.mosaiquefm.net/rss", "MOSAIQUE FM", 5);
                 java.util.Collections.sort(items, new java.util.Comparator<String[]>() {
                     @Override public int compare(String[] a, String[] b) {
                         return Long.compare(newsMs(b), newsMs(a));
@@ -6089,10 +5930,26 @@ public class MainActivity extends Activity {
                             return;
                         }
                         long now = System.currentTimeMillis();
-                        for (String[] it : items) {
-                            long ms = newsMs(it);
-                            String age = ms > 0 ? Logic.newsAge(ms, now) : "";
-                            newsRow.addView(newsTile(it[0], it[1], age, it[2], it.length > 4 ? it[4] : null));
+                        // 243: one row per source, clear heading.
+                        for (String srcName : new String[]{"MOSAIQUE FM", "CBC NEWS", "RADIO-CANADA"}) {
+                            LinearLayout row = newRow();
+                            int n = 0;
+                            for (String[] it : items) {
+                                if (!srcName.equals(it[0]) || n >= 8) continue;
+                                long ms = newsMs(it);
+                                String age = ms > 0 ? Logic.newsAge(ms, now) : "";
+                                row.addView(newsTile(it[0], it[1], age, it[2], it.length > 4 ? it[4] : null));
+                                n++;
+                            }
+                            if (n == 0) continue;
+                            TextView h = new TextView(MainActivity.this);
+                            h.setText(srcName);
+                            h.setTextColor(Color.WHITE);
+                            h.setTextSize(18);
+                            h.setTypeface(h.getTypeface(), android.graphics.Typeface.BOLD);
+                            h.setPadding(0, dp(14), 0, dp(8));
+                            newsRow.addView(h);
+                            newsRow.addView(scrollOf(row));
                         }
                     }
                 });
@@ -7668,6 +7525,55 @@ public class MainActivity extends Activity {
 
     /** The row, rebuilt from the TMDB titles (first) plus the Netfly
      *  Arabic titles (filling up to 30). */
+    // 243: Arabic IMDb-style card (his ask): picture background,
+    // rating + year, small description. No click -- clicking took
+    // him to the wrong YouTube channel, so the card is view-only.
+    View arabicTile(Tmdb.Title t) {
+        FrameLayout card = new FrameLayout(this);
+        card.setBackground(tileBg());
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        card.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+        Img.load(this, iv, t.backdrop != null && t.backdrop.length() > 0 ? t.backdrop : t.poster);
+        View scrim = new View(this);
+        scrim.setBackgroundColor(0x99000000);
+        card.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(dp(14), dp(10), dp(14), dp(10));
+        TextView r = new TextView(this);
+        String year = t.date != null && t.date.length() >= 4 ? t.date.substring(0, 4) : "";
+        r.setText((t.rating > 0 ? "\u2605 " + String.format(java.util.Locale.US, "%.1f", t.rating) + "  " : "") + year + (t.isSeries() ? "  Series" : "  Movie"));
+        r.setTextColor(Color.rgb(245, 197, 24)); // IMDb yellow
+        r.setTextSize(14);
+        r.setTypeface(r.getTypeface(), android.graphics.Typeface.BOLD);
+        texts.addView(r);
+        TextView title = new TextView(this);
+        title.setText(t.title);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(18);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        texts.addView(title);
+        if (t.overview != null && t.overview.length() > 0) {
+            TextView d = new TextView(this);
+            d.setText(t.overview);
+            d.setTextColor(Color.rgb(210, 215, 225));
+            d.setTextSize(12);
+            d.setMaxLines(3);
+            d.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            texts.addView(d);
+        }
+        card.addView(texts, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(340), dp(200));
+        lp.rightMargin = dp(14);
+        card.setLayoutParams(lp);
+        card.setContentDescription(t.title);
+        focusable(card);
+        return card;
+    }
+
     void renderArabicRow(java.util.List<Tmdb.Title> tmdb, java.util.List<WatchItem> netfly) {
         if (arabicRow == null) return;
         arabicRow.removeAllViews();
@@ -7684,7 +7590,7 @@ public class MainActivity extends Activity {
                 wi.tmdbId = t.id;
                 wi.tmdbMedia = t.mediaType;
                 wi.pkg = "";
-                View v = pickTile(wi, true);
+                View v = arabicTile(t);
                 Integer upId = watchChipIds.get("arabic");
                 if (upId != null) v.setNextFocusUpId(upId);
                 arabicRow.addView(v);

@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 242)**
+Current version: **1.2 (code 243)**
 
 ## Install
 
@@ -46,6 +46,16 @@ built-in player.
 
 ## Version history
 
+- **1.2 (code 243)** — Dead-code cleanup (Ponytail audit,
+  ~165 lines). Live TV: groups start closed (sub-list opens on
+  click), order All channels > Favorites > Podcasts > rest;
+  Favorites added (hold OK on a channel); "News — free" is now
+  "News"; beIN Sports 2–9 + Arryadia added. Radio: new Quran
+  category (Mishary, Abdulbasit, Sudais, Kuwait, Nablus,
+  Zitouna); IFM stream verified back. Watching News grouped
+  by source (Mosaique / CBC / Radio-Canada). Watching Arabic:
+  IMDb-style cards (picture, ★ rating, year, description),
+  no click. Downloader code **2395322** installs latest 1.2.
 - **1.2 (code 242)** — Kids apps choice wins over the Family
   hide: apps added in Settings > Kids apps (YouTube, Cartoony)
   now appear in the Kids profile even if hidden in Family.
