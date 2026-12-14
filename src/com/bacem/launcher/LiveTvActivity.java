@@ -253,6 +253,9 @@ public class LiveTvActivity extends Activity {
     // carries it as a fallback (Ch.alt); the player tries it when the
     // main link fails before giving up.
     static final Ch[] RADIO_TN = {
+        new Ch("IFM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
+        new Ch("Diwan FM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
+        new Ch("Mosaique FM Studio", "Tunisia - studio TV", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
         new Ch("Diwan FM", "Tunisia - news & talk - Sfax", "https://streaming.diwanfm.net/stream", 0xFF1565C0, 0, "DM", 7),
         new Ch("Mosaique FM", "Tunisia - music & talk", "https://radio.mosaiquefm.net/mosalive", 0xFFEF6C00, 0, "MF", 7).alt("http://radio.mosaiquefm.net:8000/mosalive"),
         new Ch("Mosaique FM Tarab", "Tunisia - tarab music", "https://radio.mosaiquefm.net/mosatarab", 0xFFAD1457, 0, "MT", 7).alt("http://radio.mosaiquefm.net:8000/mosatarab"),
@@ -312,11 +315,8 @@ public class LiveTvActivity extends Activity {
     // YouTube live streams (kind 0, Cobalt); Mosaique FM is the studio
     // cam HLS (kind 1). They stay in AR_GEN too (the Arabic TV list)
     // and live here as the "Live radio streaming" radio sub-category.
-    static final Ch[] RADIO_LIVE = {
-        new Ch("IFM", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
-        new Ch("Diwan FM Live", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
-        new Ch("Mosaique FM", "Tunisia - radio studio TV - free", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
-    };
+    // 247: live studio streams merged into Tunisian (his ask) --
+    // IFM/Diwan keep the YouTube logo, Mosaique is studio TV.
     // v1.1: YouTube podcasts (his ask 2026-11-29). Kind 8: tapping a
     // podcast opens its YouTube channel in Cobalt (Family) so he picks
     // an episode there -- podcasts are series, not a single live
@@ -611,9 +611,9 @@ public class LiveTvActivity extends Activity {
     // buildChannels). Only used by the old in-guide Radio category;
     // radio mode uses the sidebar instead, so radioSub stays -1 there.
     int radioSub = -1;
-    static final String[] RADIO_SUBS = { "Live radio streaming", "Tunisian", "Arabic", "World", "Canadian", "French", "USA", "Quran" };
-    static final int[] RADIO_SUB_COLORS = { 0xFFE62832, 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00, 0xFF2E7D32 };
-    static final String[] RADIO_SUB_INITS = { "LIVE", "TN", "AR", "W", "CA", "FR", "US", "QR" };
+    static final String[] RADIO_SUBS = { "Tunisian", "Arabic", "World", "Canadian", "French", "USA", "Quran" };
+    static final int[] RADIO_SUB_COLORS = { 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00, 0xFF2E7D32 };
+    static final String[] RADIO_SUB_INITS = { "TN", "AR", "W", "CA", "FR", "US", "QR" };
     // v1.1: one view per VISIBLE sidebar row (not per CATS entry --
     // the sidebar is grouped now). Rebuilt by buildCats() whenever
     // a group expands or collapses.
@@ -872,14 +872,13 @@ public class LiveTvActivity extends Activity {
      *  RADIO_SUBS. Pure lookup, no UI. */
     static Ch[] radioSubStations(int sub) {
         switch (sub) {
-            case 0: return RADIO_LIVE;
-            case 1: return RADIO_TN;
-            case 2: return RADIO_AR;
-            case 3: return RADIO_WORLD;
-            case 4: return RADIO_CA;
-            case 5: return RADIO_FR;
-            case 6: return RADIO_US;
-            case 7: return RADIO_QURAN;
+            case 0: return RADIO_TN;
+            case 1: return RADIO_AR;
+            case 2: return RADIO_WORLD;
+            case 3: return RADIO_CA;
+            case 4: return RADIO_FR;
+            case 5: return RADIO_US;
+            case 6: return RADIO_QURAN;
             default: return RADIO_TN;
         }
     }
