@@ -591,7 +591,7 @@ public class LiveTvActivity extends Activity {
     TextView topTitle, topSub, footCount, searchPill;
     String searchQuery = null;
     ArrayList<Ch> shown = new ArrayList<Ch>();
-    int cat = 0, chSel = 0, col = 1; // col 0 = categories, 1 = grid
+    int cat = 0, chSel = 0, col = 0; // col 0 = categories, 1 = grid; 245: focus starts on the list, not first channel (his ask)
     // v1.1: grouped sidebar -- rowSel is the index into the VISIBLE
     // rows list (see visibleRows()); cat is still the CATS index the
     // selected row maps to, so buildChannels() is unchanged in shape.
