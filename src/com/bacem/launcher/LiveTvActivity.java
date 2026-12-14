@@ -599,6 +599,9 @@ public class LiveTvActivity extends Activity {
     // show the sub-lists open). radioMode = the Radio tab: the sidebar
     // is the 7 radio sub-categories and the grid is their stations.
     int rowSel = 0;
+    final android.os.Handler okHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    boolean favHeld = false;
+    final Runnable favHold = () -> { favHeld = true; toggleFav(); };
     boolean[] expanded = { false, false, false, false, false, false }; // 243: groups start closed, sub-list opens on click (his ask)
     boolean radioMode = false;
     ArrayList<Row> visibleRows = new ArrayList<Row>();
@@ -1295,11 +1298,21 @@ public class LiveTvActivity extends Activity {
         // remote's Search key opens it too. Key repeats are ignored so
         // holding OK does not fold/unfold over and over.
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            // 246 fix: 243 played on the first press, so holding OK
+            // never reached the favorite toggle (his report). In the
+            // grid, OK now waits: release = play, hold = favorite.
+            if (col == 1 && !radioMode) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                    favHeld = false;
+                    okHandler.postDelayed(favHold, 650);
+                } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                    okHandler.removeCallbacks(favHold);
+                    if (!favHeld) playSelected();
+                }
+                return true;
+            }
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
                 return onKeyDown(code, e);
-            // 243: hold OK on a channel = favorite toggle.
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1 && col == 1 && !radioMode)
-                toggleFav();
             return true;
         }
         if (e.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_SEARCH) {
