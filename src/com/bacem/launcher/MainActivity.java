@@ -7442,6 +7442,11 @@ public class MainActivity extends Activity {
     // them as real cards -- tap one and it plays in Netfly. No
     // bare app-launcher card: he does not want a card that just
     // opens an app.
+    static int pickRank(String pkg) {
+        return ("xyz.netfly".equals(pkg) || "org.drive_hunter".equals(pkg)
+            || "com.community.mbox.tv".equals(pkg)) ? 0 : 1;
+    }
+
     boolean isNetflyPkg(String pkg) {
         return "xyz.netfly".equals(pkg) || "org.drive_hunter".equals(pkg);
     }
@@ -7579,6 +7584,21 @@ public class MainActivity extends Activity {
         if (arabicRow == null) return;
         arabicRow.removeAllViews();
         int added = 0;
+        if (netfly != null) {
+            java.util.Set<String> seen = new java.util.HashSet<String>();
+            for (final WatchItem wi : netfly) {
+                if (added >= 30) break;
+                if (!isNetflyPkg(wi.pkg)) continue;
+                if (!isArabicWatch(wi)) continue;
+                if (!hasArt(wi)) continue;
+                if (!seen.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
+                View v = pickTile(wi, true);
+                Integer upId = watchChipIds.get("arabic");
+                if (upId != null) v.setNextFocusUpId(upId);
+                arabicRow.addView(v);
+                added++;
+            }
+        }
         if (tmdb != null) {
             for (final Tmdb.Title t : tmdb) {
                 if (added >= 30) break;
@@ -7592,21 +7612,15 @@ public class MainActivity extends Activity {
                 wi.tmdbMedia = t.mediaType;
                 wi.pkg = "";
                 View v = arabicTile(t);
-                Integer upId = watchChipIds.get("arabic");
-                if (upId != null) v.setNextFocusUpId(upId);
-                arabicRow.addView(v);
-                added++;
-            }
-        }
-        if (netfly != null) {
-            java.util.Set<String> seen = new java.util.HashSet<String>();
-            for (final WatchItem wi : netfly) {
-                if (added >= 30) break;
-                if (!isNetflyPkg(wi.pkg)) continue;
-                if (!isArabicWatch(wi)) continue;
-                if (!hasArt(wi)) continue;
-                if (!seen.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
-                View v = pickTile(wi, true);
+                // 249: click opens Netfly (his choice) -- search the
+                // title there; Cobalt search went to wrong channels.
+                v.setOnClickListener(x -> {
+                    for (String pk : new String[]{"xyz.netfly", "org.drive_hunter", "com.community.mbox.tv"}) {
+                        Intent li = getPackageManager().getLaunchIntentForPackage(pk);
+                        if (li != null) { startActivity(li); return; }
+                    }
+                    toast("Netfly not installed");
+                });
                 Integer upId = watchChipIds.get("arabic");
                 if (upId != null) v.setNextFocusUpId(upId);
                 arabicRow.addView(v);
@@ -7681,7 +7695,9 @@ public class MainActivity extends Activity {
                 // v4.05: Netfly now ships as org.drive_hunter (verified
                 // from the v3.0.3 and v3.0.5 APKs) as well as the older
                 // xyz.netfly, so both packages are allowed.
-                if (!"com.tubitv".equals(pk) && !"tv.pluto.android".equals(pk) && !"xyz.netfly".equals(pk) && !"org.drive_hunter".equals(pk)) continue;
+                // 249: MovieBox allowed too (was excluded -- his ask
+                // to use more Netfly/MovieBox in Watching).
+                if (!"com.tubitv".equals(pk) && !"tv.pluto.android".equals(pk) && !"xyz.netfly".equals(pk) && !"org.drive_hunter".equals(pk) && !"com.community.mbox.tv".equals(pk)) continue;
                 movies.add(wi);
             }
             if (movies.isEmpty()) {
@@ -7701,12 +7717,15 @@ public class MainActivity extends Activity {
                 // Refresh them in the background when stale, without
                 // touching the provider cards on screen.
                 refreshTubiKidsSetsIfStale();
+                // 249: Netfly + MovieBox first, Tubi/Pluto after.
+                java.util.Collections.sort(movies, (a, b) -> Integer.compare(pickRank(a.pkg), pickRank(b.pkg)));
                 List<WatchItem> shown = new ArrayList<WatchItem>();
                 java.util.Map<String, Integer> perSrc = new java.util.HashMap<String, Integer>();
                 for (WatchItem wi : movies) {
                     String k = wi.pkg == null ? "" : wi.pkg;
                     Integer n = perSrc.get(k);
-                    if (n != null && n.intValue() >= 3) continue;
+                    int cap = pickRank(k) == 0 ? 12 : 3;
+                    if (n != null && n.intValue() >= cap) continue;
                     perSrc.put(k, n == null ? 1 : n.intValue() + 1);
                     shown.add(wi);
                     if (shown.size() >= 30) break;
@@ -7735,7 +7754,7 @@ public class MainActivity extends Activity {
                     for (final WatchItem wi : picksKids) {
                         if (!hasArt(wi)) continue;
                         String pk = wi.pkg;
-                        if (!"com.tubitv".equals(pk) && !"tv.pluto.android".equals(pk) && !"xyz.netfly".equals(pk) && !"org.drive_hunter".equals(pk)) continue;
+                        if (!"com.tubitv".equals(pk) && !"tv.pluto.android".equals(pk) && !"xyz.netfly".equals(pk) && !"org.drive_hunter".equals(pk) && !"com.community.mbox.tv".equals(pk)) continue;
                         String k = pk == null ? "" : pk;
                         Integer n = perSrcK.get(k);
                         if (n != null && n.intValue() >= 3) continue;

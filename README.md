@@ -46,8 +46,11 @@ built-in player.
 
 ## Version history
 
-- **1.2 (code 249)** — IFM Live, Diwan FM Live and Mosaique FM
-  Studio moved to the end of the Tunisian radio list.
+- **1.2 (code 249)** — Mosaique FM Studio, IFM Live, Diwan FM
+  Live last in Tunisian radio. Watching: Top picks uses more
+  Netfly + MovieBox (MovieBox was excluded), Arabic tab shows
+  Netfly Arabic-script cards first then TMDB Arabic, TMDB card
+  click opens Netfly.
 
 - **1.2 (code 248)** — Radio sidebar fixed: "Live radio
   streaming" removed there too (247 shifted every row by one).
