@@ -7454,8 +7454,9 @@ public class MainActivity extends Activity {
                 if (c >= 0x0600 && c <= 0x06FF) return true;
             }
         }
-        String g = (wi.genre == null ? "" : wi.genre) + " " + (wi.desc == null ? "" : wi.desc);
-        return g.toLowerCase(java.util.Locale.US).contains("arab");
+        // 249: Arabic-script titles only (his ask) -- genre/desc
+        // mentioning "arab" let Turkish titles into the Arabic tab.
+        return false;
     }
 
     // v1.1 (2026-11-30, his ask): the Arabic tab proposes Arabic movies
