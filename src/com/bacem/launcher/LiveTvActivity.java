@@ -252,7 +252,6 @@ public class LiveTvActivity extends Activity {
     // carries it as a fallback (Ch.alt); the player tries it when the
     // main link fails before giving up.
     static final Ch[] RADIO_TN = {
-        new Ch("Diwan FM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
         new Ch("Diwan FM", "Tunisia - news & talk - Sfax", "https://streaming.diwanfm.net/stream", 0xFF1565C0, 0, "DM", 7),
         new Ch("Mosaique FM", "Tunisia - music & talk", "https://radio.mosaiquefm.net/mosalive", 0xFFEF6C00, 0, "MF", 7).alt("http://radio.mosaiquefm.net:8000/mosalive"),
         new Ch("Mosaique FM Tarab", "Tunisia - tarab music", "https://radio.mosaiquefm.net/mosatarab", 0xFFAD1457, 0, "MT", 7).alt("http://radio.mosaiquefm.net:8000/mosatarab"),
@@ -268,9 +267,10 @@ public class LiveTvActivity extends Activity {
         new Ch("Radio Misk", "Tunisia - music", "https://live.misk.art/stream", 0xFFC62828, 0, "MK", 7),
         new Ch("Sabra FM", "Tunisia - music & talk", "https://manager5.streamradio.fr:1905/stream", 0xFFEF6C00, 0, "SB", 7),
         new Ch("IFM", "Tunisia - talk & humour - 100.6 FM", "https://live.ifm.tn/radio/8000/ifmlive", 0xFFC62828, 0, "IFM", 7),
-        new Ch("IFM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
-        new Ch("Diwan FM Live", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
         new Ch("Mosaique FM Studio", "Tunisia - studio TV", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
+        new Ch("IFM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
+        new Ch("Diwan FM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
+        new Ch("Diwan FM Live", "Tunisia - radio studio TV - free", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
     };
     static final Ch[] RADIO_AR = {
         new Ch("Rotana FM", "Arabic - music - Saudi", "http://philae.shoutca.st:8250/stream", 0xFFC62828, 0, "RF", 7),
