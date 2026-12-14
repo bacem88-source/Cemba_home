@@ -1348,6 +1348,11 @@ public class MainActivity extends Activity {
         // v3.50 Watching tab + Settings panel: created here so the content rows
         // below can be parented into the Watching sections.
         watchPanel = makePanel(t("watching"));
+        // 249: background back in Watching (his ask) -- transparent
+        // panel so the theme/wallpaper picture shows behind cards.
+        watchPanel.setBackgroundColor(0x66000000);
+        if (watchPanel.getParent() instanceof View)
+            ((View) watchPanel.getParent()).setBackgroundColor(0x66000000);
         buildWatchSections();
         settingsPanel = makePanel("Settings");
         appsPanel = makePanel(t("apps"));
@@ -7586,9 +7591,13 @@ public class MainActivity extends Activity {
         int added = 0;
         if (netfly != null) {
             java.util.Set<String> seen = new java.util.HashSet<String>();
-            for (final WatchItem wi : netfly) {
+            // 249: Netfly Arabic first (looks better, his words),
+            // MovieBox Arabic after -- two passes over the feed.
+            java.util.List<WatchItem> ordered = new ArrayList<WatchItem>();
+            for (WatchItem wi : netfly) if (isNetflyPkg(wi.pkg)) ordered.add(wi);
+            for (WatchItem wi : netfly) if ("com.community.mbox.tv".equals(wi.pkg)) ordered.add(wi);
+            for (final WatchItem wi : ordered) {
                 if (added >= 30) break;
-                if (!isNetflyPkg(wi.pkg)) continue;
                 if (!isArabicWatch(wi)) continue;
                 if (!hasArt(wi)) continue;
                 if (!seen.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
