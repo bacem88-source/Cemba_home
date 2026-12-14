@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 248)**
+Current version: **1.2 (code 249)**
 
 ## Install
 
@@ -45,6 +45,9 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 249)** — IFM Live, Diwan FM Live and Mosaique FM
+  Studio moved to the end of the Tunisian radio list.
 
 - **1.2 (code 248)** — Radio sidebar fixed: "Live radio
   streaming" removed there too (247 shifted every row by one).
