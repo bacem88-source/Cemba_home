@@ -1425,11 +1425,10 @@ public class MainActivity extends Activity {
         // nothing with the TV home, so it cannot show titles; it comes
         // back as real Live / Movies / Series shortcuts once the
         // activity list is known (dumpsys, pending his output).
+        // 252: Arabic tab removed -- row kept off-screen so the
+        // harvest code paths stay harmless.
         arabicLabel = label(t("arabic"));
-        watchSecs.get("arabic").addView(arabicLabel);
         arabicRow = newRow();
-        watchSecs.get("arabic").addView(scrollOf(arabicRow));
-        refreshArabicRow(null);
 
         // v3.50: the old Shortcuts bar lives under Settings now; the row stays
         // only as the Kids-mode grown-ups exit (empty in normal mode).
@@ -3905,8 +3904,8 @@ public class MainActivity extends Activity {
         // v4.18: Continue watching Kids sits right after Continue
         // watching Family (his ask) -- order is now picks, family,
         // kids, music, news.
-        String[] keys = {"picks", "watch", "kids", "music", "news", "arabic"};
-        String[] labels = {t("top_picks"), t("continue_watching"), t("kids"), t("music"), t("news"), t("arabic")};
+        String[] keys = {"picks", "watch", "kids", "music", "news"}; // 252: Arabic tab removed (his ask)
+        String[] labels = {t("top_picks"), t("continue_watching"), t("kids"), t("music"), t("news")};
         watchChipsRow = newRow();
         for (int i = 0; i < keys.length; i++) {
             final String k = keys[i];
@@ -7717,7 +7716,9 @@ public class MainActivity extends Activity {
                 // xyz.netfly, so both packages are allowed.
                 // 249: MovieBox allowed too (was excluded -- his ask
                 // to use more Netfly/MovieBox in Watching).
-                if (!"com.tubitv".equals(pk) && !"tv.pluto.android".equals(pk) && !"xyz.netfly".equals(pk) && !"org.drive_hunter".equals(pk) && !"com.community.mbox.tv".equals(pk)) continue;
+                // 252: Top picks from all apps (his ask), Netfly/
+                // MovieBox still first via pickRank sort below.
+                if (pk == null || pk.length() == 0) continue;
                 movies.add(wi);
             }
             if (movies.isEmpty()) {
@@ -7774,7 +7775,7 @@ public class MainActivity extends Activity {
                     for (final WatchItem wi : picksKids) {
                         if (!hasArt(wi)) continue;
                         String pk = wi.pkg;
-                        if (!"com.tubitv".equals(pk) && !"tv.pluto.android".equals(pk) && !"xyz.netfly".equals(pk) && !"org.drive_hunter".equals(pk) && !"com.community.mbox.tv".equals(pk)) continue;
+                        if (pk == null || pk.length() == 0) continue;
                         String k = pk == null ? "" : pk;
                         Integer n = perSrcK.get(k);
                         if (n != null && n.intValue() >= 3) continue;

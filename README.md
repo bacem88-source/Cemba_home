@@ -49,6 +49,8 @@ built-in player.
 - **1.2 (code 252)** — Watching background picture back (lighter
   veil, wallpaper refreshed on open). Continue watching lists
   YouTube videos opened from Cemba one by one, newest first.
+  Arabic tab removed; Top picks now from all apps, Netfly and
+  MovieBox first.
 
 - **1.2 (code 251)** — Continue watching: YouTube history videos
   one by one, in order, none collapsed, up to 50.
