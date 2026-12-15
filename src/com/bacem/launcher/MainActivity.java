@@ -1032,7 +1032,7 @@ public class MainActivity extends Activity {
         root.addView(pickBg, new FrameLayout.LayoutParams(-1, -1));
         View scrim = new View(this);
         GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] { 0x26000000, 0x00000000, 0x66000000 } // 253 brighter background);
+            new int[] { 0x26000000, 0x00000000, 0x66000000 }); // 253 brighter background
         scrim.setBackground(sg);
         root.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
         setBaseWallpaper();
