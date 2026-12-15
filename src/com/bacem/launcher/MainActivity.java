@@ -8585,31 +8585,7 @@ public class MainActivity extends Activity {
     // Kids row (his choice, 2026-10-22): the kids profile's history is sealed inside
     // Google's profiles and can never feed a launcher, so the row leads with Cobalt
     // cards into the kids side; store items an app tags as kids still append after.
-    // 254: KidsTube -- Jannah's own Cobalt copy (.ab) in Kids.
-    // Not installed: open Downloader straight on the Cobalt code.
-    void openKidsTube() {
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/tv"));
-            i.setComponent(new android.content.ComponentName("io.gh.reisxd.tizentube.cobalt.ab", "dev.cobalt.app.MainActivity"));
-            i.putExtra("url", "https://www.youtube.com/tv");
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-            return;
-        } catch (Exception e) { /* not installed */ }
-        try {
-            Intent d = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://aftv.news/6366500"));
-            d.setPackage("com.esaba.downloader");
-            d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(d);
-            toast("Install KidsTube, then sign in with Jannah account");
-        } catch (Exception e) {
-            toast("KidsTube not installed - Downloader code 6366500");
-        }
-    }
-
     void addKidsCards() {
-        kidsRow.addView(staticCard("KidsTube", "Jannah YouTube", "KIDS", 0xFFC62828, R.drawable.tile_kids, new Runnable() {
-            @Override public void run() { openKidsTube(); }}));
         // v4.13: the "YouTube Kids" card is gone (his ask -- its KIDS tag
         // overlapped the subtitle). Kids Songs, Cartoons and Learn & Play stay.
         kidsRow.addView(staticCard("Kids Songs", "Sing-along favourites", "SING", 0xFF6A1B9A, R.drawable.tile_kids, new Runnable() {
