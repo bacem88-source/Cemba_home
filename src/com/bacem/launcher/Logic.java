@@ -541,10 +541,9 @@ public class Logic {
      * same poster art is one card (Tubi publishes the same show three times with
      * blank art). Distinct posters survive, so real episodes are kept. */
     public static String watchDedupeKey(String title, String pkg, String poster) {
-        String t = title == null ? "" : title.trim().toLowerCase(java.util.Locale.US);
-        String p = pkg == null ? "" : pkg;
-        String a = poster == null ? "" : poster;
-        return t + "|" + p + "|" + a;
+        // 253: title only -- same show from recorded opens + provider
+        // (Sakrat Al Hob twice, his photo) must collapse to one.
+        return title == null ? "" : title.trim().toLowerCase(java.util.Locale.US);
     }
 
     /** Junk Top picks: utility apps publishing status cards, not video

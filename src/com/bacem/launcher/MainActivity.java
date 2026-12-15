@@ -1032,7 +1032,7 @@ public class MainActivity extends Activity {
         root.addView(pickBg, new FrameLayout.LayoutParams(-1, -1));
         View scrim = new View(this);
         GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] { 0x40000000, 0x00000000, 0xB3000000 });
+            new int[] { 0x26000000, 0x00000000, 0x66000000 } // 253 brighter background);
         scrim.setBackground(sg);
         root.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
         setBaseWallpaper();
@@ -1362,9 +1362,9 @@ public class MainActivity extends Activity {
         watchPanel = makePanel(t("watching"));
         // 249: background back in Watching (his ask) -- transparent
         // panel so the theme/wallpaper picture shows behind cards.
-        watchPanel.setBackgroundColor(0x33000000);
+        watchPanel.setBackgroundColor(0x1A000000);
         if (watchPanel.getParent() instanceof View)
-            ((View) watchPanel.getParent()).setBackgroundColor(0x33000000);
+            ((View) watchPanel.getParent()).setBackgroundColor(0x1A000000);
         buildWatchSections();
         settingsPanel = makePanel("Settings");
         appsPanel = makePanel(t("apps"));
@@ -8727,20 +8727,21 @@ public class MainActivity extends Activity {
         // Cobalt stands in as well.
         // v4.23: the Family row ALWAYS starts with the YouTube history card
         // (he asked for it first), not only when no YouTube card is present.
-        watchRow.addView(staticCard("YouTube history", "Your profile, in Cobalt", "YOUTUBE", 0xFFC62828, R.drawable.tile_default, new Runnable() {
-            @Override public void run() { openCobaltUrl("https://www.youtube.com/feed/history"); }
-        }));
+        // 253: static YouTube history card removed (his ask) --
+        // recorded YouTube videos below take its place, one by one.
         // 252: YouTube videos opened from Cemba, one by one, newest first.
         java.util.Set<String> seenYt = new java.util.HashSet<String>();
+        java.util.Set<String> seenTitles = new java.util.HashSet<String>();
         for (WatchItem wi : loadRecent()) {
             if (!isYouTubeCard(wi)) continue;
+            seenTitles.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster));
             String vid = extractVideoId(wi.intentUri);
             if (vid != null && !seenYt.add(vid)) continue;
             if (!hasArt(wi) && vid != null) wi.poster = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg";
             watchRow.addView(watchTile(wi));
         }
         java.util.Map<String, Integer> perSrc = new java.util.HashMap<String, Integer>();
-        java.util.Set<String> seenWatch = new java.util.HashSet<String>();
+        java.util.Set<String> seenWatch = new java.util.HashSet<String>(seenTitles);
         for (final WatchItem wi : main) {
             // v3.28: Tubi publishes the same show three times with blank art --
             // identical cards collapse to one (distinct posters still survive).

@@ -245,8 +245,8 @@ public class LogicTest {
         Set<String> seenW = new HashSet<String>();
         seenW.add(Logic.watchDedupeKey("Masha and the Bear", "com.tubitv", null));
         eq("Same Tubi show with blank art dedupes", seenW.add(Logic.watchDedupeKey("Masha and the Bear", "com.tubitv", null)), false);
-        eq("Same show, different poster art survives", seenW.add(Logic.watchDedupeKey("Masha and the Bear", "com.tubitv", "http://x/ep2.jpg")), true);
-        eq("Same title, different app survives", seenW.add(Logic.watchDedupeKey("Masha and the Bear", "com.google.android.youtube.tv", null)), true);
+        eq("Same show, different poster art dedupes (253)", seenW.add(Logic.watchDedupeKey("Masha and the Bear", "com.tubitv", "http://x/ep2.jpg")), false);
+        eq("Same title, different app dedupes (253)", seenW.add(Logic.watchDedupeKey("Masha and the Bear", "com.google.android.youtube.tv", null)), false);
         eq("Title case does not split a duplicate", seenW.add(Logic.watchDedupeKey("MASHA AND THE BEAR", "com.tubitv", null)), false);
         eq("Send Files to TV card is junk", Logic.isJunkPick("com.yablio.sendfilestotv", "Transfer Service Active"), true);
         eq("Transfer Service Active title is junk from any app", Logic.isJunkPick("com.other", "Transfer Service Active"), true);

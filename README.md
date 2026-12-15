@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 252)**
+Current version: **1.2 (code 253)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 253)** — Continue watching duplicates collapsed by
+  title; static YouTube history card removed (recorded videos
+  one by one instead); brighter Watching background. Sunshine
+  and Peach themes completed to 4 pictures.
 
 - **1.2 (code 252)** — Watching background picture back (lighter
   veil, wallpaper refreshed on open). Continue watching lists
