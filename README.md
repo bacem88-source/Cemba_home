@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 253)**
+Current version: **1.2 (code 254)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 254)** — KidsTube card first in Kids Continue
+  watching: opens Jannah's own Cobalt copy; if not installed,
+  opens Downloader directly on the Cobalt download code.
+  Esperance theme completed to 4 pictures.
 
 - **1.2 (code 253)** — Continue watching duplicates collapsed by
   title; static YouTube history card removed (recorded videos
