@@ -8687,16 +8687,17 @@ public class MainActivity extends Activity {
         // v4.23: YouTube leads -- his YouTube history is the source he
         // asked the Family row to start from, so YouTube cards come
         // before other apps' cards (resume-first inside each group).
-        List<WatchItem> ytResume = new ArrayList<WatchItem>();
-        List<WatchItem> ytRest = new ArrayList<WatchItem>();
+        // 251: YouTube history one by one (his ask) -- YouTube videos
+        // keep their published order, no resume reshuffle.
+        List<WatchItem> ytAll = new ArrayList<WatchItem>();
         List<WatchItem> resume = new ArrayList<WatchItem>();
         List<WatchItem> rest = new ArrayList<WatchItem>();
         for (WatchItem w2 : main) {
-            boolean yt = "com.google.android.youtube.tv".equals(w2.pkg);
-            if (w2.pos > 0) { if (yt) ytResume.add(w2); else resume.add(w2); }
-            else { if (yt) ytRest.add(w2); else rest.add(w2); }
+            if ("com.google.android.youtube.tv".equals(w2.pkg)) ytAll.add(w2);
+            else if (w2.pos > 0) resume.add(w2);
+            else rest.add(w2);
         }
-        main.clear(); main.addAll(ytResume); main.addAll(ytRest); main.addAll(resume); main.addAll(rest);
+        main.clear(); main.addAll(ytAll); main.addAll(resume); main.addAll(rest);
         if (main.isEmpty()) {
             TextView t = new TextView(this);
             t.setText("Nothing here yet - watch something in any app and it will show up here.");
@@ -8717,7 +8718,9 @@ public class MainActivity extends Activity {
         for (final WatchItem wi : main) {
             // v3.28: Tubi publishes the same show three times with blank art --
             // identical cards collapse to one (distinct posters still survive).
-            if (!seenWatch.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
+            // 251: YouTube videos are never collapsed -- one by one.
+            if (!"com.google.android.youtube.tv".equals(wi.pkg)
+                && !seenWatch.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
             // One loud app (Tubi) flooded this row and buried his YouTube series:
             // cap each source so every app keeps a fair share of the row.
             String k = wi.pkg == null ? "" : wi.pkg;

@@ -945,7 +945,7 @@ public class Logic {
      *  show up in the row, while one loud app (Tubi) still cannot flood
      *  it and bury YouTube. */
     public static int watchCapFor(String pkg) {
-        if ("com.google.android.youtube.tv".equals(pkg)) return 20;
+        if ("com.google.android.youtube.tv".equals(pkg)) return 50; // 251: history one by one
         return 12;
     }
 
