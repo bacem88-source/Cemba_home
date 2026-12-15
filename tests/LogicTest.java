@@ -279,7 +279,7 @@ public class LogicTest {
         eq("beja is a hero theme", Logic.isHeroTheme("beja"), true);
         eq("nightmosque is not a hero theme", Logic.isHeroTheme("nightmosque"), false);
         eq("gold is not a hero theme", Logic.isHeroTheme("gold"), false);
-        eq("YouTube Continue watching cap is 20", Logic.watchCapFor("com.google.android.youtube.tv"), 20);
+        eq("YouTube Continue watching cap is 50", Logic.watchCapFor("com.google.android.youtube.tv"), 50);
         eq("Tubi Continue watching cap is 12", Logic.watchCapFor("com.tubitv"), 12);
         eq("Unknown app Continue watching cap is 12", Logic.watchCapFor(null), 12);
         eq("SmartTube candidates start with the current stable package", Logic.youtubeMusicPkgs()[0], "org.smarttube.stable");
