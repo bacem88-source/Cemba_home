@@ -1350,9 +1350,9 @@ public class MainActivity extends Activity {
         watchPanel = makePanel(t("watching"));
         // 249: background back in Watching (his ask) -- transparent
         // panel so the theme/wallpaper picture shows behind cards.
-        watchPanel.setBackgroundColor(0x66000000);
+        watchPanel.setBackgroundColor(0x33000000);
         if (watchPanel.getParent() instanceof View)
-            ((View) watchPanel.getParent()).setBackgroundColor(0x66000000);
+            ((View) watchPanel.getParent()).setBackgroundColor(0x33000000);
         buildWatchSections();
         settingsPanel = makePanel("Settings");
         appsPanel = makePanel(t("apps"));
@@ -2223,6 +2223,9 @@ public class MainActivity extends Activity {
         // interfere with a tab switch.
         hidePickBg();
         stopPickAuto();
+        // 252: Watching background picture back -- refresh wallpaper
+        // so the theme/photo picture is behind the transparent panel.
+        if (p == watchPanel) { try { setBaseWallpaper(); } catch (Throwable t) {} }
         navMode = (p == catPanel) ? "cat" : (p == themePanel) ? "theme" : (p == calendarPanel) ? "calendar" : (p == gamesPanel) ? "games" : (p == kidsGamesPanel) ? "games" : (p == widgetsPanel) ? "widgets" : (p == boxCarePanel) ? "boxcare" : (p == watchPanel) ? "watching" : (p == settingsPanel) ? "settings" : (p == appsPanel) ? "apps" : "search";
         if (mainSv != null) mainSv.setVisibility(View.GONE);
         setPanelVis(catPanel, p == catPanel);
@@ -8138,6 +8141,7 @@ public class MainActivity extends Activity {
     /** v3.92: open a YouTube card in Cobalt -- by video ID when the intent
         carries one, otherwise a title (+channel) search. */
     void openYouTubeCard(WatchItem wi) {
+        noteOpened(wi); // 252: record YouTube opens for Continue watching
         String id = extractVideoId(wi.intentUri);
         if (id != null) { openCobaltUrl("https://www.youtube.com/watch?v=" + id); return; }
         String q = wi.title;
@@ -8713,6 +8717,15 @@ public class MainActivity extends Activity {
         watchRow.addView(staticCard("YouTube history", "Your profile, in Cobalt", "YOUTUBE", 0xFFC62828, R.drawable.tile_default, new Runnable() {
             @Override public void run() { openCobaltUrl("https://www.youtube.com/feed/history"); }
         }));
+        // 252: YouTube videos opened from Cemba, one by one, newest first.
+        java.util.Set<String> seenYt = new java.util.HashSet<String>();
+        for (WatchItem wi : loadRecent()) {
+            if (!isYouTubeCard(wi)) continue;
+            String vid = extractVideoId(wi.intentUri);
+            if (vid != null && !seenYt.add(vid)) continue;
+            if (!hasArt(wi) && vid != null) wi.poster = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg";
+            watchRow.addView(watchTile(wi));
+        }
         java.util.Map<String, Integer> perSrc = new java.util.HashMap<String, Integer>();
         java.util.Set<String> seenWatch = new java.util.HashSet<String>();
         for (final WatchItem wi : main) {
