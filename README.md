@@ -50,7 +50,9 @@ built-in player.
   (TizenTube, NETFLY, MovieBoxTV, YTV Plus+, Al Ostora TV,
   Egybest, Tubi; no ESPRO). Missing app tile shows its
   Downloader code / search name; click opens Downloader
-  directly (Tubi opens Play Store).
+  directly (Tubi opens Play Store). Pinned tiles move with
+  long-press like other apps; Menu in move mode deletes one.
+  Star Tunis added to Live TV Tunisian (Viloud web player).
 
 - **1.2 (code 255)** — KidsTube tile removed (no second Cobalt
   copy exists; 254 design was wrong).

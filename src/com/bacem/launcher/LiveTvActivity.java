@@ -66,6 +66,7 @@ public class LiveTvActivity extends Activity {
     static final Ch[] YT = {
         new Ch("El Hiwar Ettounsi", "Talk & news - live", "https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 0),
         new Ch("Attessia TV", "General - live", "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 0),
+        new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, 0, "ST", 6),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
         new Ch("Hannibal TV", "General - live", "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live", 0xFF1565C0, R.drawable.lg_hannibal, "H", 0),

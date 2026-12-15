@@ -9376,7 +9376,7 @@ public class MainActivity extends Activity {
     // and the new order is saved (ui prefs "app_order") and reapplied on every fillApps().
     void startMove(final View cellView, final View circleView, final String label) {
         movingPkg = (String) cellView.getTag();
-        toast("Move " + label + ":  \u25c0 \u25b6  to slide, OK to drop");
+        toast("Move " + label + ":  \u25c0 \u25b6  slide, OK drop" + (movingPkg != null && movingPkg.startsWith("pin:") ? ", Menu deletes" : ""));
         // The long-press that opens Move mode is still held when this listener attaches;
         // its repeats would read as an instant "OK to drop" and kill the mode before any
         // sliding (his 2026-10-21 report: "Move appears, arrows don't work"). So a drop
@@ -9391,6 +9391,22 @@ public class MainActivity extends Activity {
                     if (e.getAction() == KeyEvent.ACTION_DOWN && armed[0]) {
                         saveAppOrder(); movingPkg = null; circleView.setOnKeyListener(null); toast("Order saved");
                     }
+                    return true;
+                }
+                if (e.getAction() == KeyEvent.ACTION_DOWN
+                        && (keyCode == KeyEvent.KEYCODE_DEL || keyCode == KeyEvent.KEYCODE_MENU)
+                        && movingPkg != null && movingPkg.startsWith("pin:")) {
+                    String nm = movingPkg.substring(4);
+                    Set<String> rem = csvSet("pinned_removed");
+                    rem.add(nm);
+                    StringBuilder rb = new StringBuilder();
+                    for (String r : rem) { if (rb.length() > 0) rb.append(","); rb.append(r); }
+                    getSharedPreferences("ui", MODE_PRIVATE).edit()
+                        .putString("pinned_removed", rb.toString()).apply();
+                    appsRow.removeView(cellView);
+                    movingPkg = null; circleView.setOnKeyListener(null);
+                    lastAppsSig = null;
+                    toast(nm + " removed");
                     return true;
                 }
                 if (e.getAction() == KeyEvent.ACTION_DOWN) {
@@ -9476,7 +9492,9 @@ public class MainActivity extends Activity {
                 {"Egybest", "", ""},
                 {"Tubi", "com.tubitv", "play"},
             };
+            Set<String> pinRemoved = csvSet("pinned_removed");
             for (String[] pin : pinned) {
+                if (pinRemoved.contains(pin[0])) continue;
                 boolean found = false;
                 for (AppItem ai : all) {
                     if (pin[1].length() > 0 && pin[1].equals(ai.comp.getPackageName())) found = true;
@@ -9505,7 +9523,14 @@ public class MainActivity extends Activity {
         circle.setContentDescription(name);
         focusableOval(circle);
         circle.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { openDownloaderFor(name, code); }
+            @Override public void onClick(View v) { if (movingPkg == null) openDownloaderFor(name, code); }
+        });
+        cell.setTag("pin:" + name);
+        circle.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                startMove(cell, circle, name);
+                return true;
+            }
         });
         cell.addView(circle, new LinearLayout.LayoutParams(dp(84), dp(84)));
         TextView lab = new TextView(this);
