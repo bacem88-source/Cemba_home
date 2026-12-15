@@ -9463,6 +9463,80 @@ public class MainActivity extends Activity {
             // because they were hidden on the Family home row.
             if (kids != null ? kids.contains(ai.comp.getPackageName())
                 : !hidden.contains(ai.comp.getPackageName())) appsRow.addView(appCircle(ai));
+        // 256: pinned apps always in Your apps (his list, no ESPRO;
+        // more added later). Missing one shows a tile with its
+        // Downloader code / search name; click opens Downloader.
+        if (kids == null) {
+            String[][] pinned = {
+                {"TizenTube", "io.gh.reisxd.tizentube.cobalt", "6366500"},
+                {"NETFLY", "xyz.netfly", "5554408"},
+                {"MovieBoxTV", "com.community.mbox.tv", "9716118"},
+                {"YTV Plus+", "com.yacene.tvplus", ""},
+                {"\u0627\u0644\u0623\u0633\u0637\u0648\u0631\u0629 TV", "com.t4w.ostora516", ""},
+                {"Egybest", "", ""},
+                {"Tubi", "com.tubitv", "play"},
+            };
+            for (String[] pin : pinned) {
+                boolean found = false;
+                for (AppItem ai : all) {
+                    if (pin[1].length() > 0 && pin[1].equals(ai.comp.getPackageName())) found = true;
+                    if (ai.label != null && ai.label.toLowerCase(Locale.US).contains(pin[0].toLowerCase(Locale.US))) found = true;
+                }
+                if (!found) appsRow.addView(pinnedMissingTile(pin[0], pin[2]));
+            }
+        }
+    }
+
+    View pinnedMissingTile(final String name, final String code) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout circle = new FrameLayout(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(0xFF37474F);
+        circle.setBackground(g);
+        TextView letter = new TextView(this);
+        letter.setText(name.substring(0, 1));
+        letter.setTextColor(Color.WHITE);
+        letter.setTextSize(hsp(30));
+        letter.setGravity(Gravity.CENTER);
+        circle.addView(letter, new FrameLayout.LayoutParams(-1, -1));
+        circle.setContentDescription(name);
+        focusableOval(circle);
+        circle.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openDownloaderFor(name, code); }
+        });
+        cell.addView(circle, new LinearLayout.LayoutParams(dp(84), dp(84)));
+        TextView lab = new TextView(this);
+        lab.setText(code.length() > 0 && !"play".equals(code) ? name + "\n" + code : name);
+        lab.setTextColor(Color.WHITE);
+        lab.setTextSize(13);
+        lab.setGravity(Gravity.CENTER);
+        cell.addView(lab);
+        cell.setPadding(dp(8), 0, dp(8), 0);
+        return cell;
+    }
+
+    void openDownloaderFor(String name, String code) {
+        try {
+            if ("play".equals(code)) {
+                Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.tubitv"));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return;
+            }
+            String url = code.length() > 0 ? "https://aftv.news/" + code
+                : "https://www.google.com/search?q=" + android.net.Uri.encode(name + " apk downloader code");
+            Intent d = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            d.setPackage("com.esaba.downloader");
+            d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(d);
+            toast(code.length() > 0 ? name + " - Downloader code " + code
+                : name + " - search this name in Downloader");
+        } catch (Exception e) {
+            toast(name + (code.length() > 0 ? " - Downloader code " + code : " - search in Downloader"));
+        }
     }
 
     // ---------- Shortcut tiles ----------
