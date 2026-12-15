@@ -7602,6 +7602,14 @@ public class MainActivity extends Activity {
                 if (!hasArt(wi)) continue;
                 if (!seen.add(Logic.watchDedupeKey(wi.title, wi.pkg, wi.poster))) continue;
                 View v = pickTile(wi, true);
+                // 250: Arabic cards open their own app, never YouTube
+                // (Netfly cards carry trailer links -- his report).
+                final String appPkg = wi.pkg;
+                v.setOnClickListener(x -> {
+                    Intent li = getPackageManager().getLaunchIntentForPackage(appPkg);
+                    if (li != null) startActivity(li);
+                    else toast("App not installed");
+                });
                 Integer upId = watchChipIds.get("arabic");
                 if (upId != null) v.setNextFocusUpId(upId);
                 arabicRow.addView(v);

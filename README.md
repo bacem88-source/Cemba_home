@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 249)**
+Current version: **1.2 (code 250)**
 
 ## Install
 
@@ -45,6 +45,9 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 250)** — Arabic tab cards open their own app
+  (Netfly/MovieBox), never YouTube trailers.
 
 - **1.2 (code 249)** — Mosaique FM Studio, IFM Live, Diwan FM
   Live last in Tunisian radio. Watching: Top picks uses more
