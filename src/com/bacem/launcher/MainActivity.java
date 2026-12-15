@@ -322,8 +322,20 @@ public class MainActivity extends Activity {
         }
         String h = heroPicName(t);
         if (h != null) {
-            int id = bgRes(h);
-            return id != 0 ? new int[] { id } : new int[0];
+            // 252: hero themes roll 4 pictures too (hero + _2.._4).
+            String base = h.endsWith("_hero") ? h.substring(0, h.length() - 5) : h;
+            int[] ids = new int[4];
+            int n = 0;
+            int hero = bgRes(h);
+            if (hero != 0) ids[n++] = hero;
+            for (int i = 2; i <= 4; i++) {
+                int id = bgRes(base + "_" + i);
+                if (id != 0) ids[n++] = id;
+            }
+            if (n == 0) return new int[0];
+            int[] out = new int[n];
+            System.arraycopy(ids, 0, out, 0, n);
+            return out;
         }
         return new int[0];
     }
@@ -2660,7 +2672,7 @@ public class MainActivity extends Activity {
         android.graphics.Bitmap bmp;
         if (resId == bgCacheRes && bgCacheBmp != null) bmp = bgCacheBmp;
         else {
-            bmp = thumbFor(resId, 1920);
+            bmp = thumbFor(resId, 1280); // 252 perf: box is 1080p, 1280 decode halves bg bitmap RAM
             if (bmp != null) { bgCacheRes = resId; bgCacheBmp = bmp; }
         }
         if (bmp != null) { iv.setImageBitmap(bmp); iv.setBackgroundColor(Color.TRANSPARENT); return; }

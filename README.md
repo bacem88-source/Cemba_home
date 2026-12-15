@@ -50,7 +50,9 @@ built-in player.
   veil, wallpaper refreshed on open). Continue watching lists
   YouTube videos opened from Cemba one by one, newest first.
   Arabic tab removed; Top picks now from all apps, Netfly and
-  MovieBox first.
+  MovieBox first. Every theme rolls 4 pictures (IT, colours,
+  teams, mosques, cartoons got 3 new each). Performance: bg
+  decode 1280, oversized pictures compressed (-3 MB).
 
 - **1.2 (code 251)** — Continue watching: YouTube history videos
   one by one, in order, none collapsed, up to 50.
