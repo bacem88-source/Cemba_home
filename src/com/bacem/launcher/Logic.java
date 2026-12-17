@@ -1211,6 +1211,7 @@ public class Logic {
         "com.google.android.youtube",
         "com.google.android.apps.youtube.kids",
         "io.gh.reisxd.tizentube.cobalt",
+        "io.gh.reisxd.tizentube.cobalu",
         "io.gh.reisxd.tizentube.cobalt.ab",
         "com.yodo1.crossyroad",
         "com.FDGEntertainment.redball4",

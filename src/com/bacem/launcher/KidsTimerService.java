@@ -203,6 +203,7 @@ public class KidsTimerService extends Service {
         "com.google.android.youtube",
         "com.google.android.apps.youtube.kids",
         "io.gh.reisxd.tizentube.cobalt",
+        "io.gh.reisxd.tizentube.cobalu",
         "org.smarttube.stable",
         "org.smarttube.beta",
         "com.netflix.ninja",

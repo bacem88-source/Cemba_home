@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 256)**
+Current version: **1.2 (code 257)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 257)** — KidsTube tile back, first in Kids
+  Continue watching, opens YouTube 2 (repackaged Cobalt
+  v1.0.8 armeabi-v7a, Jannah's account); allowed in Kids
+  blocker/timer.
 
 - **1.2 (code 256)** — Pinned apps always in Your apps
   (TizenTube, NETFLY, MovieBoxTV, YTV Plus+, Al Ostora TV,

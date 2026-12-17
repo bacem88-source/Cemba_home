@@ -8586,6 +8586,11 @@ public class MainActivity extends Activity {
     // Google's profiles and can never feed a launcher, so the row leads with Cobalt
     // cards into the kids side; store items an app tags as kids still append after.
     void addKidsCards() {
+        // 257: KidsTube first -- opens YouTube 2 (repackaged Cobalt
+        // v1.0.8, package ...cobalu, Jannah's account; installed and
+        // working on his box Dec 17, 2026).
+        kidsRow.addView(staticCard("KidsTube", "Jannah's YouTube", "KIDS", 0xFFC62828, R.drawable.tile_kids, new Runnable() {
+            @Override public void run() { launchPackageRaw("io.gh.reisxd.tizentube.cobalu"); }}));
         // v4.13: the "YouTube Kids" card is gone (his ask -- its KIDS tag
         // overlapped the subtitle). Kids Songs, Cartoons and Learn & Play stay.
         kidsRow.addView(staticCard("Kids Songs", "Sing-along favourites", "SING", 0xFF6A1B9A, R.drawable.tile_kids, new Runnable() {
