@@ -149,7 +149,11 @@ public class LiveTvActivity extends Activity {
         new Ch("beIN Sports 2", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fr_hd/index.m3u8"),
         new Ch("beIN Sports 3", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fr_hd/index.m3u8"),
         new Ch("beIN Sports 4", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fr_hd/index.m3u8"),
-        new Ch("beIN Sports 5", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fr_hd/index.m3u8"),
+        // code 258: beIN 5 main swapped to the _hd variant (1080p30, same
+        // as beIN 2). The old _fhd main is really 720p50 and loaded forever
+        // on his brother's Xiaomi box (2026-12-19); the old fr_hd alt was
+        // dead (404). _fhd stays as the fallback.
+        new Ch("beIN Sports 5", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8"),
         new Ch("beIN Sports 6", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fr_hd/index.m3u8"),
         new Ch("beIN Sports 7", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fr_hd/index.m3u8"),
         new Ch("beIN Sports 8", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fr_hd/index.m3u8"),

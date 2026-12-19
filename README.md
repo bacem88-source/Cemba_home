@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 257)**
+Current version: **1.2 (code 258)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 258)** — beIN Sports 5 main source swapped to
+  the 1080p30 variant (the old 720p50 feed loaded forever on
+  some Xiaomi boxes; its backup was dead). Old feed is now
+  the fallback.
 
 - **1.2 (code 257)** — KidsTube tile back, first in Kids
   Continue watching, opens YouTube 2 (repackaged Cobalt
