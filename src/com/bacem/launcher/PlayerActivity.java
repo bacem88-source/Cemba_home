@@ -46,6 +46,40 @@ public class PlayerActivity extends Activity {
     boolean expectStation = false;
     Handler tickHandler = null;
     Runnable tickR = null;
+    // code 259: loading timeout -- a feed that stalls without erroring
+    // never triggered the alt fallback (beIN 5 loading forever on his
+    // brother's box, 2026-12-19). If not prepared in 12s, try next link.
+    boolean prepared = false;
+    Handler loadHandler = new Handler(Looper.getMainLooper());
+    Runnable loadTimeout = new Runnable() {
+        @Override public void run() {
+            if (!prepared && !tryNextAlt()) {
+                toast("Stream unavailable right now");
+                finish();
+            }
+        }
+    };
+    boolean tryNextAlt() {
+        String nextAlt = null;
+        if (altUrl != null) {
+            String[] parts = altUrl.split("\n");
+            if (altIdx < parts.length) nextAlt = parts[altIdx++];
+        }
+        if (nextAlt == null) return false;
+        prepared = false;
+        status.setText((playName != null ? playName : "Live") + "\nTrying another link\u2026");
+        status.setVisibility(View.VISIBLE);
+        if (playUa != null && playUa.length() > 0) {
+            java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
+            headers.put("User-Agent", playUa);
+            vv.setVideoURI(Uri.parse(nextAlt), headers);
+        } else {
+            vv.setVideoURI(Uri.parse(nextAlt));
+        }
+        loadHandler.removeCallbacks(loadTimeout);
+        loadHandler.postDelayed(loadTimeout, 12000);
+        return true;
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -154,8 +188,11 @@ public class PlayerActivity extends Activity {
         } else {
             vv.setVideoURI(Uri.parse(url));
         }
+        loadHandler.postDelayed(loadTimeout, 12000);
         vv.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(MediaPlayer mp) {
+                prepared = true;
+                loadHandler.removeCallbacks(loadTimeout);
                 status.setVisibility(View.GONE);
                 vv.start();
             }
@@ -167,24 +204,8 @@ public class PlayerActivity extends Activity {
                 // giving up (his ask 2026-11-29: check other links).
                 // 244: keep retrying different links (his ask) --
                 // alt carries several URLs, one per line.
-                String nextAlt = null;
-                if (altUrl != null) {
-                    String[] parts = altUrl.split("\n");
-                    if (altIdx < parts.length) nextAlt = parts[altIdx++];
-                }
-                if (nextAlt != null) {
-                    altUrl = altUrl; // keep list; altIdx tracks progress
-                    status.setText((playName != null ? playName : "Live") + "\nTrying another link\u2026");
-                    status.setVisibility(View.VISIBLE);
-                    if (playUa != null && playUa.length() > 0) {
-                        java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
-                        headers.put("User-Agent", playUa);
-                        vv.setVideoURI(Uri.parse(nextAlt), headers);
-                    } else {
-                        vv.setVideoURI(Uri.parse(nextAlt));
-                    }
-                    return true;
-                }
+                // code 259: same path as the loading timeout.
+                if (tryNextAlt()) return true;
                 toast("Stream unavailable right now");
                 finish();
                 return true;
@@ -271,6 +292,7 @@ public class PlayerActivity extends Activity {
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        loadHandler.removeCallbacks(loadTimeout);
         if (eq != null) eq.stop();
         if (tickHandler != null && tickR != null) tickHandler.removeCallbacks(tickR);
         if (!isRadio && vv != null) vv.stopPlayback();

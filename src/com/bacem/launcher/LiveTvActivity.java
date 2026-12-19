@@ -143,21 +143,24 @@ public class LiveTvActivity extends Activity {
     // is bundled here otherwise.
     static final Ch[] SPORT = {
         // v4.37: beIN Sports 1 first in Sport (his ask).
-        new Ch("beIN Sports 1", "Sport - beIN", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"),
+        // code 259: beIN 2-9 mains on the _hd variant (1080p30);
+        // _fhd variants are 720p/50fps or dead, fr_hd alts were dead
+        // (checked 2026-12-19). _fhd stays as fallback where alive.
+        new Ch("beIN Sports 1", "Sport - beIN", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"),
         new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1),
         new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTS/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
-        new Ch("beIN Sports 2", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fr_hd/index.m3u8"),
-        new Ch("beIN Sports 3", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fr_hd/index.m3u8"),
-        new Ch("beIN Sports 4", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 2", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8"),
+        new Ch("beIN Sports 3", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8"),
+        new Ch("beIN Sports 4", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8"),
         // code 258: beIN 5 main swapped to the _hd variant (1080p30, same
         // as beIN 2). The old _fhd main is really 720p50 and loaded forever
         // on his brother's Xiaomi box (2026-12-19); the old fr_hd alt was
         // dead (404). _fhd stays as the fallback.
         new Ch("beIN Sports 5", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8"),
-        new Ch("beIN Sports 6", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fr_hd/index.m3u8"),
-        new Ch("beIN Sports 7", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fr_hd/index.m3u8"),
-        new Ch("beIN Sports 8", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fr_hd/index.m3u8"),
-        new Ch("beIN Sports 9", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fr_hd/index.m3u8"),
+        new Ch("beIN Sports 6", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1),
+        new Ch("beIN Sports 7", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8"),
+        new Ch("beIN Sports 8", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8"),
+        new Ch("beIN Sports 9", "Sport - beIN", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8"),
         new Ch("Arryadia", "Sport - Morocco", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, 0, "AR", 1),
         new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_ktvsport, "KS", 1),
         new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, R.drawable.lg_ktvsportplus, "KP", 1),
