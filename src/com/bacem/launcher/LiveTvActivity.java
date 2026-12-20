@@ -44,6 +44,10 @@ public class LiveTvActivity extends Activity {
         // the list is filtered by a search.
         int subCat = -1;
         Ch subCat(int s) { subCat = s; return this; }
+        // 262: series poster in the icon area -- shown whole
+        // (FIT_CENTER) instead of cropped like a channel logo.
+        boolean poster;
+        Ch poster() { poster = true; return this; }
         Ch(String n, String s, String u, int c, int l, String i, int k) { this(n, s, u, c, l, i, k, null, null); }
         Ch(String n, String s, String u, int c, int l, String i, int k, String ua) {
             this(n, s, u, c, l, i, k, ua, null);
@@ -524,12 +528,12 @@ public class LiveTvActivity extends Activity {
     // series and family series, separate). Pokemon + Conan moved to
     // KIDS_SERIES below.
     static final Ch[] SERIES = {
-        new Ch("Choufli Hal", "Tunisian sitcom - 5 seasons, 2005-2009", "https://www.youtube.com/playlist?list=PLtKHe7Z2QnnH8hjtv4Ehv4x00ZDIhifUr", 0xFFC62828, 0, "CH", 5, null, "choufli"),
-        new Ch("El Khottab Al Bab", "Tunisian sitcom - 2 seasons, 1996-1997", "https://www.youtube.com/playlist?list=PLS4sEUpuUmKiTVRfH9eqGGBhiKCwJEOhu", 0xFF00695C, 0, "KB", 5, null, "khottab"),
+        new Ch("Choufli Hal", "Tunisian sitcom - 5 seasons, 2005-2009", "https://www.youtube.com/playlist?list=PLtKHe7Z2QnnH8hjtv4Ehv4x00ZDIhifUr", 0xFFC62828, R.drawable.lg_poster_choufli, "CH", 5, null, "choufli").poster(),
+        new Ch("El Khottab Al Bab", "Tunisian sitcom - 2 seasons, 1996-1997", "https://www.youtube.com/playlist?list=PLS4sEUpuUmKiTVRfH9eqGGBhiKCwJEOhu", 0xFF00695C, R.drawable.lg_poster_khottab, "KB", 5, null, "khottab").poster(),
         // v4.37: free series channels (verified live 2026-11-17) -- live
         // series TV, alongside the season episode lists above.
-        new Ch("Bab Al Hara", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8", 0xFF5D4037, 0, "BH", 1),
-        new Ch("Maraya", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8", 0xFF6A1B9A, 0, "MR", 1),
+        new Ch("Bab Al Hara", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8", 0xFF5D4037, R.drawable.lg_poster_babalhara, "BH", 1).poster(),
+        new Ch("Maraya", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_poster_maraya, "MR", 1).poster(),
         new Ch("MBC Drama USA", "Series - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama-usa/ea2f5db904aff224b7066e59c7f585a2/index.m3u8", 0xFFAD1457, R.drawable.lg_mbcdramausa, "MD", 1),
         new Ch("MBC Masr Drama", "Series - Egypt - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8", 0xFF00897B, R.drawable.lg_mbcmasrdrama, "ME", 1),
     };
@@ -1136,7 +1140,7 @@ public class LiveTvActivity extends Activity {
                 if (ch.logo != 0) {
                     android.widget.ImageView iv = new android.widget.ImageView(this);
                     iv.setImageResource(ch.logo);
-                    iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                    iv.setScaleType(ch.poster ? android.widget.ImageView.ScaleType.FIT_CENTER : android.widget.ImageView.ScaleType.CENTER_CROP);
                     logo.addView(iv, new FrameLayout.LayoutParams(-1, -1));
                 } else {
                     TextView init = new TextView(this);
