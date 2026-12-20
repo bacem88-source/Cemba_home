@@ -1928,32 +1928,51 @@ public class MainActivity extends Activity {
             .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface d, int w) { updateCancelled = true; }
             }).create();
-        updateDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
-            @Override public void onCancel(DialogInterface d) { updateCancelled = true; }
-        });
+        // 266: Back cannot dismiss it mid-download (his video:
+        // popup vanished at 10% and he landed home). Only the
+        // Cancel button stops it.
+        updateDialog.setCancelable(false);
+        updateDialog.setCanceledOnTouchOutside(false);
         updateDialog.show();
     }
     void closeUpdateProgress() {
         if (updateDialog != null) { try { updateDialog.dismiss(); } catch (Exception e) {} updateDialog = null; }
     }
 
-    // One fetch of version.json. Returns {remoteCode, remoteName,
-    // apkUrl, notes} or null on error. Blocking: call off the UI thread.
+    // 266 (his video Dec 20, 2026): checking tried 11 times
+    // because raw.githubusercontent serves a cached old
+    // version.json for minutes. Now one check asks several
+    // mirrors and takes the highest versionCode, so a fresh
+    // copy wins on the first try.
+    static final String[] UPDATE_MIRRORS = {
+        "https://api.github.com/repos/bacem88-source/Cemba_home/contents/version.json",
+        "https://cdn.jsdelivr.net/gh/bacem88-source/Cemba_home@main/version.json",
+        "https://rawcdn.githack.com/bacem88-source/Cemba_home/main/version.json",
+        UPDATE_URL
+    };
     Object[] fetchVersionOnce() {
-        try {
-            String freshUrl = UPDATE_URL + "?t=" + System.currentTimeMillis();
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(freshUrl).openConnection();
-            c.setConnectTimeout(10000); c.setReadTimeout(15000);
-            c.setRequestMethod("GET"); c.setRequestProperty("Accept", "application/json");
-            if (c.getResponseCode() >= 400) return null;
-            Object parsed = Iptv.parseJson(Tubi.readBody(c));
-            if (!(parsed instanceof java.util.Map)) return null;
-            java.util.Map<?, ?> m = (java.util.Map<?, ?>) parsed;
-            int rc = 0; Object vc = m.get("versionCode");
-            if (vc instanceof Number) rc = ((Number) vc).intValue();
-            else if (vc != null) rc = Integer.parseInt(String.valueOf(vc).trim());
-            return new Object[]{ rc, str(m.get("versionName")), str(m.get("apkUrl")), str(m.get("notes")) };
-        } catch (Exception e) { return null; }
+        Object[] best = null;
+        for (String base : UPDATE_MIRRORS) {
+            try {
+                String freshUrl = base + "?t=" + System.currentTimeMillis();
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(freshUrl).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(10000);
+                c.setRequestMethod("GET");
+                c.setRequestProperty("Accept", base.contains("api.github")
+                    ? "application/vnd.github.raw" : "application/json");
+                if (c.getResponseCode() >= 400) continue;
+                Object parsed = Iptv.parseJson(Tubi.readBody(c));
+                if (!(parsed instanceof java.util.Map)) continue;
+                java.util.Map<?, ?> m = (java.util.Map<?, ?>) parsed;
+                int rc = 0; Object vc = m.get("versionCode");
+                if (vc instanceof Number) rc = ((Number) vc).intValue();
+                else if (vc != null) rc = Integer.parseInt(String.valueOf(vc).trim());
+                if (rc > 0 && (best == null || rc > (Integer) best[0]))
+                    best = new Object[]{ rc, str(m.get("versionName")), str(m.get("apkUrl")), str(m.get("notes")) };
+                if (best != null && (Integer) best[0] > installedVersionCode()) return best;
+            } catch (Exception e) { /* next mirror */ }
+        }
+        return best;
     }
     static String str(Object o) { return o == null ? "" : String.valueOf(o); }
 
@@ -2032,14 +2051,14 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 String err = null;
-                for (int attempt = 1; attempt <= 5 && !updateCancelled; attempt++) {
+                for (int attempt = 1; !updateCancelled; attempt++) {
                     err = downloadUpdateOnce(apkUrl, remoteName, attempt);
                     if (err == null) break;
                     final int att = attempt; final String e2 = err;
-                    if (attempt < 5) {
+                    {
                         runOnUiThread(new Runnable() { @Override public void run() {
                             showUpdateProgress("Cemba Home update",
-                                "Download problem (" + e2 + ") - retrying, try " + (att + 1) + " of 5...");
+                                "Download problem (" + e2 + ") - retrying, try " + (att + 1) + "...");
                         }});
                         try { Thread.sleep(4000); } catch (Exception e) {}
                     }

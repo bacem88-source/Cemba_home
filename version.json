@@ -1,6 +1,6 @@
 {
-  "versionCode": 265,
+  "versionCode": 266,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "265: Sport first under All channels, before Tunisia. Update Retry popup and El Hiwar Ettounsi direct included."
+  "notes": "266: update check finds new version on first try, download popup stays, retries until finished."
 }
