@@ -1,6 +1,6 @@
 {
-  "versionCode": 264,
+  "versionCode": 265,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "264: stopped update download stays on screen with Retry (resumes). El Hiwar Ettounsi plays direct inside Cemba."
+  "notes": "265: Sport first under All channels, before Tunisia. Update Retry popup and El Hiwar Ettounsi direct included."
 }

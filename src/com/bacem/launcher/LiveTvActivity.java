@@ -629,6 +629,8 @@ public class LiveTvActivity extends Activity {
     }
     static final Row[] ROWS = {
         new Row("All channels", 0, 0, -1, true, G_ALL),
+        // 265 (his ask): Sport first under All channels, before Tunisia.
+        new Row("Sport", 1, 4, G_ALL, false, -1),
         new Row("Tunisia", 1, 1, G_ALL, false, -1),
         new Row("Algeria", 1, DZ_CAT, G_ALL, false, -1),
         new Row("Morocco", 1, MA_CAT, G_ALL, false, -1),
@@ -637,7 +639,6 @@ public class LiveTvActivity extends Activity {
         new Row("Lebanon", 1, LB_CAT, G_ALL, false, -1),
         new Row("News", 1, 2, G_ALL, false, -1),
         new Row("Arabic", 1, 3, G_ALL, false, -1),
-        new Row("Sport", 1, 4, G_ALL, false, -1),
         new Row("World", 1, 6, G_ALL, false, -1),
         new Row("Series", 1, 7, G_ALL, false, -1),
         new Row("Documentary", 1, 8, G_ALL, false, -1),
