@@ -14,13 +14,23 @@ public class MatchesActivity extends Activity {
     LinearLayout col;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // 276 (his photo): stadium background on the Matches page
+        // too, darkened so the scores stay readable.
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        android.widget.ImageView bg = new android.widget.ImageView(this);
+        bg.setImageResource(R.drawable.bg_football);
+        bg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        frame.addView(bg, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        android.view.View dim = new android.view.View(this);
+        dim.setBackgroundColor(Color.argb(165, 6, 10, 18));
+        frame.addView(dim, new android.widget.FrameLayout.LayoutParams(-1, -1));
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(Color.rgb(10, 14, 22));
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(90, 60, 90, 60);
         sv.addView(col);
-        setContentView(sv);
+        frame.addView(sv, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(frame);
         addText("MATCHES TODAY", 22, Color.rgb(150, 165, 190));
         final TextView rest = addText("Loading matches...", 29, Color.rgb(220, 228, 240));
         new Thread(new Runnable() {
@@ -33,6 +43,15 @@ public class MatchesActivity extends Activity {
                             return;
                         }
                         rest.setText("Tap a match to watch");
+                        // 276 (his ask): Tunisian section always
+                        // first; say it when there is no match.
+                        boolean hasTunisian = false;
+                        for (Matches.Match m : ms)
+                            if (m.league.toLowerCase().contains("tunis")) hasTunisian = true;
+                        if (!hasTunisian) {
+                            addText("TUNISIAN LIGUE 1", 20, Color.rgb(150, 200, 255));
+                            addText("No Tunisian matches today", 27, Color.rgb(200, 208, 220));
+                        }
                         String lastLeague = "";
                         for (final Matches.Match m : ms) {
                             if (!m.league.equals(lastLeague)) {
