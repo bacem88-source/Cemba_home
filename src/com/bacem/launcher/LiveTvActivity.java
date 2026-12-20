@@ -573,6 +573,13 @@ public class LiveTvActivity extends Activity {
         // v4.43: Smurfs -- official Smurfs Arabic channel, 11 verified
         // full remastered episodes, same title-card flow as Conan.
         new Ch("Smurfs", "Kids series - Arabic dubbed, 11 episodes", "https://www.youtube.com/playlist?list=PL9gKglGE2NdF68U5Oaz6Ncv6qQJdVNwEU", 0xFF2196F3, R.drawable.lg_smurfs, "SM", 5, null, "smurfs"),
+        // 271 (his ask): Bluey official YouTube live, one card
+        // per language, poster picture like the series cards.
+        new Ch("Bluey English", "Kids - Bluey live - English", "https://www.youtube.com/@BlueyOfficialChannel/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
+        new Ch("Bluey Francais", "Kids - Bluey live - French", "https://www.youtube.com/@BlueyFrancais/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
+        new Ch("Bluey Deutsch", "Kids - Bluey live - German", "https://www.youtube.com/@BlueyDeutschOffiziellerKanal/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
+        new Ch("Bluey Espanol", "Kids - Bluey live - Spanish", "https://www.youtube.com/@BlueyEspanol/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
+        new Ch("Bluey Italiano", "Kids - Bluey live - Italian", "https://www.youtube.com/@BlueyItalianoCanaleUfficiale/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
         // v4.44: Cartoony -- the whole cartoony.net library (Conan parts
         // 1-7, ~352 episodes, plus many other cartoons) inside Cemba as
         // a full-screen web view; the site's own player plays the video.
