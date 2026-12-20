@@ -9625,6 +9625,7 @@ public class MainActivity extends Activity {
                 {"TizenTube", "io.gh.reisxd.tizentube.cobalt", "6366500"},
                 {"NETFLY", "xyz.netfly", "5554408"},
                 {"MovieBoxTV", "com.community.mbox.tv", "9716118"},
+                {"Drama Live", "com.sneig.livedrama", "9397034"},
                 {"YTV Plus+", "com.yacene.tvplus", ""},
                 {"\u0627\u0644\u0623\u0633\u0637\u0648\u0631\u0629 TV", "com.t4w.ostora516", ""},
                 {"Egybest", "", ""},
