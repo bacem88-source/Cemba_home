@@ -9709,8 +9709,20 @@ public class MainActivity extends Activity {
         g.setShape(GradientDrawable.OVAL);
         g.setColor(0xFF37474F);
         circle.setBackground(g);
+        // 277: Drama Live logo on the missing tile (for his brother);
+        // installed app still shows its real icon.
+        if ("Drama Live".equals(name)) {
+            android.widget.ImageView logo = new android.widget.ImageView(this);
+            logo.setImageResource(R.drawable.lg_dramalive);
+            logo.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            logo.setClipToOutline(true);
+            logo.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
+            });
+            circle.addView(logo, new FrameLayout.LayoutParams(-1, -1));
+        }
         TextView letter = new TextView(this);
-        letter.setText(name.substring(0, 1));
+        letter.setText("Drama Live".equals(name) ? "" : name.substring(0, 1));
         letter.setTextColor(Color.WHITE);
         letter.setTextSize(hsp(30));
         letter.setGravity(Gravity.CENTER);

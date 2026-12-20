@@ -63,7 +63,9 @@ public class PlayerActivity extends Activity {
         String nextAlt = null;
         if (altUrl != null) {
             String[] parts = altUrl.split("\n");
-            if (altIdx < parts.length) nextAlt = parts[altIdx++];
+            // 277 (his ask): keep trying many links, loop the list
+            // twice before giving up.
+            if (altIdx < parts.length * 2) nextAlt = parts[altIdx++ % parts.length];
         }
         if (nextAlt == null) return false;
         prepared = false;
@@ -77,7 +79,7 @@ public class PlayerActivity extends Activity {
             vv.setVideoURI(Uri.parse(nextAlt));
         }
         loadHandler.removeCallbacks(loadTimeout);
-        loadHandler.postDelayed(loadTimeout, 12000);
+        loadHandler.postDelayed(loadTimeout, 8000);
         return true;
     }
 
@@ -188,7 +190,7 @@ public class PlayerActivity extends Activity {
         } else {
             vv.setVideoURI(Uri.parse(url));
         }
-        loadHandler.postDelayed(loadTimeout, 12000);
+        loadHandler.postDelayed(loadTimeout, 8000);
         vv.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(MediaPlayer mp) {
                 prepared = true;
