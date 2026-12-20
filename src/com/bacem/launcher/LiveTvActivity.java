@@ -79,6 +79,18 @@ public class LiveTvActivity extends Activity {
         // 267 (his ask): Tunisna TV direct, verified Dec 20, 2026.
         new Ch("Tunisna TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/tunisna/index.m3u8", 0xFF00897B, 0, "TN", 1),
     };
+    // 268 (his ask): YouTube live keeps the YouTube channel
+    // links; the Tunisia list keeps the direct links. Same
+    // channels, two doors.
+    static final Ch[] YT_TN = {
+        new Ch("El Hiwar Ettounsi", "Talk & news - YouTube live", "https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 0),
+        new Ch("Attessia TV", "General - YouTube live", "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 0),
+        new Ch("Nessma", "Maghreb - YouTube live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
+        new Ch("Nessma Sport", "Sport - YouTube live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
+        new Ch("Hannibal TV", "General - YouTube live", "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live", 0xFF1565C0, R.drawable.lg_hannibal, "H", 0),
+        new Ch("Zitouna TV", "News & faith - YouTube live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, R.drawable.lg_zitouna, "Z", 0),
+        new Ch("Telvza TV", "General - YouTube live", "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live", 0xFF5E35B1, R.drawable.lg_telvza, "T", 0),
+    };
     // v1.1 (2026-12-10, his ask): Arabic live channels on YouTube --
     // the Arabic sub-list under YouTube live. Handles verified to
     // resolve 2026-12-10 (@aljazeera, @AlArabiya). /live opens the
@@ -1043,7 +1055,7 @@ public class LiveTvActivity extends Activity {
         else if (cat == 2) { addAll(FREE); addAll(AR_NEWS); }
         else if (cat == 3) { addAll(AR_NEWS); addAll(AR_GEN); }
         else if (cat == 4) { addAll(SPORT); }
-        else if (cat == 5) { addAll(YT); }
+        else if (cat == 5) { addAll(YT_TN); }
         else if (cat == 6) { addAll(WORLD); }
         else if (cat == 7) { addAll(SERIES); }
         else if (cat == 8) { addAll(DOC); }
@@ -1074,7 +1086,7 @@ public class LiveTvActivity extends Activity {
         else if (cat == DOC_YT_EN_CAT) { addAll(DOC_YT_EN); }
         else if (cat == DOC_YT_FR_CAT) { addAll(DOC_YT_FR); }
         else if (cat == PODCASTS_ALL_CAT) { addAll(PODCAST_TN); addAll(PODCAST_EN); addAll(PODCAST_FR); }
-        else if (cat == YT_ALL_CAT) { addAll(YT); addAll(YT_AR); }
+        else if (cat == YT_ALL_CAT) { addAll(YT_TN); addAll(YT_AR); }
         else if (cat == DOC_YT_ALL_CAT) { addAll(DOC_YT_AR); addAll(DOC_YT_EN); addAll(DOC_YT_FR); }
         else if (cat == FAV_CAT) {
             java.util.Set<String> favs = favUrls();

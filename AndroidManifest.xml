@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bacem.launcher" android:versionCode="267" android:versionName="1.2">
+    package="com.bacem.launcher" android:versionCode="268" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
@@ -120,6 +120,8 @@
             android:foregroundServiceType="dataSync"/>
         <service android:name=".SleepTimerService" android:exported="false"
             android:process=":sleep"
+            android:foregroundServiceType="dataSync"/>
+        <service android:name=".UpdateService" android:exported="false"
             android:foregroundServiceType="dataSync"/>
         <service android:name=".RadioService" android:exported="false"
             android:foregroundServiceType="mediaPlayback"/>

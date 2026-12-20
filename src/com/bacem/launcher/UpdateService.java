@@ -1,0 +1,165 @@
+package com.bacem.launcher;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.IBinder;
+
+// 268 (his video + reports Dec 20, 2026): the update download
+// lived in MainActivity, and the box kept killing the home
+// screen mid-download -- popup vanished, he landed home. The
+// download now runs in this foreground service (same protection
+// as the radio): the home screen can restart, the download
+// keeps going, resumes from the partial file, retries until it
+// finishes or he cancels, then opens the installer itself.
+// Progress/state go through SharedPreferences "ui":
+// update_state = downloading|done|error, update_pct, update_err.
+public class UpdateService extends Service {
+    static volatile boolean running;
+    static volatile boolean cancelled;
+    private Thread worker;
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    static void start(Context ctx, String apkUrl, String remoteName) {
+        cancelled = false;
+        Intent i = new Intent(ctx, UpdateService.class);
+        i.putExtra("url", apkUrl);
+        i.putExtra("name", remoteName);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
+            else ctx.startService(i);
+        } catch (Exception e) { /* caller falls back to Retry popup */ }
+    }
+
+    static void cancel(Context ctx) {
+        cancelled = true;
+        try { ctx.stopService(new Intent(ctx, UpdateService.class)); } catch (Exception e) {}
+    }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (running) return START_STICKY;
+        final String apkUrl = intent != null ? intent.getStringExtra("url") : null;
+        final String remoteName = intent != null ? intent.getStringExtra("name") : "";
+        if (apkUrl == null || apkUrl.length() == 0) { stopSelf(); return START_NOT_STICKY; }
+        running = true;
+        startForeground(77, notification("Downloading Cemba Home update..."));
+        setState("downloading", 0, "");
+        worker = new Thread(new Runnable() {
+            @Override public void run() {
+                String err = null;
+                for (int attempt = 1; !cancelled; attempt++) {
+                    err = downloadOnce(apkUrl);
+                    if (err == null || cancelled) break;
+                    setState("downloading", lastPct, "retry " + (attempt + 1) + " (" + err + ")");
+                    try { Thread.sleep(4000); } catch (Exception e) {}
+                }
+                running = false;
+                if (cancelled) { setState("", 0, ""); stopSelf(); return; }
+                if (err == null) {
+                    setState("done", 100, "");
+                    openInstaller();
+                } else {
+                    setState("error", lastPct, err);
+                }
+                stopSelf();
+            }
+        });
+        worker.start();
+        return START_STICKY;
+    }
+
+    private int lastPct = 0;
+
+    private void setState(String state, int pct, String err) {
+        lastPct = pct;
+        getSharedPreferences("ui", MODE_PRIVATE).edit()
+            .putString("update_state", state)
+            .putInt("update_pct", pct)
+            .putString("update_err", err == null ? "" : err)
+            .apply();
+    }
+
+    private Notification notification(String text) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.createNotificationChannel(new NotificationChannel(
+                "update", "Update download", NotificationManager.IMPORTANCE_LOW));
+            return new Notification.Builder(this, "update")
+                .setContentTitle("Cemba Home update").setContentText(text)
+                .setSmallIcon(android.R.drawable.stat_sys_download).build();
+        }
+        return new Notification.Builder(this)
+            .setContentTitle("Cemba Home update").setContentText(text)
+            .setSmallIcon(android.R.drawable.stat_sys_download).build();
+    }
+
+    private void openInstaller() {
+        try {
+            android.net.Uri uri = android.net.Uri.parse("content://com.bacem.launcher.art/update.apk");
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            setState("error", 100, "could not open installer");
+        }
+    }
+
+    // One download try, resuming from update.part. Null = success.
+    private String downloadOnce(String apkUrl) {
+        java.io.File out = new java.io.File(getFilesDir(), "update.apk");
+        java.io.File part = new java.io.File(getFilesDir(), "update.part");
+        try {
+            long have = part.exists() ? part.length() : 0;
+            String url = apkUrl + "?t=" + System.currentTimeMillis();
+            java.io.InputStream in = null; long total = -1; boolean resumed = false;
+            for (int hop = 0; hop < 6; hop++) {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(60000);
+                c.setRequestMethod("GET"); c.setInstanceFollowRedirects(false);
+                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+                int code = c.getResponseCode();
+                if (code >= 300 && code < 400) {
+                    String loc = c.getHeaderField("Location");
+                    if (loc == null || loc.length() == 0) throw new Exception("redirect without Location");
+                    url = loc; c.disconnect(); continue;
+                }
+                if (code == 416) { part.delete(); throw new Exception("restarting download"); }
+                if (code >= 400) throw new Exception("HTTP " + code);
+                resumed = (code == 206 && have > 0);
+                long len = c.getContentLength();
+                total = len > 0 ? (resumed ? have + len : len) : -1;
+                in = c.getInputStream(); break;
+            }
+            if (in == null) throw new Exception("no download");
+            if (!resumed) have = 0;
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(part, resumed);
+            byte[] buf = new byte[65536]; int n; long got = have; int shown = -1;
+            while ((n = in.read(buf)) > 0) {
+                if (cancelled) { fos.close(); in.close(); return "cancelled"; }
+                fos.write(buf, 0, n); got += n;
+                if (total > 0) {
+                    int pct = (int) (got * 100 / total);
+                    if (pct != shown && pct % 5 == 0) { shown = pct; setState("downloading", pct, ""); }
+                }
+            }
+            fos.flush(); fos.close(); in.close();
+            if (total > 0 && part.length() < total)
+                throw new Exception("connection dropped at " + (part.length() * 100 / total) + "%");
+            java.io.FileInputStream fin = new java.io.FileInputStream(part);
+            int b0 = fin.read(); int b1 = fin.read(); fin.close();
+            if (part.length() < 1000000 || b0 != 'P' || b1 != 'K') { part.delete(); throw new Exception("bad file"); }
+            if (out.exists()) out.delete();
+            if (!part.renameTo(out)) throw new Exception("could not finish file");
+            return null;
+        } catch (Exception e) {
+            return e.getMessage() == null ? "error" : e.getMessage();
+        }
+    }
+}

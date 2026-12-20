@@ -1,6 +1,6 @@
 {
-  "versionCode": 267,
+  "versionCode": 268,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "267: Attessia, Hannibal and Telvza play direct inside Cemba; Tunisna TV added."
+  "notes": "268: update download in background service (survives home restart). YouTube live back to YouTube links."
 }
