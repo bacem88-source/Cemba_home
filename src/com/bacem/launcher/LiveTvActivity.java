@@ -577,9 +577,7 @@ public class LiveTvActivity extends Activity {
         // per language, poster picture like the series cards.
         new Ch("Bluey English", "Kids - Bluey live - English", "https://www.youtube.com/@BlueyOfficialChannel/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
         new Ch("Bluey Francais", "Kids - Bluey live - French", "https://www.youtube.com/@BlueyFrancais/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
-        new Ch("Bluey Deutsch", "Kids - Bluey live - German", "https://www.youtube.com/@BlueyDeutschOffiziellerKanal/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
-        new Ch("Bluey Espanol", "Kids - Bluey live - Spanish", "https://www.youtube.com/@BlueyEspanol/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
-        new Ch("Bluey Italiano", "Kids - Bluey live - Italian", "https://www.youtube.com/@BlueyItalianoCanaleUfficiale/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
+        new Ch("Bluey Arabic", "Kids - Bluey live - Arabic", "https://www.youtube.com/@BlueyArabicOfficial/live", 0xFF29ABE2, R.drawable.lg_poster_bluey, "BL", 0).poster(),
         // v4.44: Cartoony -- the whole cartoony.net library (Conan parts
         // 1-7, ~352 episodes, plus many other cartoons) inside Cemba as
         // a full-screen web view; the site's own player plays the video.

@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 271)**
+Current version: **1.2 (code 272)**
 
 ## Install
 
@@ -45,6 +45,9 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 272)** — Bluey cards: English, Francais, Arabic
+  only.
 
 - **1.2 (code 271)** — Bluey cards in Kids Series with poster
   picture: English, Francais, Deutsch, Espanol, Italiano
