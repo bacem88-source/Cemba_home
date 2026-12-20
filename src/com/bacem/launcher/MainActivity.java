@@ -8736,25 +8736,15 @@ public class MainActivity extends Activity {
         // 257: KidsTube first -- opens YouTube 2 (repackaged Cobalt
         // v1.0.8, package ...cobalu, Jannah's account; installed and
         // working on his box Dec 17, 2026).
-        // 274 (his ask): our YouTube Kids (Cobalt base, own
-        // package/icon). Installed = opens it; not installed =
-        // placeholder, tap downloads + installs it directly.
-        boolean ytkInstalled = false;
-        try { getPackageManager().getPackageInfo("com.bacem.youtubekids", 0); ytkInstalled = true; }
-        catch (Exception e) {}
-        final boolean ytk = ytkInstalled;
-        kidsRow.addView(staticCard("YouTube Kids", ytk ? "Jannah's YouTube" : "Tap to install", "KIDS", 0xFFEC407A, R.drawable.tile_kids, new Runnable() {
-            @Override public void run() {
-                if (ytk) launchPackageRaw("com.bacem.youtubekids");
-                else downloadAndInstall("https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/YouTubeKids.apk", "YouTube Kids");
-            }}));
+        // 275: YouTube Kids card removed from Watching (his ask) --
+        // it lives in Kids Your apps now.
         // v4.13: the "YouTube Kids" card is gone (his ask -- its KIDS tag
         // overlapped the subtitle). Kids Songs, Cartoons and Learn & Play stay.
-        kidsRow.addView(staticCard("Kids Songs", "Sing-along favourites", "SING", 0xFF6A1B9A, R.drawable.tile_kids, new Runnable() {
+        kidsRow.addView(staticCard("Kids Songs", "Sing-along favourites", "SING", 0xFF6A1B9A, R.drawable.tile_kids_songs, new Runnable() {
             @Override public void run() { openCobaltSearch("kids songs nursery rhymes"); }}));
-        kidsRow.addView(staticCard("Cartoons", "Fun cartoons for kids", "FUN", 0xFF1565C0, R.drawable.tile_kids, new Runnable() {
+        kidsRow.addView(staticCard("Cartoons", "Fun cartoons for kids", "FUN", 0xFF1565C0, R.drawable.tile_kids_cartoons, new Runnable() {
             @Override public void run() { openCobaltSearch("cartoons for kids"); }}));
-        kidsRow.addView(staticCard("Learn & Play", "Letters, numbers, colours", "LEARN", 0xFF2E7D32, R.drawable.tile_kids, new Runnable() {
+        kidsRow.addView(staticCard("Learn & Play", "Letters, numbers, colours", "LEARN", 0xFF2E7D32, R.drawable.tile_kids_learn, new Runnable() {
             @Override public void run() { openCobaltSearch("learning videos for kids"); }}));
         // v4.35: Conan + Pokemon search shortcuts in the Kids watching
         // tab (his ask). Both open a search for the Arabic-dubbed
@@ -8763,9 +8753,9 @@ public class MainActivity extends Activity {
         // keeps Cobalt as is; Kids profile opens the normal YouTube app
         // (openKidsSearch) -- the YouTube app there is signed into
         // Jannah's Kids profile.
-        kidsRow.addView(staticCard("Conan", "Detective Conan in Arabic", "CONAN", 0xFFD32F2F, R.drawable.tile_kids, new Runnable() {
+        kidsRow.addView(staticCard("Conan", "Detective Conan in Arabic", "CONAN", 0xFFD32F2F, R.drawable.lg_conan, new Runnable() {
             @Override public void run() { openKidsSearch("\u0627\u0644\u0645\u062d\u0642\u0642 \u0643\u0648\u0646\u0627\u0646 \u0645\u062f\u0628\u0644\u062c"); }}));
-        kidsRow.addView(staticCard("Pokemon", "Pokemon in Arabic", "POKEMON", 0xFFF9A825, R.drawable.tile_kids, new Runnable() {
+        kidsRow.addView(staticCard("Pokemon", "Pokemon in Arabic", "POKEMON", 0xFFF9A825, R.drawable.lg_pokemon, new Runnable() {
             @Override public void run() { openKidsSearch("\u0628\u0648\u0643\u064a\u0645\u0648\u0646 \u0645\u062f\u0628\u0644\u062c"); }}));
     }
 
@@ -9634,12 +9624,16 @@ public class MainActivity extends Activity {
             }
         });
         Set<String> kids = kidsMode() ? csvSet("kids_apps") : null;
+        // 275 (his photo): YouTube Kids first in Kids Your apps,
+        // new logo; placeholder tap-to-install when missing.
+        if (kids != null) appsRow.addView(ytKidsTile());
         for (AppItem ai : sorted)
             // v1.2 code 242 (his report Dec 13, 2026): in Kids the
             // Kids apps choice wins over the Family hide -- YouTube
             // and Cartoony added in Kids apps never appeared
             // because they were hidden on the Family home row.
-            if (kids != null ? kids.contains(ai.comp.getPackageName())
+            if (kids != null ? (kids.contains(ai.comp.getPackageName())
+                    && !"com.bacem.youtubekids".equals(ai.comp.getPackageName()))
                 : !hidden.contains(ai.comp.getPackageName())) appsRow.addView(appCircle(ai));
         // 256: pinned apps always in Your apps (his list, no ESPRO;
         // more added later). Missing one shows a tile with its
@@ -9666,6 +9660,44 @@ public class MainActivity extends Activity {
                 if (!found) appsRow.addView(pinnedMissingTile(pin[0], pin[2]));
             }
         }
+    }
+
+    View ytKidsTile() {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        android.widget.ImageView iv = new android.widget.ImageView(this);
+        iv.setImageResource(R.drawable.lg_ytkids);
+        iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable clip = new GradientDrawable();
+        clip.setShape(GradientDrawable.OVAL);
+        iv.setClipToOutline(true);
+        iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) {
+                o.setOval(0, 0, v.getWidth(), v.getHeight());
+            }
+        });
+        boolean installed = false;
+        try { getPackageManager().getPackageInfo("com.bacem.youtubekids", 0); installed = true; }
+        catch (Exception e) {}
+        final boolean inst = installed;
+        iv.setContentDescription("YouTube Kids");
+        focusableOval(iv);
+        iv.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (inst) launchPackageRaw("com.bacem.youtubekids");
+                else downloadAndInstall("https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/YouTubeKids.apk", "YouTube Kids");
+            }
+        });
+        cell.addView(iv, new LinearLayout.LayoutParams(dp(84), dp(84)));
+        TextView lab = new TextView(this);
+        lab.setText(inst ? "YouTube Kids" : "YouTube Kids\nTap to install");
+        lab.setTextColor(Color.WHITE);
+        lab.setTextSize(13);
+        lab.setGravity(Gravity.CENTER);
+        cell.addView(lab);
+        cell.setPadding(dp(8), 0, dp(8), 0);
+        return cell;
     }
 
     View pinnedMissingTile(final String name, final String code) {

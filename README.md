@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 274)**
+Current version: **1.2 (code 275)**
 
 ## Install
 
@@ -45,6 +45,9 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 275)** — YouTube Kids logo tile first in Kids
+  Your apps (placeholder tap-to-install when missing).
 
 - **1.2 (code 274)** — Our YouTube Kids in Kids profile:
   placeholder tap-to-install when missing, opens it when
