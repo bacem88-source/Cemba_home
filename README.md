@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 266)**
+Current version: **1.2 (code 267)**
 
 ## Install
 
@@ -45,6 +45,10 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 267)** — Attessia TV, Hannibal TV and Telvza TV
+  play direct inside Cemba like El Hiwar Ettounsi; Tunisna TV
+  added.
 
 - **1.2 (code 266)** — Update check asks several mirrors so
   it finds a new version on the first try (no more 11 tries),

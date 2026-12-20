@@ -69,13 +69,15 @@ public class LiveTvActivity extends Activity {
     // app may not handle -- they fell through to the browser (Google).
     static final Ch[] YT = {
         new Ch("El Hiwar Ettounsi", "Tunisia - talk & news - live", "http://edge01.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 1).alt("https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live"),
-        new Ch("Attessia TV", "General - live", "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 0),
+        new Ch("Attessia TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8", 0xFFAD1457, R.drawable.lg_attessia, "9", 1).alt("https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live"),
         new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, 0, "ST", 6),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
-        new Ch("Hannibal TV", "General - live", "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live", 0xFF1565C0, R.drawable.lg_hannibal, "H", 0),
+        new Ch("Hannibal TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/hannibal/index.m3u8", 0xFF1565C0, R.drawable.lg_hannibal, "H", 1).alt("https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live"),
         new Ch("Zitouna TV", "News & faith - live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, R.drawable.lg_zitouna, "Z", 0),
-        new Ch("Telvza TV", "General - live", "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live", 0xFF5E35B1, R.drawable.lg_telvza, "T", 0),
+        new Ch("Telvza TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/telvza/index.m3u8", 0xFF5E35B1, R.drawable.lg_telvza, "T", 1).alt("https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live"),
+        // 267 (his ask): Tunisna TV direct, verified Dec 20, 2026.
+        new Ch("Tunisna TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/tunisna/index.m3u8", 0xFF00897B, 0, "TN", 1),
     };
     // v1.1 (2026-12-10, his ask): Arabic live channels on YouTube --
     // the Arabic sub-list under YouTube live. Handles verified to
