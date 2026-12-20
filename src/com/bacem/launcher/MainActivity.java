@@ -1717,6 +1717,14 @@ public class MainActivity extends Activity {
         // v3.61: if her time ran out while she was inside another app, the
         // go-home already pulled her back -- now show the Time's up box.
         try { kidsCheck(); } catch (Throwable t) {}
+        // 264: an interrupted update download brings its Retry popup
+        // back instead of leaving him on the home page.
+        try {
+            SharedPreferences up = getSharedPreferences("ui", MODE_PRIVATE);
+            String pu = up.getString("update_pending_url", "");
+            if (pu.length() > 0 && (updateDialog == null || !updateDialog.isShowing()))
+                showUpdateRetry(pu, up.getString("update_pending_name", ""), "interrupted");
+        } catch (Throwable t) {}
         // v3.87: re-arm the Kids timer alarm on resume (it fires even if the
         // activity was dead while she watched YouTube Kids).
         try { scheduleKidsAlarm(); } catch (Throwable t) {}
@@ -2014,6 +2022,12 @@ public class MainActivity extends Activity {
 
     void downloadAndInstall(final String apkUrl, final String remoteName) {
         updateCancelled = false;
+        // 264 (his rule): never drop home silently. Remember the
+        // pending update so if the box kills/restarts this screen
+        // mid-download, onResume brings the Retry popup back.
+        getSharedPreferences("ui", MODE_PRIVATE).edit()
+            .putString("update_pending_url", apkUrl)
+            .putString("update_pending_name", remoteName).commit();
         showUpdateProgress("Cemba Home update", "Downloading update " + remoteName + "...");
         new Thread(new Runnable() {
             @Override public void run() {
@@ -2035,7 +2049,9 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         closeUpdateProgress();
-                        if (err2 != null) { toast("Download failed (" + err2 + ") - tap Check for updates to retry"); return; }
+                        if (err2 != null) { showUpdateRetry(apkUrl, remoteName, err2); return; }
+                        getSharedPreferences("ui", MODE_PRIVATE).edit()
+                            .remove("update_pending_url").remove("update_pending_name").apply();
                         try {
                             android.net.Uri uri = android.net.Uri.parse("content://com.bacem.launcher.art/update.apk");
                             Intent i = new Intent(Intent.ACTION_VIEW);
@@ -2049,6 +2065,29 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    // 264: download stopped -- stay on screen with Retry (resumes
+    // from the partial file) or Cancel. Never silently home.
+    void showUpdateRetry(final String apkUrl, final String remoteName, String err) {
+        long have = new java.io.File(getFilesDir(), "update.part").length();
+        String msg = "Download stopped" + (err != null && err.length() > 0 ? " (" + err + ")" : "")
+            + (have > 0 ? "\n\n" + (have / 1048576) + " MB already downloaded - Retry continues from there." : "")
+            + "\n\nRetry now?";
+        new AlertDialog.Builder(this)
+            .setTitle("Cemba Home update")
+            .setMessage(msg)
+            .setPositiveButton("Retry", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(apkUrl, remoteName); }
+            })
+            .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    getSharedPreferences("ui", MODE_PRIVATE).edit()
+                        .remove("update_pending_url").remove("update_pending_name").apply();
+                }
+            })
+            .setCancelable(false)
+            .show();
     }
 
     // 263 (his report Dec 20, 2026): download stopped before 100%

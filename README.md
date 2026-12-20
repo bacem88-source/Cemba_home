@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 263)**
+Current version: **1.2 (code 264)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 264)** — A stopped update download stays on
+  screen with a Retry button (resumes from the partial file),
+  even after the home screen restarts. El Hiwar Ettounsi now
+  plays direct inside Cemba instead of via YouTube.
 
 - **1.2 (code 263)** — Update download resumes from where it
   stopped instead of starting over, and the screen stays awake

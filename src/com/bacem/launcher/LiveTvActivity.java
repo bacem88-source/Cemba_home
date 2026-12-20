@@ -68,7 +68,7 @@ public class LiveTvActivity extends Activity {
     // Attessia / Hannibal / Telvza were search URLs, which the YouTube
     // app may not handle -- they fell through to the browser (Google).
     static final Ch[] YT = {
-        new Ch("El Hiwar Ettounsi", "Talk & news - live", "https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 0),
+        new Ch("El Hiwar Ettounsi", "Tunisia - talk & news - live", "http://edge01.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 1).alt("https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live"),
         new Ch("Attessia TV", "General - live", "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 0),
         new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, 0, "ST", 6),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),

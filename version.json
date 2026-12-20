@@ -1,6 +1,6 @@
 {
-  "versionCode": 263,
+  "versionCode": 264,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "263: update download resumes from where it stopped, screen stays awake while downloading. Series posters included."
+  "notes": "264: stopped update download stays on screen with Retry (resumes). El Hiwar Ettounsi plays direct inside Cemba."
 }
