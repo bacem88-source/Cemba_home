@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 272)**
+Current version: **1.2 (code 273)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 273)** — Matches widget: new stadium background,
+  rotates matches every 5 seconds (Tunisian league first),
+  shows where to watch; tap a match in the list to play it on
+  Watania / beIN / Drama Live.
 
 - **1.2 (code 272)** — Bluey cards: English, Francais, Arabic
   only.

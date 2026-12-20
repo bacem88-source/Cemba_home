@@ -916,6 +916,19 @@ public class LiveTvActivity extends Activity {
         }
         buildChannels();
         refresh();
+        // 273: Matches widget watch option -- play this channel.
+        final String playName = getIntent().getStringExtra("play_name");
+        if (playName != null && playName.length() > 0) {
+            okHandler.postDelayed(new Runnable() {
+                @Override public void run() {
+                    Ch[][] all = { SPORT, AR_GEN, FREE };
+                    for (Ch[] arr : all) for (Ch c : arr)
+                        if (playName.equals(c.name)) {
+                            shown.clear(); shown.add(c); chSel = 0; playSelected(); return;
+                        }
+                }
+            }, 600);
+        }
     }
 
     // v1.1: the rows currently shown in the sidebar. Top-level groups

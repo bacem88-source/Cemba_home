@@ -82,8 +82,13 @@ public class Matches {
         for (Thread t : threads) {
             try { t.join(9000); } catch (InterruptedException e) { break; }
         }
+        // 273: Tunisian league first, then by kick-off.
         Collections.sort(out, new Comparator<Match>() {
-            @Override public int compare(Match a, Match b) { return Long.compare(a.kickoffMs, b.kickoffMs); }
+            @Override public int compare(Match a, Match b) {
+                boolean at = a.league.startsWith("Tunisian"), bt = b.league.startsWith("Tunisian");
+                if (at != bt) return at ? -1 : 1;
+                return Long.compare(a.kickoffMs, b.kickoffMs);
+            }
         });
         return out;
     }
@@ -158,6 +163,21 @@ public class Matches {
         SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("America/Toronto"));
         return f.format(d);
+    }
+
+    /** 273: where to watch, by league (ESPN broadcast data is
+     *  US-only, so this maps to the channels Cemba carries). */
+    public static String watchFor(String league) {
+        if (league.startsWith("Tunisian")) return "Watania 1 / Watania 2";
+        if (league.startsWith("CAF")) return "beIN Sports";
+        return "beIN Sports";
+    }
+    public static String[] watchOptions(String league) {
+        if (league.startsWith("Tunisian"))
+            return new String[]{"Watania 1", "Watania 2", "Drama Live (app)"};
+        return new String[]{"beIN Sports 1","beIN Sports 2","beIN Sports 3","beIN Sports 4",
+            "beIN Sports 5","beIN Sports 6","beIN Sports 7","beIN Sports 8","beIN Sports 9",
+            "Drama Live (app)"};
     }
 
     /** One-line label for a match: "Esp\u00e9rance 2 - 1 Club Africain"

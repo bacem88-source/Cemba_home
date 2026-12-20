@@ -3253,15 +3253,27 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    int matchIdx = 0;
+    android.os.Handler matchRotate;
     void updateMatchesCard() {
         if (matchesLine1Tv == null) return;
         if (lastMatches == null || lastMatches.isEmpty()) {
             matchesLine1Tv.setText("No matches today");
+            if (matchesLine2Tv != null) matchesLine2Tv.setText("");
             return;
         }
-        // v1.1: one line only (the next / live match) -- the card is a
-        // short wide banner, like his first example photo.
-        matchesLine1Tv.setText(Matches.lineFor(lastMatches.get(0)));
+        // 273 (his ask): rotate every 5 seconds, league + where
+        // to watch on the second line.
+        if (matchIdx >= lastMatches.size()) matchIdx = 0;
+        Matches.Match m = lastMatches.get(matchIdx);
+        matchesLine1Tv.setText(Matches.lineFor(m));
+        if (matchesLine2Tv != null)
+            matchesLine2Tv.setText(m.league + " - Watch: " + Matches.watchFor(m.league));
+        if (matchRotate == null) matchRotate = new android.os.Handler();
+        matchRotate.removeCallbacksAndMessages(null);
+        if (lastMatches.size() > 1) matchRotate.postDelayed(new Runnable() {
+            @Override public void run() { matchIdx++; updateMatchesCard(); }
+        }, 5000);
     }
 
     View matchesCard(int size) {
@@ -3273,7 +3285,7 @@ public class MainActivity extends Activity {
         });
         card.setClipToOutline(true);
         android.widget.ImageView bg = new android.widget.ImageView(this);
-        bg.setImageResource(R.drawable.bg_sport_1);
+        bg.setImageResource(R.drawable.bg_football); // 273: new stadium picture (his pick)
         bg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         card.addView(bg, new FrameLayout.LayoutParams(-1, -1));
         View shade = new View(this);
@@ -3289,6 +3301,8 @@ public class MainActivity extends Activity {
         matchesLine1Tv = cardLine(13, Color.rgb(225, 225, 230));
         matchesLine1Tv.setText("Loading...");
         texts.addView(matchesLine1Tv);
+        matchesLine2Tv = cardLine(11, Color.rgb(160, 230, 255));
+        texts.addView(matchesLine2Tv);
         if (lastMatchesOk) updateMatchesCard();
         card.addView(texts, new FrameLayout.LayoutParams(-1, -1));
         TextView chev = new TextView(this);

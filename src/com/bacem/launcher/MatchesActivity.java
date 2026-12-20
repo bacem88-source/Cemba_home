@@ -32,21 +32,50 @@ public class MatchesActivity extends Activity {
                             rest.setText("No matches available today.");
                             return;
                         }
-                        StringBuilder sb = new StringBuilder();
+                        rest.setText("Tap a match to watch");
                         String lastLeague = "";
-                        for (Matches.Match m : ms) {
+                        for (final Matches.Match m : ms) {
                             if (!m.league.equals(lastLeague)) {
-                                if (sb.length() > 0) sb.append("\n");
-                                sb.append(m.league.toUpperCase()).append("\n");
+                                addText(m.league.toUpperCase(), 20, Color.rgb(150, 200, 255));
                                 lastLeague = m.league;
                             }
-                            sb.append(Matches.lineFor(m)).append("\n");
+                            TextView row = addText(Matches.lineFor(m)
+                                + "   -   Watch: " + Matches.watchFor(m.league), 27, Color.rgb(230, 236, 245));
+                            row.setFocusable(true);
+                            row.setPadding(16, 10, 16, 10);
+                            row.setOnClickListener(new android.view.View.OnClickListener() {
+                                @Override public void onClick(android.view.View v) { watchDialog(m); }
+                            });
                         }
-                        rest.setText(sb.toString());
                     }
                 });
             }
         }).start();
+    }
+    void watchDialog(final Matches.Match m) {
+        final String[] opts = Matches.watchOptions(m.league);
+        new android.app.AlertDialog.Builder(this)
+            .setTitle(Matches.lineFor(m) + "\nWhere to watch")
+            .setItems(opts, new android.content.DialogInterface.OnClickListener() {
+                @Override public void onClick(android.content.DialogInterface d, int w) {
+                    String pick = opts[w];
+                    try {
+                        if (pick.startsWith("Drama Live")) {
+                            android.content.Intent li = getPackageManager()
+                                .getLaunchIntentForPackage("com.sneig.livedrama");
+                            if (li != null) { startActivity(li); return; }
+                            android.widget.Toast.makeText(MatchesActivity.this,
+                                "Drama Live not installed - Downloader code 9397034",
+                                android.widget.Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        android.content.Intent i = new android.content.Intent();
+                        i.setClassName("com.bacem.launcher", "com.bacem.launcher.LiveTvActivity");
+                        i.putExtra("play_name", pick);
+                        startActivity(i);
+                    } catch (Exception e) {}
+                }
+            }).show();
     }
     TextView addText(String s, int size, int color) {
         TextView t = new TextView(this);
