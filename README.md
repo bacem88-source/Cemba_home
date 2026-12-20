@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 259)**
+Current version: **1.2 (code 260)**
 
 ## Install
 
@@ -45,6 +45,10 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 260)** — Country lists like Tunisia, in both
+  Live TV and Radio: Algeria, Morocco, Egypt, Syria, Lebanon.
+  Lebanese radio starts with Fairuz (songs all day).
 
 - **1.2 (code 259)** — beIN Sports 2-9 main feeds on the
   1080p30 variant, dead backup links replaced; player now

@@ -259,6 +259,49 @@ public class LiveTvActivity extends Activity {
     // the list at the end. Each station with a known second stream
     // carries it as a fallback (Ch.alt); the player tries it when the
     // main link fails before giving up.
+
+    // 260 (his ask Dec 20, 2026): country Live TV lists like Tunisia.
+    // Streams verified playing Dec 20, 2026 (iptv-org country lists).
+    static final Ch[] TV_DZ = {
+        new Ch("Ennahar TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8", 0xFF2E7D32, 0, "EN", 1),
+        new Ch("Echorouk TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk/index.m3u8", 0xFFC62828, 0, "EC", 1),
+        new Ch("Echorouk News", "Algeria - news - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk_news/index.m3u8", 0xFFAD1457, 0, "EN", 1),
+        new Ch("El Bilad TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_bilad/index.m3u8", 0xFF1565C0, 0, "EB", 1),
+        new Ch("El Hayat TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_hayat_algerie/index.m3u8", 0xFFEF6C00, 0, "EH", 1),
+        new Ch("AL24 News", "Algeria - news - free", "https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/corp/66_al24_u4yga6h_240p/chunks.m3u8", 0xFF00695C, 0, "A24", 1),
+        new Ch("TV3 Algeria", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/a3/index.m3u8", 0xFF1B7A3D, 0, "TV3", 1),
+    };
+    static final Ch[] TV_MA = {
+        new Ch("2M Monde", "Morocco - general - free", "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", 0xFFC62828, 0, "2M", 1),
+        new Ch("Chada TV", "Morocco - general - free", "https://edge13.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8", 0xFF6A1B9A, 0, "CH", 1),
+        new Ch("MBC 5", "Morocco - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8", 0xFFAD1457, 0, "M5", 1),
+        new Ch("Medi1TV Maghreb", "Morocco - news - free", "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist.m3u8", 0xFF2E7D32, 0, "M1", 1),
+        new Ch("Arryadia", "Morocco - sport - free", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, 0, "AR", 1),
+    };
+    static final Ch[] TV_EG = {
+        new Ch("CBC Egypt", "Egypt - general - free", "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc/index.m3u8", 0xFFC62828, 0, "CBC", 1),
+        new Ch("CBC Drama", "Egypt - series - free", "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8", 0xFF6A1B9A, 0, "CD", 1),
+        new Ch("DMC", "Egypt - general - free", "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc/index.m3u8", 0xFF1565C0, 0, "DMC", 1),
+        new Ch("DMC Drama", "Egypt - series - free", "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc_drama/index.m3u8", 0xFF00897B, 0, "DD", 1),
+        new Ch("Extra News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/extra_news/index.m3u8", 0xFF37474F, 0, "EX", 1),
+        new Ch("Al Qahera News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/alqahera_news/index.m3u8", 0xFFEF6C00, 0, "AQ", 1),
+        new Ch("MBC Masr 2", "Egypt - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8", 0xFFAD1457, 0, "M2", 1),
+    };
+    static final Ch[] TV_SY = {
+        new Ch("Syria TV", "Syria - general - free", "https://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8", 0xFF2E7D32, 0, "SY", 1),
+        new Ch("Alikhbaria Syria", "Syria - news - free", "http://185.9.2.18/chid_423/index.m3u8", 0xFFC62828, 0, "AS", 1),
+        new Ch("Al-Souriya TV", "Syria - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-souriya-tv/e3150760fa5fd62776225433b8c3d406/index.m3u8", 0xFF1565C0, 0, "SO", 1),
+        new Ch("Halab Today TV", "Syria - general - free", "https://halabtoday-live.lg.mncdn.com/halabtoday/livestream/playlist.m3u8", 0xFFEF6C00, 0, "HT", 1),
+        new Ch("Syrian News Channel", "Syria - news - free", "http://edge01.cdn.omxx.net/live/ar/sy/xx/syria_news/index.m3u8", 0xFF37474F, 0, "SN", 1),
+    };
+    static final Ch[] TV_LB = {
+        new Ch("MTV Lebanon", "Lebanon - general - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/mtv_lebanon/live.livx/playlist.m3u8", 0xFF1565C0, 0, "MTV", 1),
+        new Ch("Al Jadeed", "Lebanon - general - free", "http://185.9.2.18/chid_391/mono.m3u8", 0xFF2E7D32, 0, "JD", 1),
+        new Ch("OTV Lebanon", "Lebanon - general - free", "https://otv.hibridcdn.net/otv/tv_abr/playlist.m3u8", 0xFFEF6C00, 0, "OTV", 1),
+        new Ch("Future TV", "Lebanon - general - free", "https://live.kwikmotion.com/futurelive/ftv.smil/playlist.m3u8", 0xFF6A1B9A, 0, "FT", 1),
+        new Ch("Aghani Aghani TV", "Lebanon - music - free", "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8", 0xFFD81B60, 0, "AG", 1),
+        new Ch("Arabica TV", "Lebanon - music - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF00897B, 0, "AR", 1),
+    };
     static final Ch[] RADIO_TN = {
         new Ch("Diwan FM", "Tunisia - news & talk - Sfax", "https://streaming.diwanfm.net/stream", 0xFF1565C0, 0, "DM", 7),
         new Ch("Mosaique FM", "Tunisia - music & talk", "https://radio.mosaiquefm.net/mosalive", 0xFFEF6C00, 0, "MF", 7).alt("http://radio.mosaiquefm.net:8000/mosalive"),
@@ -278,6 +321,45 @@ public class LiveTvActivity extends Activity {
         new Ch("Mosaique FM Studio", "Tunisia - studio TV", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
         new Ch("IFM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live", 0xFFD81B60, R.drawable.lg_youtube, "IF", 0),
         new Ch("Diwan FM Live", "Tunisia - YouTube live studio", "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live", 0xFF1565C0, R.drawable.lg_youtube, "DF", 0),
+    };
+
+    // 260: country radio lists like Tunisian (verified Dec 20, 2026;
+    // unverified-from-here stations at the end of each list).
+    static final Ch[] RADIO_DZ = {
+        new Ch("Jil FM", "Algeria - youth & music", "https://webradio1.tda.dz:8001/Jeunesse_64K.mp3", 0xFF2E7D32, 0, "JIL", 7),
+        new Ch("El Bahdja", "Algeria - Algiers", "https://webradio3.tda.dz:8001/ElBahdja_64K.mp3", 0xFF1565C0, 0, "EB", 7),
+        new Ch("Algerie Internationale", "Algeria - international", "https://webradio3.tda.dz:8001/Internationale_64K.mp3", 0xFF00695C, 0, "AI", 7),
+        new Ch("Radio Oran", "Algeria - Oran", "https://webradio2.tda.dz:8001/Oran_64K.mp3", 0xFFEF6C00, 0, "OR", 7),
+        new Ch("Zaman FM", "Algeria - oldies", "https://webradio2.tda.dz:8001/Zamen_64K.mp3", 0xFF6A1B9A, 0, "ZA", 7),
+        new Ch("Chaine 1", "Algeria - national, Arabic", "https://webradio1.tda.dz:8001/Chaine1_64K.mp3", 0xFFC62828, 0, "C1", 7),
+        new Ch("Chaine 3", "Algeria - French", "https://webradio1.tda.dz:8001/Chaine3_64K.mp3", 0xFF37474F, 0, "C3", 7),
+    };
+    static final Ch[] RADIO_MA = {
+        new Ch("Hit Radio", "Morocco - hits", "https://hitradio-maroc.ice.infomaniak.ch/hitradio-maroc-128.mp3", 0xFFC62828, 0, "HIT", 7),
+        new Ch("Radio Mars", "Morocco - sport & talk", "https://radiomars.ice.infomaniak.ch/radiomars-128.mp3", 0xFF2E7D32, 0, "RM", 7),
+        new Ch("Radio Aswat", "Morocco - talk", "https://broadcast.ice.infomaniak.ch/aswat-high.mp3", 0xFF1565C0, 0, "AS", 7),
+        new Ch("Med Radio", "Morocco - music & talk", "http://medradio.ice.infomaniak.ch/medradio-128.mp3", 0xFFEF6C00, 0, "MED", 7),
+        new Ch("Medi1 Radio", "Morocco - news & music", "https://cdn.live.easybroadcast.io/live/83_medi1radio-maghreb_8s9i4bn/playlist.m3u8", 0xFF00695C, 0, "M1", 7),
+        new Ch("MFM Radio", "Morocco - music", "https://a5.asurahosting.com:7980/radio.mp3", 0xFF6A1B9A, 0, "MFM", 7),
+    };
+    static final Ch[] RADIO_EG = {
+        new Ch("Radio Hits 88.2", "Egypt - hits - Cairo", "https://radiohits882.radioca.st/;", 0xFFC62828, 0, "88", 7),
+        new Ch("On Sport FM", "Egypt - sport", "https://carina.streamerr.co:2020/stream/OnSportFM", 0xFF2E7D32, 0, "ON", 7),
+        new Ch("Radio 9090", "Egypt - music & talk", "http://9090streaming.mobtada.com/9090FMEGYPT", 0xFFAD1457, 0, "90", 7),
+        new Ch("Nogoum FM", "Egypt - music & talk", "https://stream.zeno.fm/qb1zvsykm98uv", 0xFF1565C0, 0, "NG", 7),
+    };
+    static final Ch[] RADIO_SY = {
+        new Ch("Qadim FM", "Syria - oldies", "http://usa6.fastcast4u.com:5109/live", 0xFF6A1B9A, 0, "QD", 7),
+        new Ch("Sham FM", "Syria - music & talk", "https://radioshamfm.grtvstream.com:8400/;", 0xFFC62828, 0, "SH", 7),
+        new Ch("Syria TV Radio", "Syria - general", "https://stream2.syria.fm/syriatv1live/syriatv_audio/icecast.audio", 0xFF2E7D32, 0, "SY", 7),
+        new Ch("Nasaem Syria", "Syria - music", "https://stream.zeno.fm/u1wbm3k7gxquv", 0xFF00897B, 0, "NS", 7),
+    };
+    static final Ch[] RADIO_LB = {
+        new Ch("Fairuz", "Lebanon - Fairuz songs all day", "https://stream.zeno.fm/9vrahqqfuuhvv", 0xFFD81B60, 0, "FZ", 7).alt("https://stream.zeno.fm/xkhnk4vee18uv"),
+        new Ch("Voice of Lebanon", "Lebanon - news & talk", "https://l3.itworkscdn.net/itwaudio/9054/stream", 0xFFC62828, 0, "VL", 7),
+        new Ch("Fame FM Lebanon", "Lebanon - hits", "https://l3.itworkscdn.net/itwaudio/9044/stream", 0xFFEF6C00, 0, "FM", 7),
+        new Ch("Sawt Kol Lebnan", "Lebanon - general", "https://audio.osina.cloud:9323/stream", 0xFF1565C0, 0, "SK", 7),
+        new Ch("Adeem", "Lebanon - oldies", "https://usa19.fastcast4u.com/adeem", 0xFF6A1B9A, 0, "AD", 7),
     };
     static final Ch[] RADIO_AR = {
         new Ch("Rotana FM", "Arabic - music - Saudi", "http://philae.shoutca.st:8250/stream", 0xFFC62828, 0, "RF", 7),
@@ -483,7 +565,7 @@ public class LiveTvActivity extends Activity {
         new Ch("Euronews English", "Education & news - English", "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8", 0xFF00695C, 0, "EN", 1),
         new Ch("Euronews French", "Education & news - French", "https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8", 0xFF00897B, 0, "EF", 1),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites", "Religious", "Business", "Education" };
+    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites", "Religious", "Business", "Education", "Algeria", "Morocco", "Egypt", "Syria", "Lebanon" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
@@ -520,6 +602,7 @@ public class LiveTvActivity extends Activity {
     static final int RELIGIOUS_CAT = 27;
     static final int BUSINESS_CAT = 28;
     static final int EDUCATION_CAT = 29;
+    static final int DZ_CAT = 30, MA_CAT = 31, EG_CAT = 32, SY_CAT = 33, LB_CAT = 34;
     // v1.1: the old KIDS_CATS / isKidsCat flat-list helpers are gone --
     // Kids mode is a group in the grouped sidebar now (see ROWS).
 
@@ -543,6 +626,11 @@ public class LiveTvActivity extends Activity {
     static final Row[] ROWS = {
         new Row("All channels", 0, 0, -1, true, G_ALL),
         new Row("Tunisia", 1, 1, G_ALL, false, -1),
+        new Row("Algeria", 1, DZ_CAT, G_ALL, false, -1),
+        new Row("Morocco", 1, MA_CAT, G_ALL, false, -1),
+        new Row("Egypt", 1, EG_CAT, G_ALL, false, -1),
+        new Row("Syria", 1, SY_CAT, G_ALL, false, -1),
+        new Row("Lebanon", 1, LB_CAT, G_ALL, false, -1),
         new Row("News", 1, 2, G_ALL, false, -1),
         new Row("Arabic", 1, 3, G_ALL, false, -1),
         new Row("Sport", 1, 4, G_ALL, false, -1),
@@ -579,12 +667,17 @@ public class LiveTvActivity extends Activity {
     // live in Tunisian with YouTube/studio icons.
     static final Row[] RADIO_ROWS = {
         new Row("Tunisian", 0, 0, -1, false, -1),
-        new Row("Arabic", 0, 1, -1, false, -1),
-        new Row("World", 0, 2, -1, false, -1),
-        new Row("Canadian", 0, 3, -1, false, -1),
-        new Row("French", 0, 4, -1, false, -1),
-        new Row("USA", 0, 5, -1, false, -1),
-        new Row("Quran", 0, 6, -1, false, -1),
+        new Row("Algerian", 0, 1, -1, false, -1),
+        new Row("Moroccan", 0, 2, -1, false, -1),
+        new Row("Egyptian", 0, 3, -1, false, -1),
+        new Row("Syrian", 0, 4, -1, false, -1),
+        new Row("Lebanese", 0, 5, -1, false, -1),
+        new Row("Arabic", 0, 6, -1, false, -1),
+        new Row("World", 0, 7, -1, false, -1),
+        new Row("Canadian", 0, 8, -1, false, -1),
+        new Row("French", 0, 9, -1, false, -1),
+        new Row("USA", 0, 10, -1, false, -1),
+        new Row("Quran", 0, 11, -1, false, -1),
     };
 
     // v4.39: true when Cemba Home is in the Kids profile. The Live TV
@@ -620,9 +713,9 @@ public class LiveTvActivity extends Activity {
     // buildChannels). Only used by the old in-guide Radio category;
     // radio mode uses the sidebar instead, so radioSub stays -1 there.
     int radioSub = -1;
-    static final String[] RADIO_SUBS = { "Tunisian", "Arabic", "World", "Canadian", "French", "USA", "Quran" };
-    static final int[] RADIO_SUB_COLORS = { 0xFFD32F2F, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00, 0xFF2E7D32 };
-    static final String[] RADIO_SUB_INITS = { "TN", "AR", "W", "CA", "FR", "US", "QR" };
+    static final String[] RADIO_SUBS = { "Tunisian", "Algerian", "Moroccan", "Egyptian", "Syrian", "Lebanese", "Arabic", "World", "Canadian", "French", "USA", "Quran" };
+    static final int[] RADIO_SUB_COLORS = { 0xFFD32F2F, 0xFF2E7D32, 0xFFC62828, 0xFFAD1457, 0xFF00695C, 0xFFD81B60, 0xFF6A1B9A, 0xFF1565C0, 0xFFC62828, 0xFF1B7A3D, 0xFFEF6C00, 0xFF2E7D32 };
+    static final String[] RADIO_SUB_INITS = { "TN", "DZ", "MA", "EG", "SY", "LB", "AR", "W", "CA", "FR", "US", "QR" };
     // v1.1: one view per VISIBLE sidebar row (not per CATS entry --
     // the sidebar is grouped now). Rebuilt by buildCats() whenever
     // a group expands or collapses.
@@ -844,7 +937,7 @@ public class LiveTvActivity extends Activity {
 
     // v1.1: the full guide list (cat 0) as one helper.
     void addAllGuide() {
-        addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
+        addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(TV_DZ); addAll(TV_MA); addAll(TV_EG); addAll(TV_SY); addAll(TV_LB); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
         if (iptvConfiguredHere()) {
             if (iptv.isEmpty()) {
                 shown.add(new Ch(iptvLoading ? "Loading provider channels..." : "No provider channels found", iptvLoading ? "Please wait" : "Test the connection in Settings > My IPTV", null, 0xFF3A4152, 0, "?", 3));
@@ -882,12 +975,17 @@ public class LiveTvActivity extends Activity {
     static Ch[] radioSubStations(int sub) {
         switch (sub) {
             case 0: return RADIO_TN;
-            case 1: return RADIO_AR;
-            case 2: return RADIO_WORLD;
-            case 3: return RADIO_CA;
-            case 4: return RADIO_FR;
-            case 5: return RADIO_US;
-            case 6: return RADIO_QURAN;
+            case 1: return RADIO_DZ;
+            case 2: return RADIO_MA;
+            case 3: return RADIO_EG;
+            case 4: return RADIO_SY;
+            case 5: return RADIO_LB;
+            case 6: return RADIO_AR;
+            case 7: return RADIO_WORLD;
+            case 8: return RADIO_CA;
+            case 9: return RADIO_FR;
+            case 10: return RADIO_US;
+            case 11: return RADIO_QURAN;
             default: return RADIO_TN;
         }
     }
@@ -976,7 +1074,7 @@ public class LiveTvActivity extends Activity {
             if (favs.isEmpty()) shown.add(new Ch("No favorites yet", "Hold OK on a channel to add it here", null, 0xFF3A4152, 0, "\u2605", 3));
             else {
                 java.util.List<Ch> all = new java.util.ArrayList<Ch>();
-                for (Ch[] a : new Ch[][]{FREE,AR_NEWS,AR_GEN,SPORT,WORLD,SERIES,DOC,MOVIES,MUSIC,RELIGIOUS,BUSINESS,EDUCATION,KIDS_MOVIES,KIDS_SERIES,KIDS_LIVE,YT,YT_AR,PODCAST_TN,PODCAST_EN,PODCAST_FR}) for (Ch c : a) all.add(c);
+                for (Ch[] a : new Ch[][]{FREE,AR_NEWS,AR_GEN,TV_DZ,TV_MA,TV_EG,TV_SY,TV_LB,SPORT,WORLD,SERIES,DOC,MOVIES,MUSIC,RELIGIOUS,BUSINESS,EDUCATION,KIDS_MOVIES,KIDS_SERIES,KIDS_LIVE,YT,YT_AR,PODCAST_TN,PODCAST_EN,PODCAST_FR}) for (Ch c : a) all.add(c);
                 for (Ch c : iptv) all.add(c);
                 java.util.Set<String> seen = new java.util.HashSet<String>();
                 for (Ch c : all) if (c.url != null && favs.contains(c.url) && seen.add(c.url)) shown.add(c);
@@ -985,6 +1083,11 @@ public class LiveTvActivity extends Activity {
         else if (cat == RELIGIOUS_CAT) { addAll(RELIGIOUS); }
         else if (cat == BUSINESS_CAT) { addAll(BUSINESS); }
         else if (cat == EDUCATION_CAT) { addAll(EDUCATION); }
+        else if (cat == DZ_CAT) { addAll(TV_DZ); }
+        else if (cat == MA_CAT) { addAll(TV_MA); }
+        else if (cat == EG_CAT) { addAll(TV_EG); }
+        else if (cat == SY_CAT) { addAll(TV_SY); }
+        else if (cat == LB_CAT) { addAll(TV_LB); }
         else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels
