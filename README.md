@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 273)**
+Current version: **1.2 (code 274)**
 
 ## Install
 
@@ -45,6 +45,10 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 274)** — Our YouTube Kids in Kids profile:
+  placeholder tap-to-install when missing, opens it when
+  installed; Kids blocker allows it.
 
 - **1.2 (code 273)** — Matches widget: new stadium background,
   rotates matches every 5 seconds (Tunisian league first),

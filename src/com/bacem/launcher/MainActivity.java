@@ -8736,8 +8736,18 @@ public class MainActivity extends Activity {
         // 257: KidsTube first -- opens YouTube 2 (repackaged Cobalt
         // v1.0.8, package ...cobalu, Jannah's account; installed and
         // working on his box Dec 17, 2026).
-        kidsRow.addView(staticCard("KidsTube", "Jannah's YouTube", "KIDS", 0xFFC62828, R.drawable.tile_kids, new Runnable() {
-            @Override public void run() { launchPackageRaw("io.gh.reisxd.tizentube.cobalu"); }}));
+        // 274 (his ask): our YouTube Kids (Cobalt base, own
+        // package/icon). Installed = opens it; not installed =
+        // placeholder, tap downloads + installs it directly.
+        boolean ytkInstalled = false;
+        try { getPackageManager().getPackageInfo("com.bacem.youtubekids", 0); ytkInstalled = true; }
+        catch (Exception e) {}
+        final boolean ytk = ytkInstalled;
+        kidsRow.addView(staticCard("YouTube Kids", ytk ? "Jannah's YouTube" : "Tap to install", "KIDS", 0xFFEC407A, R.drawable.tile_kids, new Runnable() {
+            @Override public void run() {
+                if (ytk) launchPackageRaw("com.bacem.youtubekids");
+                else downloadAndInstall("https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/YouTubeKids.apk", "YouTube Kids");
+            }}));
         // v4.13: the "YouTube Kids" card is gone (his ask -- its KIDS tag
         // overlapped the subtitle). Kids Songs, Cartoons and Learn & Play stay.
         kidsRow.addView(staticCard("Kids Songs", "Sing-along favourites", "SING", 0xFF6A1B9A, R.drawable.tile_kids, new Runnable() {
