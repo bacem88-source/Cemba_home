@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 260)**
+Current version: **1.2 (code 261)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 261)** — Updater fixed: Check for updates keeps
+  retrying in the same popup until it finds the update, and the
+  download shows progress and retries by itself instead of
+  failing silently.
 
 - **1.2 (code 260)** — Country lists like Tunisia, in both
   Live TV and Radio: Algeria, Morocco, Egypt, Syria, Lebanon.

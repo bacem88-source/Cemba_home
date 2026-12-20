@@ -1,6 +1,6 @@
 {
-  "versionCode": 260,
+  "versionCode": 261,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "260: country lists like Tunisia in Live TV and Radio - Algeria, Morocco, Egypt, Syria, Lebanon. Lebanese radio starts with Fairuz."
+  "notes": "261: updater fixed - Check for updates keeps retrying in the same popup, download shows progress and retries by itself."
 }

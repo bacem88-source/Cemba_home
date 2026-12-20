@@ -1898,66 +1898,100 @@ public class MainActivity extends Activity {
         checkForUpdates(false);
     }
 
+    // 261 (his report Dec 20, 2026): the updater failed on the first
+    // try (GitHub cache serving the old version file, so it said "up
+    // to date" and stopped) and tapping Download in the popup could
+    // do nothing visible when the download died. Fix: a manual check
+    // keeps retrying in the same popup until it finds the update
+    // (Back cancels), and the download shows progress in its popup
+    // and retries by itself instead of failing silently.
+    volatile boolean updateCancelled;
+    AlertDialog updateDialog;
+    TextView updateMsg;
+
+    void showUpdateProgress(String title, String msg) {
+        if (updateDialog != null && updateDialog.isShowing()) { updateMsg.setText(msg); return; }
+        updateMsg = new TextView(this);
+        updateMsg.setText(msg);
+        updateMsg.setTextSize(hsp(15));
+        updateMsg.setPadding(hdp(24), hdp(16), hdp(24), hdp(8));
+        updateDialog = new AlertDialog.Builder(this)
+            .setTitle(title).setView(updateMsg)
+            .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) { updateCancelled = true; }
+            }).create();
+        updateDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+            @Override public void onCancel(DialogInterface d) { updateCancelled = true; }
+        });
+        updateDialog.show();
+    }
+    void closeUpdateProgress() {
+        if (updateDialog != null) { try { updateDialog.dismiss(); } catch (Exception e) {} updateDialog = null; }
+    }
+
+    // One fetch of version.json. Returns {remoteCode, remoteName,
+    // apkUrl, notes} or null on error. Blocking: call off the UI thread.
+    Object[] fetchVersionOnce() {
+        try {
+            String freshUrl = UPDATE_URL + "?t=" + System.currentTimeMillis();
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(freshUrl).openConnection();
+            c.setConnectTimeout(10000); c.setReadTimeout(15000);
+            c.setRequestMethod("GET"); c.setRequestProperty("Accept", "application/json");
+            if (c.getResponseCode() >= 400) return null;
+            Object parsed = Iptv.parseJson(Tubi.readBody(c));
+            if (!(parsed instanceof java.util.Map)) return null;
+            java.util.Map<?, ?> m = (java.util.Map<?, ?>) parsed;
+            int rc = 0; Object vc = m.get("versionCode");
+            if (vc instanceof Number) rc = ((Number) vc).intValue();
+            else if (vc != null) rc = Integer.parseInt(String.valueOf(vc).trim());
+            return new Object[]{ rc, str(m.get("versionName")), str(m.get("apkUrl")), str(m.get("notes")) };
+        } catch (Exception e) { return null; }
+    }
+    static String str(Object o) { return o == null ? "" : String.valueOf(o); }
+
     void checkForUpdates(final boolean manual) {
-        // v4.36: the first tap used to do nothing at all -- no dialog, no
-        // toast. Two causes: (1) GitHub's raw CDN can serve a stale
-        // version.json, so the check silently concluded "up to date";
-        // (2) nothing told him the tap had registered while the fetch
-        // was still running. Fix: show "Checking..." at once on a manual
-        // check, and add a cache-buster (?t=now) so the fetch is always
-        // fresh instead of a cached copy.
-        if (manual) toast("Checking for updates...");
-        final String freshUrl = UPDATE_URL + "?t=" + System.currentTimeMillis();
+        updateCancelled = false;
+        if (manual) showUpdateProgress("Cemba Home update", "Checking for updates...");
         new Thread(new Runnable() {
             @Override public void run() {
-                String err = null;
-                int remoteCode = 0;
-                String remoteName = "";
-                String apkUrl = "";
-                String notes = "";
-                try {
-                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(freshUrl).openConnection();
-                    c.setConnectTimeout(10000);
-                    c.setReadTimeout(15000);
-                    c.setRequestMethod("GET");
-                    c.setRequestProperty("Accept", "application/json");
-                    int code = c.getResponseCode();
-                    if (code >= 400) throw new Exception("HTTP " + code);
-                    String body = Tubi.readBody(c);
-                    Object parsed = Iptv.parseJson(body);
-                    if (!(parsed instanceof java.util.Map)) throw new Exception("bad version file");
-                    java.util.Map<?, ?> m = (java.util.Map<?, ?>) parsed;
-                    Object vc = m.get("versionCode");
-                    if (vc instanceof Number) remoteCode = ((Number) vc).intValue();
-                    else if (vc != null) remoteCode = Integer.parseInt(String.valueOf(vc).trim());
-                    Object vn = m.get("versionName");
-                    if (vn != null) remoteName = String.valueOf(vn);
-                    Object au = m.get("apkUrl");
-                    if (au != null) apkUrl = String.valueOf(au);
-                    Object nt = m.get("notes");
-                    if (nt != null) notes = String.valueOf(nt);
-                } catch (Exception e) {
-                    err = String.valueOf(e.getMessage());
-                }
-                final int rc = remoteCode;
-                final String rn = remoteName;
-                final String au2 = apkUrl;
-                final String nt2 = notes;
-                final String err2 = err;
-                runOnUiThread(new Runnable() {
-                    @Override public void run() {
-                        if (err2 != null) {
-                            if (manual) toast("Could not check for updates");
+                // Manual: keep retrying in the same popup (the first
+                // try often reads GitHub's cached old version file).
+                // Automatic daily check: one silent try, as before.
+                int tries = manual ? 24 : 1;
+                for (int attempt = 1; attempt <= tries; attempt++) {
+                    if (updateCancelled) return;
+                    Object[] v = fetchVersionOnce();
+                    final int att = attempt;
+                    if (v != null) {
+                        final int rc = (Integer) v[0];
+                        final String rn = (String) v[1], au = (String) v[2], nt = (String) v[3];
+                        if (rc > installedVersionCode() && au.length() > 0) {
+                            runOnUiThread(new Runnable() { @Override public void run() {
+                                closeUpdateProgress(); showUpdateDialog(rn, au, nt);
+                            }});
                             return;
                         }
-                        int installed = installedVersionCode();
-                        if (rc > installed && au2.length() > 0) {
-                            showUpdateDialog(rn, au2, nt2);
-                        } else if (manual) {
-                            toast("You are up to date - version " + installedVersionName());
+                        if (!manual) return;
+                        if (attempt == tries) {
+                            runOnUiThread(new Runnable() { @Override public void run() {
+                                closeUpdateProgress();
+                                toast("You are up to date - version " + installedVersionName());
+                            }});
+                            return;
                         }
+                    } else if (!manual) return;
+                    if (attempt < tries) {
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            showUpdateProgress("Cemba Home update",
+                                "Checking for updates... try " + (att + 1) + " (Back to cancel)");
+                        }});
+                        try { Thread.sleep(5000); } catch (Exception e) {}
+                    } else if (manual) {
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            closeUpdateProgress(); toast("Could not check for updates - try again");
+                        }});
                     }
-                });
+                }
             }
         }).start();
     }
@@ -1979,63 +2013,29 @@ public class MainActivity extends Activity {
     }
 
     void downloadAndInstall(final String apkUrl, final String remoteName) {
-        toast("Downloading update " + remoteName + "...");
+        updateCancelled = false;
+        showUpdateProgress("Cemba Home update", "Downloading update " + remoteName + "...");
         new Thread(new Runnable() {
             @Override public void run() {
                 String err = null;
-                java.io.File out = new java.io.File(getFilesDir(), "update.apk");
-                try {
-                    // v4.37: follow GitHub's redirect by hand. The release
-                    // download URL answers 302 to the real file host, and
-                    // relying on HttpURLConnection's automatic redirect
-                    // left the N5 Max saving the redirect page instead of
-                    // the APK, so the installer said "problem parsing the
-                    // package". Follow up to 5 redirects manually.
-                    String url = apkUrl;
-                    java.io.InputStream in = null;
-                    for (int hop = 0; hop < 6; hop++) {
-                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                        c.setConnectTimeout(10000);
-                        c.setReadTimeout(60000);
-                        c.setRequestMethod("GET");
-                        c.setInstanceFollowRedirects(false);
-                        int code = c.getResponseCode();
-                        if (code >= 300 && code < 400) {
-                            String loc = c.getHeaderField("Location");
-                            if (loc == null || loc.length() == 0) throw new Exception("redirect without Location");
-                            url = loc;
-                            c.disconnect();
-                            continue;
-                        }
-                        if (code >= 400) throw new Exception("HTTP " + code);
-                        in = c.getInputStream();
-                        break;
+                for (int attempt = 1; attempt <= 5 && !updateCancelled; attempt++) {
+                    err = downloadUpdateOnce(apkUrl, remoteName, attempt);
+                    if (err == null) break;
+                    final int att = attempt; final String e2 = err;
+                    if (attempt < 5) {
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            showUpdateProgress("Cemba Home update",
+                                "Download problem (" + e2 + ") - retrying, try " + (att + 1) + " of 5...");
+                        }});
+                        try { Thread.sleep(4000); } catch (Exception e) {}
                     }
-                    if (in == null) throw new Exception("no download");
-                    java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-                    byte[] buf = new byte[8192];
-                    int n;
-                    while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
-                    fos.flush(); fos.close(); in.close();
-                    // The file must be a real APK (a ZIP). If GitHub gave
-                    // us an HTML page instead, refuse it here with a clear
-                    // message rather than letting the installer fail with
-                    // "problem parsing the package".
-                    java.io.FileInputStream fin = new java.io.FileInputStream(out);
-                    int b0 = fin.read();
-                    int b1 = fin.read();
-                    fin.close();
-                    if (out.length() < 1000000 || b0 != 'P' || b1 != 'K') {
-                        out.delete();
-                        throw new Exception("bad file");
-                    }
-                } catch (Exception e) {
-                    err = String.valueOf(e.getMessage());
                 }
+                if (updateCancelled) return;
                 final String err2 = err;
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        if (err2 != null) { toast("Download failed"); return; }
+                        closeUpdateProgress();
+                        if (err2 != null) { toast("Download failed (" + err2 + ") - tap Check for updates to retry"); return; }
                         try {
                             android.net.Uri uri = android.net.Uri.parse("content://com.bacem.launcher.art/update.apk");
                             Intent i = new Intent(Intent.ACTION_VIEW);
@@ -2049,6 +2049,53 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    // One download try with progress in the popup. Null = success.
+    String downloadUpdateOnce(final String apkUrl, final String remoteName, int attempt) {
+        java.io.File out = new java.io.File(getFilesDir(), "update.apk");
+        try {
+            // v4.37: follow GitHub's redirect by hand (see 260 notes).
+            String url = apkUrl + "?t=" + System.currentTimeMillis();
+            java.io.InputStream in = null; long total = -1;
+            for (int hop = 0; hop < 6; hop++) {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(60000);
+                c.setRequestMethod("GET"); c.setInstanceFollowRedirects(false);
+                int code = c.getResponseCode();
+                if (code >= 300 && code < 400) {
+                    String loc = c.getHeaderField("Location");
+                    if (loc == null || loc.length() == 0) throw new Exception("redirect without Location");
+                    url = loc; c.disconnect(); continue;
+                }
+                if (code >= 400) throw new Exception("HTTP " + code);
+                total = c.getContentLength(); in = c.getInputStream(); break;
+            }
+            if (in == null) throw new Exception("no download");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+            byte[] buf = new byte[65536]; int n; long got = 0; int lastPct = -1;
+            while ((n = in.read(buf)) > 0) {
+                if (updateCancelled) { fos.close(); in.close(); return "cancelled"; }
+                fos.write(buf, 0, n); got += n;
+                if (total > 0) {
+                    int pct = (int) (got * 100 / total);
+                    if (pct != lastPct && pct % 5 == 0) {
+                        lastPct = pct; final int p = pct;
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            showUpdateProgress("Cemba Home update",
+                                "Downloading update " + remoteName + "... " + p + "%");
+                        }});
+                    }
+                }
+            }
+            fos.flush(); fos.close(); in.close();
+            java.io.FileInputStream fin = new java.io.FileInputStream(out);
+            int b0 = fin.read(); int b1 = fin.read(); fin.close();
+            if (out.length() < 1000000 || b0 != 'P' || b1 != 'K') { out.delete(); throw new Exception("bad file"); }
+            return null;
+        } catch (Exception e) {
+            return e.getMessage() == null ? "error" : e.getMessage();
+        }
     }
 
     @Override public void onBackPressed() {
