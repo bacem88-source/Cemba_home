@@ -2051,29 +2051,41 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    // One download try with progress in the popup. Null = success.
+    // 263 (his report Dec 20, 2026): download stopped before 100%
+    // and dropped him home. Now: partial file is kept and resumed
+    // with a Range request, screen stays awake while downloading.
     String downloadUpdateOnce(final String apkUrl, final String remoteName, int attempt) {
         java.io.File out = new java.io.File(getFilesDir(), "update.apk");
+        java.io.File part = new java.io.File(getFilesDir(), "update.part");
+        runOnUiThread(new Runnable() { @Override public void run() {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }});
         try {
-            // v4.37: follow GitHub's redirect by hand (see 260 notes).
+            long have = part.exists() ? part.length() : 0;
             String url = apkUrl + "?t=" + System.currentTimeMillis();
-            java.io.InputStream in = null; long total = -1;
+            java.io.InputStream in = null; long total = -1; boolean resumed = false;
             for (int hop = 0; hop < 6; hop++) {
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
                 c.setConnectTimeout(10000); c.setReadTimeout(60000);
                 c.setRequestMethod("GET"); c.setInstanceFollowRedirects(false);
+                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
                 int code = c.getResponseCode();
                 if (code >= 300 && code < 400) {
                     String loc = c.getHeaderField("Location");
                     if (loc == null || loc.length() == 0) throw new Exception("redirect without Location");
                     url = loc; c.disconnect(); continue;
                 }
+                if (code == 416) { part.delete(); have = 0; throw new Exception("restarting download"); }
                 if (code >= 400) throw new Exception("HTTP " + code);
-                total = c.getContentLength(); in = c.getInputStream(); break;
+                resumed = (code == 206 && have > 0);
+                long len = c.getContentLength();
+                total = len > 0 ? (resumed ? have + len : len) : -1;
+                in = c.getInputStream(); break;
             }
             if (in == null) throw new Exception("no download");
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-            byte[] buf = new byte[65536]; int n; long got = 0; int lastPct = -1;
+            if (!resumed) have = 0;
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(part, resumed);
+            byte[] buf = new byte[65536]; int n; long got = have; int lastPct = -1;
             while ((n = in.read(buf)) > 0) {
                 if (updateCancelled) { fos.close(); in.close(); return "cancelled"; }
                 fos.write(buf, 0, n); got += n;
@@ -2089,12 +2101,19 @@ public class MainActivity extends Activity {
                 }
             }
             fos.flush(); fos.close(); in.close();
-            java.io.FileInputStream fin = new java.io.FileInputStream(out);
+            if (total > 0 && part.length() < total) throw new Exception("connection dropped at " + (part.length() * 100 / total) + "%");
+            java.io.FileInputStream fin = new java.io.FileInputStream(part);
             int b0 = fin.read(); int b1 = fin.read(); fin.close();
-            if (out.length() < 1000000 || b0 != 'P' || b1 != 'K') { out.delete(); throw new Exception("bad file"); }
+            if (part.length() < 1000000 || b0 != 'P' || b1 != 'K') { part.delete(); throw new Exception("bad file"); }
+            if (out.exists()) out.delete();
+            if (!part.renameTo(out)) throw new Exception("could not finish file");
             return null;
         } catch (Exception e) {
             return e.getMessage() == null ? "error" : e.getMessage();
+        } finally {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }});
         }
     }
 

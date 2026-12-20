@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 262)**
+Current version: **1.2 (code 263)**
 
 ## Install
 
@@ -45,6 +45,10 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 263)** — Update download resumes from where it
+  stopped instead of starting over, and the screen stays awake
+  while downloading.
 
 - **1.2 (code 262)** — Series cards show the real poster
   (Choufli Hal, El Khottab Al Bab, Bab Al Hara, Maraya).
