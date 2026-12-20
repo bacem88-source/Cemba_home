@@ -320,6 +320,15 @@ public class LiveTvActivity extends Activity {
         new Ch("Aghani Aghani TV", "Lebanon - music - free", "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8", 0xFFD81B60, 0, "AG", 1),
         new Ch("Arabica TV", "Lebanon - music - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF00897B, 0, "AR", 1),
     };
+    // 269 (his ask): Libyan channels, verified Dec 20, 2026
+    // (Libya Al Ahrar link was dead, left out).
+    static final Ch[] TV_LY = {
+        new Ch("Libya Al Wataniya", "Libya - general - live", "https://cdn-globecast.akamaized.net/live/eds/libya_al_watanya/hls_roku/index.m3u8", 0xFF007A3D, 0, "LY", 1),
+        new Ch("Al Masar TV", "Libya - general - live", "https://starmenajo.com/hls/almasar/index.m3u8", 0xFFB71C1C, 0, "AM", 1),
+        new Ch("Wasat TV", "Libya - general - live", "https://alwasattv.hibridcdn.net/alwasattv/alwasat_abr/playlist.m3u8", 0xFF1565C0, 0, "W", 1),
+        new Ch("Tanasuh TV", "Libya - faith - live", "https://kilolink.pulsarstarsolutions.com/live/smil:tanasuhtv.smil/manifest.m3u8", 0xFF1B7A3D, 0, "T", 1),
+    };
+
     static final Ch[] RADIO_TN = {
         new Ch("Diwan FM", "Tunisia - news & talk - Sfax", "https://streaming.diwanfm.net/stream", 0xFF1565C0, 0, "DM", 7),
         new Ch("Mosaique FM", "Tunisia - music & talk", "https://radio.mosaiquefm.net/mosalive", 0xFFEF6C00, 0, "MF", 7).alt("http://radio.mosaiquefm.net:8000/mosalive"),
@@ -583,7 +592,7 @@ public class LiveTvActivity extends Activity {
         new Ch("Euronews English", "Education & news - English", "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8", 0xFF00695C, 0, "EN", 1),
         new Ch("Euronews French", "Education & news - French", "https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8", 0xFF00897B, 0, "EF", 1),
     };
-    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites", "Religious", "Business", "Education", "Algeria", "Morocco", "Egypt", "Syria", "Lebanon" };
+    static final String[] CATS = { "All channels", "Tunisia", "News", "Arabic", "Sport", "YouTube live", "World", "Series", "Documentary", "Movies", "Music", "Kids Movies", "Kids Series", "Kids", "Radio", "Podcasts \u2014 Tunisian", "Podcasts \u2014 English", "Podcasts \u2014 French", "YouTube live \u2014 Arabic", "Documentary \u2014 Arabic", "Documentary \u2014 English", "Documentary \u2014 French", "Podcasts", "YouTube live \u2014 All", "Documentary \u2014 All", "Kids \u2014 All", "Favorites", "Religious", "Business", "Education", "Algeria", "Morocco", "Egypt", "Syria", "Lebanon", "Libya" };
     // v4.41: Kids categories in CATS -- Kids Movies (11), Kids Series
     // (12), Kids live channels (13). In Kids mode the guide shows only
     // these three (see kidsMode + buildCats + the UP/DOWN keys). Family
@@ -620,7 +629,7 @@ public class LiveTvActivity extends Activity {
     static final int RELIGIOUS_CAT = 27;
     static final int BUSINESS_CAT = 28;
     static final int EDUCATION_CAT = 29;
-    static final int DZ_CAT = 30, MA_CAT = 31, EG_CAT = 32, SY_CAT = 33, LB_CAT = 34;
+    static final int DZ_CAT = 30, MA_CAT = 31, EG_CAT = 32, SY_CAT = 33, LB_CAT = 34, LY_CAT = 35;
     // v1.1: the old KIDS_CATS / isKidsCat flat-list helpers are gone --
     // Kids mode is a group in the grouped sidebar now (see ROWS).
 
@@ -651,6 +660,7 @@ public class LiveTvActivity extends Activity {
         new Row("Egypt", 1, EG_CAT, G_ALL, false, -1),
         new Row("Syria", 1, SY_CAT, G_ALL, false, -1),
         new Row("Lebanon", 1, LB_CAT, G_ALL, false, -1),
+        new Row("Libya", 1, LY_CAT, G_ALL, false, -1),
         new Row("News", 1, 2, G_ALL, false, -1),
         new Row("Arabic", 1, 3, G_ALL, false, -1),
         new Row("World", 1, 6, G_ALL, false, -1),
@@ -956,7 +966,7 @@ public class LiveTvActivity extends Activity {
 
     // v1.1: the full guide list (cat 0) as one helper.
     void addAllGuide() {
-        addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(TV_DZ); addAll(TV_MA); addAll(TV_EG); addAll(TV_SY); addAll(TV_LB); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
+        addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(TV_DZ); addAll(TV_MA); addAll(TV_EG); addAll(TV_SY); addAll(TV_LB); addAll(TV_LY); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
         if (iptvConfiguredHere()) {
             if (iptv.isEmpty()) {
                 shown.add(new Ch(iptvLoading ? "Loading provider channels..." : "No provider channels found", iptvLoading ? "Please wait" : "Test the connection in Settings > My IPTV", null, 0xFF3A4152, 0, "?", 3));
@@ -1107,6 +1117,7 @@ public class LiveTvActivity extends Activity {
         else if (cat == EG_CAT) { addAll(TV_EG); }
         else if (cat == SY_CAT) { addAll(TV_SY); }
         else if (cat == LB_CAT) { addAll(TV_LB); }
+        else if (cat == LY_CAT) { addAll(TV_LY); }
         else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
         else { addAll(KIDS_LIVE); }
         // v3.69: search filter -- when a query is set, keep only channels

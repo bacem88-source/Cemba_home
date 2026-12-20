@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 268)**
+Current version: **1.2 (code 269)**
 
 ## Install
 
@@ -45,6 +45,9 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 269)** — Libya list in Live TV: Libya Al
+  Wataniya, Al Masar TV, Wasat TV, Tanasuh TV.
 
 - **1.2 (code 268)** — Update download runs in a background
   service, so it survives the home screen restarting and opens

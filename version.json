@@ -1,6 +1,6 @@
 {
-  "versionCode": 268,
+  "versionCode": 269,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "268: update download in background service (survives home restart). YouTube live back to YouTube links."
+  "notes": "269: Libya channels in Live TV."
 }
