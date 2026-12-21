@@ -127,16 +127,9 @@ public class Logic {
     }
 
     public static long bedtimeRemainingMin(String bedtime, int nowMin) {
-        if (bedtime == null || bedtime.length() == 0) return -1;
+        if (!isValidBedtime(bedtime)) return -1;
         String[] parts = bedtime.split(":");
-        if (parts.length != 2) return -1;
-        int bed;
-        try {
-            int h = Integer.parseInt(parts[0]);
-            int m = Integer.parseInt(parts[1]);
-            if (h < 0 || h > 23 || m < 0 || m > 59) return -1;
-            bed = h * 60 + m;
-        } catch (Exception e) { return -1; }
+        int bed = Integer.parseInt(parts[0].trim()) * 60 + Integer.parseInt(parts[1].trim());
         long r = (long) bed - (long) nowMin;
         return r < 0 ? 0 : r;
     }

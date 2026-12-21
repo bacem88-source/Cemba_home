@@ -272,13 +272,13 @@ public class Iptv {
             c.setRequestProperty("User-Agent", "CembaHome/3.54");
             int code = c.getResponseCode();
             if (code >= 400) throw new Exception("HTTP " + code);
-            BufferedReader r = new BufferedReader(
-                new InputStreamReader(c.getInputStream(), "UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = r.readLine()) != null) sb.append(line).append('\n');
-            r.close();
-            return sb.toString();
+            try (BufferedReader r = new BufferedReader(
+                    new InputStreamReader(c.getInputStream(), "UTF-8"))) {
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = r.readLine()) != null) sb.append(line).append('\n');
+                return sb.toString();
+            }
         } finally {
             if (c != null) c.disconnect();
         }

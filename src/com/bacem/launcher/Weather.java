@@ -246,16 +246,18 @@ public class Weather {
     }
     public static File pngFile(Context ctx) { return new File(ctx.getFilesDir(), "weather.png"); }
     public static void refreshArt(Context ctx, Weather w) {
+        Bitmap bmp = null;
+        Bitmap scene = null;
+        Bitmap scaled = null;
         try {
-            Bitmap bmp = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888);
+            bmp = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bmp);
-            Bitmap scene = null;
             try { scene = android.graphics.BitmapFactory.decodeResource(ctx.getResources(), sceneFor(w.code, w.isDay)); }
             catch (Throwable t) { scene = null; }
             if (scene != null) {
                 float sc2 = Math.max(320f / scene.getWidth(), 180f / scene.getHeight());
                 int sw = Math.round(scene.getWidth() * sc2), sh = Math.round(scene.getHeight() * sc2);
-                Bitmap scaled = Bitmap.createScaledBitmap(scene, sw, sh, true);
+                scaled = Bitmap.createScaledBitmap(scene, sw, sh, true);
                 c.drawBitmap(scaled, (320 - sw) / 2, (180 - sh) / 2, null);
                 Paint sh3 = new Paint();
                 sh3.setShader(new LinearGradient(0, 0, 0, 180, 0x40000000, 0xA6000000, Shader.TileMode.CLAMP));
@@ -281,9 +283,14 @@ public class Weather {
             p.setTextSize(20);
             String hl = "H " + w.hi + "\u00B0   L " + w.lo + "\u00B0";
             c.drawText(hl, 320 - p.measureText(hl) - 16, 150, p);
-            FileOutputStream out = new FileOutputStream(pngFile(ctx));
-            bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
-            out.close();
+            try (FileOutputStream out = new FileOutputStream(pngFile(ctx))) {
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+            }
         } catch (Exception e) { /* keep old art */ }
+        finally {
+            if (scaled != null && scaled != scene) scaled.recycle();
+            if (scene != null) scene.recycle();
+            if (bmp != null) bmp.recycle();
+        }
     }
 }

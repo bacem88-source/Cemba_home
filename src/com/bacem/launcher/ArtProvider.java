@@ -15,15 +15,6 @@ public class ArtProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        // v4.31: serve the downloaded update APK to the system installer.
-        // The APK is downloaded to the app's files dir by downloadAndInstall
-        // and opened as content://com.bacem.launcher.art/update.apk.
-        if ("update.apk".equals(name)) {
-            // 280 audit: seekable real FD, pipe hid size/signature.
-            java.io.File f = new java.io.File(getContext().getFilesDir(), "update.apk");
-            if (!f.exists()) throw new FileNotFoundException("update.apk missing");
-            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
-        }
         if ("weather".equals(name)) {
             try {
                 ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
@@ -68,7 +59,6 @@ public class ArtProvider extends ContentProvider {
         }
     }
     @Override public String getType(Uri uri) {
-        if ("update.apk".equals(uri.getLastPathSegment())) return "application/vnd.android.package-archive";
         return "image/png";
     }
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }

@@ -208,6 +208,7 @@ public class PlayerActivity extends Activity {
                 // alt carries several URLs, one per line.
                 // code 259: same path as the loading timeout.
                 if (tryNextAlt()) return true;
+                android.util.Log.w("CembaPlayer", "Stream unavailable what=" + what + " extra=" + extra);
                 toast("Stream unavailable (err " + what + "/" + extra + ")");
                 finish();
                 return true;

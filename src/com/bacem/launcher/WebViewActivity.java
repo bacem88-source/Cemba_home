@@ -98,10 +98,10 @@ public class WebViewActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setBuiltInZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        // v4.45: the video stream is often served over http while the
-        // page is https -- the WebView blocks that mixed content by
-        // default, so the player loads but the video never starts.
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        // v4.45: some video streams are served over http while the page
+        // is https; compatibility mode allows passive media without
+        // blanket-allowing arbitrary active mixed scripts.
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         // Desktop-style UA: the site serves its full layout (the mobile
         // layout is cramped on a TV); the page is responsive either way.
         s.setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
@@ -120,6 +120,12 @@ public class WebViewActivity extends Activity {
         // sendBeacon before the page's scripts run, so the call
         // succeeds silently and the app can initialise.
         wv.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if (r == null || r.getUrl() == null) return true;
+                String scheme = r.getUrl().getScheme();
+                if (scheme == null) return true;
+                return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+            }
             // v4.49: the onPageStarted JS injection in v4.48 did not
             // take effect -- the page's own scripts run before the
             // injected override lands, so sendBeacon still throws and
@@ -132,11 +138,12 @@ public class WebViewActivity extends Activity {
             // runs. Only the main HTML document is touched; every
             // other request (JS, images, API) passes through normally.
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                HttpURLConnection c = null;
                 try {
                     if (r == null || !r.isForMainFrame()) return null;
                     String u = r.getUrl() != null ? r.getUrl().toString() : "";
-                    if (!u.startsWith("http")) return null;
-                    HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+                    if (!u.startsWith("http://") && !u.startsWith("https://")) return null;
+                    c = (HttpURLConnection) new URL(u).openConnection();
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(20000);
                     c.setRequestProperty("User-Agent", cachedUa);
@@ -145,12 +152,12 @@ public class WebViewActivity extends Activity {
                     if (code < 200 || code >= 300) return null;
                     String ct = c.getContentType();
                     if (ct != null && !ct.contains("text/html")) return null;
-                    InputStream in = c.getInputStream();
                     ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                    byte[] buf = new byte[8192];
-                    int n;
-                    while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
-                    in.close();
+                    try (InputStream in = c.getInputStream()) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
+                    }
                     String html = bos.toString("UTF-8");
                     String patch = "<script>window.navigator.sendBeacon=function(){return true;};</script>";
                     int head = html.indexOf("<head");
@@ -164,6 +171,8 @@ public class WebViewActivity extends Activity {
                             new ByteArrayInputStream(html.getBytes("UTF-8")));
                 } catch (Exception e) {
                     return null;
+                } finally {
+                    if (c != null) c.disconnect();
                 }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {

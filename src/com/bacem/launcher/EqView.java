@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -22,7 +23,7 @@ public class EqView extends View {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            if (!running) return;
+            if (!running || getVisibility() != VISIBLE) return;
             invalidate();
             handler.postDelayed(this, 80);
         }
@@ -45,14 +46,23 @@ public class EqView extends View {
     public void start() {
         if (running) return;
         running = true;
-        startMs = System.currentTimeMillis();
-        handler.post(tick);
+        startMs = SystemClock.uptimeMillis();
+        if (getVisibility() == VISIBLE) handler.post(tick);
     }
 
     public void stop() {
         running = false;
         handler.removeCallbacks(tick);
         invalidate();
+    }
+
+    @Override protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (visibility == VISIBLE) {
+            if (running) { handler.removeCallbacks(tick); handler.post(tick); }
+        } else {
+            handler.removeCallbacks(tick);
+        }
     }
 
     @Override protected void onDraw(Canvas cv) {
@@ -63,7 +73,7 @@ public class EqView extends View {
         float gap = 6f;
         float bw = (w - gap * (bars - 1)) / bars;
         if (bw < 2f) bw = 2f;
-        long t = System.currentTimeMillis() - startMs;
+        long t = SystemClock.uptimeMillis() - startMs;
         for (int i = 0; i < bars; i++) {
             float frac;
             if (running) {

@@ -48,20 +48,25 @@ public class Matches {
     };
 
     static String httpGet(String urlStr) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
-        c.setConnectTimeout(5000);
-        c.setReadTimeout(5000);
-        c.setRequestProperty("Accept", "application/json");
-        c.setRequestProperty("Accept-Encoding", "gzip");
-        InputStream in = c.getInputStream();
-        String enc = c.getContentEncoding();
-        if (enc != null && enc.toLowerCase(Locale.US).contains("gzip")) in = new GZIPInputStream(in);
-        BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) sb.append(line);
-        r.close();
-        return sb.toString();
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(urlStr).openConnection();
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            c.setRequestProperty("Accept", "application/json");
+            c.setRequestProperty("Accept-Encoding", "gzip");
+            InputStream in = c.getInputStream();
+            String enc = c.getContentEncoding();
+            if (enc != null && enc.toLowerCase(Locale.US).contains("gzip")) in = new GZIPInputStream(in);
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"))) {
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = r.readLine()) != null) sb.append(line);
+                return sb.toString();
+            }
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     /** Today's matches across all leagues, sorted by kick-off. Never

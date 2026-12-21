@@ -62,7 +62,10 @@ public class PowerService extends AccessibilityService {
             performGlobalAction(GLOBAL_ACTION_HOME);
         }
     }
+    public static final String PERM_INTERNAL = "com.bacem.launcher.INTERNAL_CONTROL";
+
     @Override public void onServiceConnected() {
+        try { if (receiver != null) unregisterReceiver(receiver); } catch (Exception e) {}
         receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context ctx, Intent intent) {
                 if (ACTION_POWER_DIALOG.equals(intent.getAction())) PowerService.this.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
@@ -76,17 +79,16 @@ public class PowerService extends AccessibilityService {
         f.addAction(ACTION_GO_HOME);
         // v3.99: on Android 14 (this box) the 2-arg registerReceiver throws
         // a SecurityException for an app targeting API 34 -- it must say
-        // whether the receiver is exported. That crash killed the whole
-        // app process (the service shares it with the launcher), so turning
-        // Cemba Power on in Accessibility broke everything and Cemba Home
-        // stopped working. These broadcasts are internal to Cemba Home
-        // only, so the receiver is NOT_EXPORTED on API 33+; older boxes
-        // keep the 2-arg call.
+        // whether the receiver is exported. These broadcasts are internal
+        // to Cemba Home only, so the receiver is NOT_EXPORTED on API 33+,
+        // and protected by the signature-level INTERNAL_CONTROL permission
+        // on older boxes (API 24-32).
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            registerReceiver(receiver, f);
+            registerReceiver(receiver, f, PERM_INTERNAL, null);
         }
+        tickHandler.removeCallbacks(tickR);
         tickHandler.postDelayed(tickR, 20000);
     }
     // v4.31: timer-up lockdown, denylist (not allowlist). v4.29 used an

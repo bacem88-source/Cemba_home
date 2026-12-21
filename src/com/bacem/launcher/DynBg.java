@@ -5,12 +5,14 @@ package com.bacem.launcher;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.Shader;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 public class DynBg extends View {
     static final int[][] PALETTES = {
@@ -25,9 +27,11 @@ public class DynBg extends View {
     Bitmap small;
     Canvas sc;
     final Rect dst = new Rect(); // 281 audit: reused, not allocated per frame
+    final Matrix shaderMatrix = new Matrix();
+    final RadialGradient[][] shaders = new RadialGradient[PALETTES.length][3];
     Paint blobPaint = new Paint();
     Handler h = new Handler(Looper.getMainLooper());
-    long t0 = System.currentTimeMillis();
+    long t0 = SystemClock.uptimeMillis();
     boolean running = false;
     final Runnable frame = new Runnable() {
         @Override public void run() {
@@ -37,7 +41,15 @@ public class DynBg extends View {
             h.postDelayed(this, 50);
         }
     };
-    public DynBg(Context ctx) { super(ctx); }
+    public DynBg(Context ctx) {
+        super(ctx);
+        for (int p = 0; p < PALETTES.length; p++) {
+            for (int i = 0; i < 3; i++) {
+                int col = PALETTES[p][i + 1];
+                shaders[p][i] = new RadialGradient(0f, 0f, 1f, col, col & 0x00FFFFFF, Shader.TileMode.CLAMP);
+            }
+        }
+    }
     public void setPalette(int i) {
         palette = Math.max(0, Math.min(PALETTES.length - 1, i));
         invalidate();
@@ -45,7 +57,7 @@ public class DynBg extends View {
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         running = true;
-        h.post(frame);
+        if (getVisibility() == VISIBLE) h.post(frame);
     }
     @Override protected void onVisibilityChanged(View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
@@ -70,14 +82,18 @@ public class DynBg extends View {
         }
         int[] pal = PALETTES[palette];
         sc.drawColor(pal[0]);
-        double t = (System.currentTimeMillis() - t0) / 1000.0;
+        double t = (SystemClock.uptimeMillis() - t0) / 1000.0;
         for (int i = 1; i <= 3; i++) {
             double sp = 0.045 + i * 0.02;
             double ph = i * 2.1;
             float cx = (float) (240 + 175 * Math.sin(t * sp + ph));
             float cy = (float) (125 + 82 * Math.cos(t * sp * 1.3 + ph));
             float r = 150 + i * 32;
-            blobPaint.setShader(new RadialGradient(cx, cy, r, pal[i], pal[i] & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            RadialGradient rg = shaders[palette][i - 1];
+            shaderMatrix.setScale(r, r);
+            shaderMatrix.postTranslate(cx, cy);
+            rg.setLocalMatrix(shaderMatrix);
+            blobPaint.setShader(rg);
             sc.drawCircle(cx, cy, r, blobPaint);
         }
         blobPaint.setShader(null);

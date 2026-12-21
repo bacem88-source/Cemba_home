@@ -21,11 +21,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** v4.55: Cemba's own photo picker. The box has no system photo picker
  *  (ACTION_OPEN_DOCUMENT finds nothing to open, so long-pressing the
@@ -48,8 +49,9 @@ public class AvatarPickerActivity extends Activity {
             : android.Manifest.permission.READ_EXTERNAL_STORAGE;
     }
     List<Uri> photos = new ArrayList<Uri>();
-    Map<Integer, Bitmap> thumbs = new HashMap<Integer, Bitmap>();
-    Set<Integer> loading = new HashSet<Integer>();
+    Map<Integer, Bitmap> thumbs = new ConcurrentHashMap<Integer, Bitmap>();
+    Set<Integer> loading = ConcurrentHashMap.newKeySet();
+    ExecutorService thumbPool = Executors.newFixedThreadPool(3);
     GridView grid;
     TextView emptyTv;
 
@@ -169,12 +171,12 @@ public class AvatarPickerActivity extends Activity {
                 iv.setImageBitmap(bm);
             } else {
                 iv.setImageResource(R.drawable.tile_default);
-                if (!loading.contains(position)) {
-                    loading.add(position);
+                if (loading.add(position) && !thumbPool.isShutdown()) {
                     final Uri uri = photos.get(position);
-                    new Thread(new Runnable() {
+                    thumbPool.execute(new Runnable() {
                         @Override public void run() {
                             try {
+                                if (isFinishing() || isDestroyed()) return;
                                 Bitmap t;
                                 if (android.os.Build.VERSION.SDK_INT >= 29) {
                                     t = getContentResolver().loadThumbnail(uri, new Size(320, 200), null);
@@ -187,16 +189,22 @@ public class AvatarPickerActivity extends Activity {
                                     t = android.provider.MediaStore.Images.Thumbnails.getThumbnail(getContentResolver(), id, android.provider.MediaStore.Images.Thumbnails.MINI_KIND, null);
                                 }
                                 if (t == null) return;
-                                thumbs.put(position, t);
+                                if (isFinishing() || isDestroyed()) { t.recycle(); return; }
+                                Bitmap prev = thumbs.put(position, t);
+                                if (prev != null && prev != t) prev.recycle();
                                 runOnUiThread(new Runnable() {
                                     @Override public void run() {
+                                        if (isFinishing() || isDestroyed()) return;
                                         View v = grid.findViewWithTag(position);
-                                        if (v instanceof ImageView) ((ImageView) v).setImageBitmap(thumbs.get(position));
+                                        Bitmap cur = thumbs.get(position);
+                                        if (v instanceof ImageView && cur != null && !cur.isRecycled()) {
+                                            ((ImageView) v).setImageBitmap(cur);
+                                        }
                                     }
                                 });
                             } catch (Throwable e) { /* leave placeholder -- never kill the app */ }
                         }
-                    }).start();
+                    });
                 }
             }
             iv.setOnFocusChangeListener(new View.OnFocusChangeListener() {
@@ -207,5 +215,15 @@ public class AvatarPickerActivity extends Activity {
             });
             return iv;
         }
+    }
+
+    @Override protected void onDestroy() {
+        thumbPool.shutdownNow();
+        for (Bitmap bm : thumbs.values()) {
+            if (bm != null && !bm.isRecycled()) bm.recycle();
+        }
+        thumbs.clear();
+        loading.clear();
+        super.onDestroy();
     }
 }

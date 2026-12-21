@@ -98,9 +98,6 @@ public class SleepTimerService extends Service {
             long end = p.getLong("sleep_end_ms", 0L);
             // 278 audit P0: clearing here made fire() unreachable.
             // Return the raw end; tickR fires, fire() clears.
-            if (end != 0 && end <= System.currentTimeMillis()) {
-                return end;
-            }
             return end;
         } catch (Exception e) { return 0L; }
     }

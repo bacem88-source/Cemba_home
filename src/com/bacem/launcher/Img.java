@@ -30,12 +30,19 @@ public class Img {
         }
     };
     static final ExecutorService EX = Executors.newFixedThreadPool(3);
+    static volatile Boolean lowHeapCached;
     // v3.89: heap cap in MB for this device (X96mini: 192). Default 256.
     static boolean lowHeap(Context ctx) {
+        Boolean cached = lowHeapCached;
+        if (cached != null) return cached;
         try {
             android.app.ActivityManager am = (android.app.ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
-            return am != null && am.getMemoryClass() <= 192;
-        } catch (Throwable t) { return false; }
+            boolean low = am != null && am.getMemoryClass() <= 192;
+            lowHeapCached = low;
+            return low;
+        } catch (Throwable t) {
+            return false;
+        }
     }
     public static void load(final Context ctx, final ImageView iv, final String uri) {
         if (uri == null || uri.length() == 0) return;
@@ -46,9 +53,9 @@ public class Img {
             @Override public void run() {
                 Bitmap bmp = null;
                 HttpURLConnection conn = null;
+                InputStream in = null;
                 try {
                     byte[] bytes = null;
-                    InputStream in;
                     if (uri.startsWith("http")) {
                         conn = (HttpURLConnection) new URL(uri).openConnection();
                         conn.setConnectTimeout(6000);
@@ -67,7 +74,6 @@ public class Img {
                             if (conn != null && buf.size() + n > MAX_DOWNLOAD) { tooBig = true; break; }
                             buf.write(chunk, 0, n);
                         }
-                        in.close();
                         if (!tooBig) bytes = buf.toByteArray();
                     }
                     if (bytes != null && bytes.length > 0) {
@@ -98,6 +104,7 @@ public class Img {
                     }
                     bmp = null;
                 } finally {
+                    if (in != null) { try { in.close(); } catch (Throwable t2) { /* ignore */ } }
                     if (conn != null) conn.disconnect();
                 }
                 if (bmp != null) {

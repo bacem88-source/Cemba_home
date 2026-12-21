@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bacem.launcher" android:versionCode="281" android:versionName="1.2">
+    package="com.bacem.launcher" android:versionCode="282" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+    <permission android:name="com.bacem.launcher.INTERNAL_CONTROL"
+        android:protectionLevel="signature"/>
+    <uses-permission android:name="com.bacem.launcher.INTERNAL_CONTROL"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.READ_TV_LISTINGS"/>
@@ -88,6 +91,9 @@
         <provider android:name=".ArtProvider"
             android:authorities="com.bacem.launcher.art"
             android:exported="true" android:grantUriPermissions="true"/>
+        <provider android:name=".UpdateProvider"
+            android:authorities="com.bacem.launcher.update"
+            android:exported="false" android:grantUriPermissions="true"/>
         <receiver android:name=".AlarmReceiver" android:exported="false"/>
         <receiver android:name=".KidsTimerReceiver" android:exported="false"/>
         <receiver android:name=".BootReceiver" android:exported="true">

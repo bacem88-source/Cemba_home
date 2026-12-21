@@ -1649,6 +1649,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        try { if (updatePoll != null) updatePoll.removeCallbacksAndMessages(null); } catch (Exception e) {}
         try { if (nowPlayingReceiver != null) unregisterReceiver(nowPlayingReceiver); } catch (Exception e) {}
         try { if (mediaSessionMgr != null && sessionListener != null) mediaSessionMgr.removeOnActiveSessionsChangedListener(sessionListener); } catch (Exception e) {}
     }
@@ -2061,7 +2062,7 @@ public class MainActivity extends Activity {
         getSharedPreferences("ui", MODE_PRIVATE).edit()
             .putString("update_pending_url", apkUrl)
             .putString("update_pending_name", remoteName)
-            .putString("update_state", "downloading").putInt("update_pct", 0).putString("update_err", "").commit();
+            .putString("update_state", "downloading").putInt("update_pct", 0).putString("update_err", "").apply();
         showUpdateProgress("Cemba Home update", "Downloading update " + remoteName + "...");
         UpdateService.start(this, apkUrl, remoteName);
         pollUpdate(apkUrl, remoteName);
@@ -2117,72 +2118,6 @@ public class MainActivity extends Activity {
             })
             .setCancelable(false)
             .show();
-    }
-
-    // 263 (his report Dec 20, 2026): download stopped before 100%
-    // and dropped him home. Now: partial file is kept and resumed
-    // with a Range request, screen stays awake while downloading.
-    String downloadUpdateOnce(final String apkUrl, final String remoteName, int attempt) {
-        java.io.File out = new java.io.File(getFilesDir(), "update.apk");
-        java.io.File part = new java.io.File(getFilesDir(), "update.part");
-        runOnUiThread(new Runnable() { @Override public void run() {
-            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        }});
-        try {
-            long have = part.exists() ? part.length() : 0;
-            String url = apkUrl + "?t=" + System.currentTimeMillis();
-            java.io.InputStream in = null; long total = -1; boolean resumed = false;
-            for (int hop = 0; hop < 6; hop++) {
-                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                c.setConnectTimeout(10000); c.setReadTimeout(60000);
-                c.setRequestMethod("GET"); c.setInstanceFollowRedirects(false);
-                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
-                int code = c.getResponseCode();
-                if (code >= 300 && code < 400) {
-                    String loc = c.getHeaderField("Location");
-                    if (loc == null || loc.length() == 0) throw new Exception("redirect without Location");
-                    url = loc; c.disconnect(); continue;
-                }
-                if (code == 416) { part.delete(); have = 0; throw new Exception("restarting download"); }
-                if (code >= 400) throw new Exception("HTTP " + code);
-                resumed = (code == 206 && have > 0);
-                long len = c.getContentLength();
-                total = len > 0 ? (resumed ? have + len : len) : -1;
-                in = c.getInputStream(); break;
-            }
-            if (in == null) throw new Exception("no download");
-            if (!resumed) have = 0;
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(part, resumed);
-            byte[] buf = new byte[65536]; int n; long got = have; int lastPct = -1;
-            while ((n = in.read(buf)) > 0) {
-                if (updateCancelled) { fos.close(); in.close(); return "cancelled"; }
-                fos.write(buf, 0, n); got += n;
-                if (total > 0) {
-                    int pct = (int) (got * 100 / total);
-                    if (pct != lastPct && pct % 5 == 0) {
-                        lastPct = pct; final int p = pct;
-                        runOnUiThread(new Runnable() { @Override public void run() {
-                            showUpdateProgress("Cemba Home update",
-                                "Downloading update " + remoteName + "... " + p + "%");
-                        }});
-                    }
-                }
-            }
-            fos.flush(); fos.close(); in.close();
-            if (total > 0 && part.length() < total) throw new Exception("connection dropped at " + (part.length() * 100 / total) + "%");
-            java.io.FileInputStream fin = new java.io.FileInputStream(part);
-            int b0 = fin.read(); int b1 = fin.read(); fin.close();
-            if (part.length() < 1000000 || b0 != 'P' || b1 != 'K') { part.delete(); throw new Exception("bad file"); }
-            if (out.exists()) out.delete();
-            if (!part.renameTo(out)) throw new Exception("could not finish file");
-            return null;
-        } catch (Exception e) {
-            return e.getMessage() == null ? "error" : e.getMessage();
-        } finally {
-            runOnUiThread(new Runnable() { @Override public void run() {
-                getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            }});
-        }
     }
 
     @Override public void onBackPressed() {
