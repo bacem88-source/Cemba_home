@@ -13,6 +13,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -64,23 +68,27 @@ public class Matches {
      *  throws -- a league that fails is skipped, so a partial list is
      *  better than nothing. Fetches the leagues in parallel so the
      *  whole refresh stays fast. */
+    // 281 audit: bounded pool instead of 9 raw threads per refresh.
+    static final ExecutorService EX = Executors.newFixedThreadPool(4);
+
     public static List<Match> fetchToday() {
         final List<Match> out = Collections.synchronizedList(new ArrayList<Match>());
-        List<Thread> threads = new ArrayList<Thread>();
+        List<Future<?>> futures = new ArrayList<Future<?>>();
         for (final String[] lg : LEAGUES) {
-            Thread t = new Thread(new Runnable() {
+            futures.add(EX.submit(new Runnable() {
                 @Override public void run() {
                     try {
                         String json = httpGet("https://site.api.espn.com/apis/site/v2/sports/soccer/" + lg[0] + "/scoreboard");
                         parseLeague(json, lg[1], out);
                     } catch (Exception e) { /* league skipped */ }
                 }
-            });
-            t.start();
-            threads.add(t);
+            }));
         }
-        for (Thread t : threads) {
-            try { t.join(9000); } catch (InterruptedException e) { break; }
+        // Same wait as the old join(9000) per league thread.
+        for (Future<?> f : futures) {
+            try { f.get(9000, TimeUnit.MILLISECONDS); }
+            catch (InterruptedException e) { break; }
+            catch (Exception e) { /* timeout/failed league skipped */ }
         }
         // 273: Tunisian league first, then by kick-off.
         Collections.sort(out, new Comparator<Match>() {

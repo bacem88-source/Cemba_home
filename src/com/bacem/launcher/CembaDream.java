@@ -16,17 +16,18 @@ import java.util.Locale;
 // any remote press wakes the box back to Cemba Home.
 public class CembaDream extends DreamService {
     Handler handler = new Handler();
+    final SimpleDateFormat clockFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
     ImageView photo;
     TextView clock;
     int idx = 0;
     Runnable tick = new Runnable() {
         @Override public void run() {
-            if (photo != null) {
+            if (photo != null && MainActivity.PHOTOS != null && MainActivity.PHOTOS.length > 0) {
                 photo.setImageResource(MainActivity.PHOTOS[idx % MainActivity.PHOTOS.length]);
                 idx++;
             }
             if (clock != null) {
-                clock.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
+                clock.setText(clockFmt.format(new Date()));
             }
             handler.postDelayed(this, 15000);
         }
@@ -59,5 +60,10 @@ public class CembaDream extends DreamService {
     @Override public void onDreamingStopped() {
         handler.removeCallbacks(tick);
         super.onDreamingStopped();
+    }
+
+    @Override public void onDetachedFromWindow() {
+        handler.removeCallbacks(tick);
+        super.onDetachedFromWindow();
     }
 }

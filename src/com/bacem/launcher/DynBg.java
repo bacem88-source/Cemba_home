@@ -24,13 +24,15 @@ public class DynBg extends View {
     int palette = 0;
     Bitmap small;
     Canvas sc;
+    final Rect dst = new Rect(); // 281 audit: reused, not allocated per frame
     Paint blobPaint = new Paint();
     Handler h = new Handler(Looper.getMainLooper());
     long t0 = System.currentTimeMillis();
     boolean running = false;
     final Runnable frame = new Runnable() {
         @Override public void run() {
-            if (!running) return;
+            // 281 audit: no redraw while hidden; onVisibilityChanged restarts.
+            if (!running || getVisibility() != VISIBLE) return;
             invalidate();
             h.postDelayed(this, 50);
         }
@@ -45,9 +47,18 @@ public class DynBg extends View {
         running = true;
         h.post(frame);
     }
+    @Override protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (visibility == VISIBLE) {
+            if (running) { h.removeCallbacks(frame); h.post(frame); }
+        } else {
+            h.removeCallbacks(frame);
+        }
+    }
     @Override protected void onDetachedFromWindow() {
         running = false;
         h.removeCallbacks(frame);
+        if (small != null) { small.recycle(); small = null; sc = null; }
         super.onDetachedFromWindow();
     }
     @Override protected void onDraw(Canvas c) {
@@ -70,6 +81,7 @@ public class DynBg extends View {
             sc.drawCircle(cx, cy, r, blobPaint);
         }
         blobPaint.setShader(null);
-        c.drawBitmap(small, null, new Rect(0, 0, W, H), null);
+        dst.set(0, 0, W, H);
+        c.drawBitmap(small, null, dst, null);
     }
 }

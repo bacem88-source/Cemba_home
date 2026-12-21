@@ -56,6 +56,7 @@ public class UpdateService extends Service {
         setState("downloading", 0, "");
         worker = new Thread(new Runnable() {
             @Override public void run() {
+              try {
                 String err = null;
                 for (int attempt = 1; !cancelled; attempt++) {
                     err = downloadOnce(apkUrl);
@@ -72,6 +73,10 @@ public class UpdateService extends Service {
                     setState("error", lastPct, err);
                 }
                 stopSelf();
+              } finally {
+                // 281 audit: don't hold a dead worker thread.
+                if (activeWorker == Thread.currentThread()) activeWorker = null;
+              }
             }
         });
         activeWorker = worker;
@@ -142,6 +147,7 @@ public class UpdateService extends Service {
             long have = part.exists() ? part.length() : 0;
             String url = apkUrl + (apkUrl.contains("?") ? "&t=" : "?t=") + System.currentTimeMillis();
             java.io.InputStream in = null; long total = -1; boolean resumed = false;
+            boolean retried416 = false;
             for (int hop = 0; hop < 6; hop++) {
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
                 c.setConnectTimeout(10000); c.setReadTimeout(60000);
@@ -155,13 +161,16 @@ public class UpdateService extends Service {
                 }
                 if (code == 416) {
                     // 280: retry inline clean, no failed attempt.
+                    // 281 audit: once only, and it must not eat a redirect hop.
                     part.delete(); have = 0; c.disconnect();
+                    if (retried416) throw new Exception("HTTP 416");
+                    retried416 = true; hop--;
                     url = apkUrl + (apkUrl.contains("?") ? "&t=" : "?t=") + System.currentTimeMillis();
                     continue;
                 }
                 if (code >= 400) throw new Exception("HTTP " + code);
                 resumed = (code == 206 && have > 0);
-                long len = c.getContentLength();
+                long len = c.getContentLengthLong();
                 total = len > 0 ? (resumed ? have + len : len) : -1;
                 in = c.getInputStream(); break;
             }

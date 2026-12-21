@@ -334,7 +334,9 @@ public class RadioService extends Service {
             loadHandler.postDelayed(loadTimeout, 10000);
             mp.prepareAsync();
         } catch (Exception e) {
-            onStreamError();
+            // 281 audit: cancel the pending timeout, try the next link.
+            loadHandler.removeCallbacks(loadTimeout);
+            if (!tryNextAlt()) onStreamError();
         }
     }
 

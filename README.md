@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 280)**
+Current version: **1.2 (code 281)**
 
 ## Install
 
@@ -45,6 +45,11 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 281)** — Radio (66/67) and podcast (15/15) logos;
+  performance quick wins (Img cache, DynBg visibility, sleep timer
+  main process, CembaDream, Matches executor); updater 416 retry
+  and RadioService catch fallback.
 
 - **1.2 (code 280)** — Logos for 35 TV channels; updater part-file
   bound to URL + seekable installer FD + install permission check;

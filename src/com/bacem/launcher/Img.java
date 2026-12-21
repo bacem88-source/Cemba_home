@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 public class Img {
     static final int MAX_DECODE_W = 1024;
+    static final int MAX_DOWNLOAD = 2 * 1024 * 1024; // 281 audit: cap poster bytes
     // v3.93: poster cache 8 MB -> 4 MB (the box has only 0.5 GB free).
     static final LruCache<String, Bitmap> CACHE = new LruCache<String, Bitmap>(4 * 1024) {
         @Override protected int sizeOf(String k, Bitmap v) {
@@ -44,15 +45,16 @@ public class Img {
         EX.execute(new Runnable() {
             @Override public void run() {
                 Bitmap bmp = null;
+                HttpURLConnection conn = null;
                 try {
                     byte[] bytes = null;
                     InputStream in;
                     if (uri.startsWith("http")) {
-                        HttpURLConnection c = (HttpURLConnection) new URL(uri).openConnection();
-                        c.setConnectTimeout(6000);
-                        c.setReadTimeout(6000);
-                        c.setRequestProperty("User-Agent", "Mozilla/5.0");
-                        in = c.getInputStream();
+                        conn = (HttpURLConnection) new URL(uri).openConnection();
+                        conn.setConnectTimeout(6000);
+                        conn.setReadTimeout(6000);
+                        conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+                        in = conn.getInputStream();
                     } else {
                         in = ctx.getContentResolver().openInputStream(Uri.parse(uri));
                     }
@@ -60,9 +62,13 @@ public class Img {
                         ByteArrayOutputStream buf = new ByteArrayOutputStream();
                         byte[] chunk = new byte[8192];
                         int n;
-                        while ((n = in.read(chunk)) >= 0) buf.write(chunk, 0, n);
+                        boolean tooBig = false;
+                        while ((n = in.read(chunk)) >= 0) {
+                            if (conn != null && buf.size() + n > MAX_DOWNLOAD) { tooBig = true; break; }
+                            buf.write(chunk, 0, n);
+                        }
                         in.close();
-                        bytes = buf.toByteArray();
+                        if (!tooBig) bytes = buf.toByteArray();
                     }
                     if (bytes != null && bytes.length > 0) {
                         // v3.89: X96mini heap is capped at 192 MB -- a big
@@ -83,11 +89,16 @@ public class Img {
                         bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
                     }
                 } catch (Throwable t) {
-                    // OutOfMemoryError included: never let one bad poster
-                    // kill the app -- free the cache and skip this poster.
-                    try { CACHE.evictAll(); } catch (Throwable t2) { /* ignore */ }
-                    try { System.gc(); } catch (Throwable t2) { /* ignore */ }
+                    // Never let one bad poster kill the app. 281 audit:
+                    // only an OutOfMemoryError frees the cache -- a routine
+                    // 404/timeout must not wipe every visible poster.
+                    if (t instanceof OutOfMemoryError) {
+                        try { CACHE.evictAll(); } catch (Throwable t2) { /* ignore */ }
+                        try { System.gc(); } catch (Throwable t2) { /* ignore */ }
+                    }
                     bmp = null;
+                } finally {
+                    if (conn != null) conn.disconnect();
                 }
                 if (bmp != null) {
                     CACHE.put(uri, bmp);
