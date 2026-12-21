@@ -2061,7 +2061,7 @@ public class MainActivity extends Activity {
         getSharedPreferences("ui", MODE_PRIVATE).edit()
             .putString("update_pending_url", apkUrl)
             .putString("update_pending_name", remoteName)
-            .putString("update_state", "downloading").putInt("update_pct", 0).commit();
+            .putString("update_state", "downloading").putInt("update_pct", 0).putString("update_err", "").commit();
         showUpdateProgress("Cemba Home update", "Downloading update " + remoteName + "...");
         UpdateService.start(this, apkUrl, remoteName);
         pollUpdate(apkUrl, remoteName);
@@ -2111,7 +2111,8 @@ public class MainActivity extends Activity {
             .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface d, int w) {
                     getSharedPreferences("ui", MODE_PRIVATE).edit()
-                        .remove("update_pending_url").remove("update_pending_name").apply();
+                        .remove("update_pending_url").remove("update_pending_name")
+                        .putString("update_state", "").putString("update_err", "").apply();
                 }
             })
             .setCancelable(false)

@@ -70,14 +70,14 @@ public class LiveTvActivity extends Activity {
     static final Ch[] YT = {
         new Ch("El Hiwar Ettounsi", "Tunisia - talk & news - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 1).alt("http://edge01.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8"),
         new Ch("Attessia TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8", 0xFFAD1457, R.drawable.lg_attessia, "9", 1).alt("https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live"),
-        new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, 0, "ST", 6),
+        new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, R.drawable.lg_star_tunis, "ST", 6),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
         new Ch("Hannibal TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/hannibal/index.m3u8", 0xFF1565C0, R.drawable.lg_hannibal, "H", 1).alt("https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live"),
         new Ch("Zitouna TV", "News & faith - live", "https://www.youtube.com/@zitouna_tv_officiel/live", 0xFF1B7A3D, R.drawable.lg_zitouna, "Z", 0),
         new Ch("Telvza TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/telvza/index.m3u8", 0xFF5E35B1, R.drawable.lg_telvza, "T", 1).alt("https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live"),
         // 267 (his ask): Tunisna TV direct, verified Dec 20, 2026.
-        new Ch("Tunisna TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/tunisna/index.m3u8", 0xFF00897B, 0, "TN", 1),
+        new Ch("Tunisna TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/tunisna/index.m3u8", 0xFF00897B, R.drawable.lg_tunisna_tv, "TN", 1),
     };
     // 268 (his ask): YouTube live keeps the YouTube channel
     // links; the Tunisia list keeps the direct links. Same
@@ -164,22 +164,22 @@ public class LiveTvActivity extends Activity {
         // code 259: beIN 2-9 mains on the _hd variant (1080p30);
         // _fhd variants are 720p/50fps or dead, fr_hd alts were dead
         // (checked 2026-12-19). _fhd stays as fallback where alive.
-        new Ch("beIN Sports 1", "Sport - beIN", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"),
-        new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1),
+        new Ch("beIN Sports 1", "Sport - beIN", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"),
+        new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1, DESK_UA),
         new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTS/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
-        new Ch("beIN Sports 2", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8"),
-        new Ch("beIN Sports 3", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8"),
-        new Ch("beIN Sports 4", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8"),
+        new Ch("beIN Sports 2", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8"),
+        new Ch("beIN Sports 3", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8"),
+        new Ch("beIN Sports 4", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b4", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8"),
         // code 258: beIN 5 main swapped to the _hd variant (1080p30, same
         // as beIN 2). The old _fhd main is really 720p50 and loaded forever
         // on his brother's Xiaomi box (2026-12-19); the old fr_hd alt was
         // dead (404). _fhd stays as the fallback.
-        new Ch("beIN Sports 5", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8"),
-        new Ch("beIN Sports 6", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8"),
-        new Ch("beIN Sports 7", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8"),
-        new Ch("beIN Sports 8", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8"),
-        new Ch("beIN Sports 9", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8"),
-        new Ch("Arryadia", "Sport - Morocco", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, 0, "AR", 1),
+        new Ch("beIN Sports 5", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b5", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8"),
+        new Ch("beIN Sports 6", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b6", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8"),
+        new Ch("beIN Sports 7", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b7", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8"),
+        new Ch("beIN Sports 8", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b8", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8"),
+        new Ch("beIN Sports 9", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b9", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8"),
+        new Ch("Arryadia", "Sport - Morocco", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, R.drawable.lg_arryadia, "AR", 1),
         new Ch("KTV Sport", "Kuwait - sport - free", "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_ktvsport, "KS", 1),
         new Ch("KTV Sport Plus", "Kuwait - sport - free", "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8", 0xFF2E7D32, R.drawable.lg_ktvsportplus, "KP", 1),
         new Ch("Jordan Sport", "Jordan - sport - free", "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8", 0xFF1565C0, R.drawable.lg_jordansport, "JS", 1),
@@ -216,8 +216,8 @@ public class LiveTvActivity extends Activity {
         new Ch("Aflam", "Movies - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8", 0xFFC62828, R.drawable.lg_aflam, "AF", 1),
         new Ch("iFilm Arabic", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilmar.m3u8", 0xFFAD1457, R.drawable.lg_ifilmarabic, "IF", 1),
         new Ch("Mix Hollywood", "Movies - Hollywood - free", "https://ml-pull-hwc.myco.io/MixTV/hls/index.m3u8", 0xFF6A1B9A, R.drawable.lg_mixhollywood, "MH", 1),
-        new Ch("Movies Action", "Action movies - free", "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8", 0xFFEF6C00, 0, "MA", 1),
-        new Ch("Movies Thriller", "Thriller movies - free", "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8", 0xFF37474F, 0, "MT", 1),
+        new Ch("Movies Action", "Action movies - free", "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8", 0xFFEF6C00, R.drawable.lg_movies_action, "MA", 1),
+        new Ch("Movies Thriller", "Thriller movies - free", "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8", 0xFF37474F, R.drawable.lg_movies_thriller, "MT", 1),
         new Ch("MBC Bollywood", "Bollywood movies - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8", 0xFF8E24AA, R.drawable.lg_mbcbollywood, "MB", 1),
         new Ch("Rotana Cinema", "Movies - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8", 0xFFC62828, R.drawable.lg_rotanacinema, "RC", 1),
         new Ch("iFilm 2", "Movies - Arabic - free", "https://live.presstv.co.uk/hls/ifilm2.m3u8", 0xFFAD1457, R.drawable.lg_ifilm2, "I2", 1),
@@ -225,7 +225,7 @@ public class LiveTvActivity extends Activity {
         new Ch("MBC+ Drama", "Drama & movies - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8", 0xFFAD1457, R.drawable.lg_mbcplusdrama, "MD", 1),
         new Ch("Action", "Action movies - French - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8", 0xFFEF6C00, R.drawable.lg_action, "AC", 1),
         new Ch("Cine Western", "Western movies - French - free", "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8", 0xFF6D4C41, R.drawable.lg_cinewestern, "CW", 1),
-        new Ch("24 Hour Free Movies", "Movies 24/7 - English - free", "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8", 0xFF37474F, 0, "24", 1),
+        new Ch("24 Hour Free Movies", "Movies 24/7 - English - free", "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8", 0xFF37474F, R.drawable.lg_24_hour_free_movies, "24", 1),
         new Ch("30A Classic Movies", "Classic movies - English - free", "https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8", 0xFF5D4037, R.drawable.lg_30aclassicmovies, "30", 1),
         new Ch("AMC Thrillers", "Thriller movies - English - free", "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8", 0xFFB71C1C, R.drawable.lg_amcthrillers, "AT", 1),
         new Ch("ARTFLIX Classics", "Classic movies - English - free", "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8", 0xFF4E342E, 0, "AX", 1),
@@ -281,52 +281,52 @@ public class LiveTvActivity extends Activity {
     // 260 (his ask Dec 20, 2026): country Live TV lists like Tunisia.
     // Streams verified playing Dec 20, 2026 (iptv-org country lists).
     static final Ch[] TV_DZ = {
-        new Ch("Ennahar TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8", 0xFF2E7D32, 0, "EN", 1),
-        new Ch("Echorouk TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk/index.m3u8", 0xFFC62828, 0, "EC", 1),
-        new Ch("Echorouk News", "Algeria - news - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk_news/index.m3u8", 0xFFAD1457, 0, "EN", 1),
-        new Ch("El Bilad TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_bilad/index.m3u8", 0xFF1565C0, 0, "EB", 1),
-        new Ch("El Hayat TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_hayat_algerie/index.m3u8", 0xFFEF6C00, 0, "EH", 1),
-        new Ch("AL24 News", "Algeria - news - free", "https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/corp/66_al24_u4yga6h_240p/chunks.m3u8", 0xFF00695C, 0, "A24", 1),
+        new Ch("Ennahar TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8", 0xFF2E7D32, R.drawable.lg_ennahar_tv, "EN", 1),
+        new Ch("Echorouk TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk/index.m3u8", 0xFFC62828, R.drawable.lg_echorouk_tv, "EC", 1),
+        new Ch("Echorouk News", "Algeria - news - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk_news/index.m3u8", 0xFFAD1457, R.drawable.lg_echorouk_news, "EN", 1),
+        new Ch("El Bilad TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_bilad/index.m3u8", 0xFF1565C0, R.drawable.lg_el_bilad_tv, "EB", 1),
+        new Ch("El Hayat TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_hayat_algerie/index.m3u8", 0xFFEF6C00, R.drawable.lg_el_hayat_tv, "EH", 1),
+        new Ch("AL24 News", "Algeria - news - free", "https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/corp/66_al24_u4yga6h_240p/chunks.m3u8", 0xFF00695C, R.drawable.lg_al24_news, "A24", 1),
         new Ch("TV3 Algeria", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/a3/index.m3u8", 0xFF1B7A3D, 0, "TV3", 1),
     };
     static final Ch[] TV_MA = {
-        new Ch("2M Monde", "Morocco - general - free", "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", 0xFFC62828, 0, "2M", 1),
-        new Ch("Chada TV", "Morocco - general - free", "https://edge13.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8", 0xFF6A1B9A, 0, "CH", 1),
-        new Ch("MBC 5", "Morocco - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8", 0xFFAD1457, 0, "M5", 1),
-        new Ch("Medi1TV Maghreb", "Morocco - news - free", "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist.m3u8", 0xFF2E7D32, 0, "M1", 1),
-        new Ch("Arryadia", "Morocco - sport - free", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, 0, "AR", 1),
+        new Ch("2M Monde", "Morocco - general - free", "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", 0xFFC62828, R.drawable.lg_2m_monde, "2M", 1),
+        new Ch("Chada TV", "Morocco - general - free", "https://edge13.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8", 0xFF6A1B9A, R.drawable.lg_chada_tv, "CH", 1),
+        new Ch("MBC 5", "Morocco - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8", 0xFFAD1457, R.drawable.lg_mbc_5, "M5", 1),
+        new Ch("Medi1TV Maghreb", "Morocco - news - free", "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist.m3u8", 0xFF2E7D32, R.drawable.lg_medi1tv_maghreb, "M1", 1),
+        new Ch("Arryadia", "Morocco - sport - free", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, R.drawable.lg_arryadia, "AR", 1),
     };
     static final Ch[] TV_EG = {
         new Ch("CBC Egypt", "Egypt - general - free", "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc/index.m3u8", 0xFFC62828, 0, "CBC", 1),
-        new Ch("CBC Drama", "Egypt - series - free", "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8", 0xFF6A1B9A, 0, "CD", 1),
-        new Ch("DMC", "Egypt - general - free", "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc/index.m3u8", 0xFF1565C0, 0, "DMC", 1),
-        new Ch("DMC Drama", "Egypt - series - free", "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc_drama/index.m3u8", 0xFF00897B, 0, "DD", 1),
-        new Ch("Extra News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/extra_news/index.m3u8", 0xFF37474F, 0, "EX", 1),
-        new Ch("Al Qahera News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/alqahera_news/index.m3u8", 0xFFEF6C00, 0, "AQ", 1),
-        new Ch("MBC Masr 2", "Egypt - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8", 0xFFAD1457, 0, "M2", 1),
+        new Ch("CBC Drama", "Egypt - series - free", "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8", 0xFF6A1B9A, R.drawable.lg_cbc_drama, "CD", 1),
+        new Ch("DMC", "Egypt - general - free", "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc/index.m3u8", 0xFF1565C0, R.drawable.lg_dmc, "DMC", 1),
+        new Ch("DMC Drama", "Egypt - series - free", "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc_drama/index.m3u8", 0xFF00897B, R.drawable.lg_dmc_drama, "DD", 1),
+        new Ch("Extra News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/extra_news/index.m3u8", 0xFF37474F, R.drawable.lg_extra_news, "EX", 1),
+        new Ch("Al Qahera News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/alqahera_news/index.m3u8", 0xFFEF6C00, R.drawable.lg_al_qahera_news, "AQ", 1),
+        new Ch("MBC Masr 2", "Egypt - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8", 0xFFAD1457, R.drawable.lg_mbc_masr_2, "M2", 1),
     };
     static final Ch[] TV_SY = {
-        new Ch("Syria TV", "Syria - general - free", "https://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8", 0xFF2E7D32, 0, "SY", 1),
+        new Ch("Syria TV", "Syria - general - free", "https://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8", 0xFF2E7D32, R.drawable.lg_syria_tv, "SY", 1),
         new Ch("Alikhbaria Syria", "Syria - news - free", "http://185.9.2.18/chid_423/index.m3u8", 0xFFC62828, 0, "AS", 1),
-        new Ch("Al-Souriya TV", "Syria - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-souriya-tv/e3150760fa5fd62776225433b8c3d406/index.m3u8", 0xFF1565C0, 0, "SO", 1),
+        new Ch("Al-Souriya TV", "Syria - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-souriya-tv/e3150760fa5fd62776225433b8c3d406/index.m3u8", 0xFF1565C0, R.drawable.lg_al_souriya_tv, "SO", 1),
         new Ch("Halab Today TV", "Syria - general - free", "https://halabtoday-live.lg.mncdn.com/halabtoday/livestream/playlist.m3u8", 0xFFEF6C00, 0, "HT", 1),
-        new Ch("Syrian News Channel", "Syria - news - free", "http://edge01.cdn.omxx.net/live/ar/sy/xx/syria_news/index.m3u8", 0xFF37474F, 0, "SN", 1),
+        new Ch("Syrian News Channel", "Syria - news - free", "http://edge01.cdn.omxx.net/live/ar/sy/xx/syria_news/index.m3u8", 0xFF37474F, R.drawable.lg_syrian_news_channel, "SN", 1),
     };
     static final Ch[] TV_LB = {
-        new Ch("MTV Lebanon", "Lebanon - general - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/mtv_lebanon/live.livx/playlist.m3u8", 0xFF1565C0, 0, "MTV", 1),
-        new Ch("Al Jadeed", "Lebanon - general - free", "http://185.9.2.18/chid_391/mono.m3u8", 0xFF2E7D32, 0, "JD", 1),
+        new Ch("MTV Lebanon", "Lebanon - general - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/mtv_lebanon/live.livx/playlist.m3u8", 0xFF1565C0, R.drawable.lg_mtv_lebanon, "MTV", 1),
+        new Ch("Al Jadeed", "Lebanon - general - free", "http://185.9.2.18/chid_391/mono.m3u8", 0xFF2E7D32, R.drawable.lg_al_jadeed, "JD", 1),
         new Ch("OTV Lebanon", "Lebanon - general - free", "https://otv.hibridcdn.net/otv/tv_abr/playlist.m3u8", 0xFFEF6C00, 0, "OTV", 1),
-        new Ch("Future TV", "Lebanon - general - free", "https://live.kwikmotion.com/futurelive/ftv.smil/playlist.m3u8", 0xFF6A1B9A, 0, "FT", 1),
-        new Ch("Aghani Aghani TV", "Lebanon - music - free", "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8", 0xFFD81B60, 0, "AG", 1),
-        new Ch("Arabica TV", "Lebanon - music - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF00897B, 0, "AR", 1),
+        new Ch("Future TV", "Lebanon - general - free", "https://live.kwikmotion.com/futurelive/ftv.smil/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_future_tv, "FT", 1),
+        new Ch("Aghani Aghani TV", "Lebanon - music - free", "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8", 0xFFD81B60, R.drawable.lg_aghani_aghani_tv, "AG", 1),
+        new Ch("Arabica TV", "Lebanon - music - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF00897B, R.drawable.lg_arabica_tv, "AR", 1),
     };
     // 269 (his ask): Libyan channels, verified Dec 20, 2026
     // (Libya Al Ahrar link was dead, left out).
     static final Ch[] TV_LY = {
-        new Ch("Libya Al Wataniya", "Libya - general - live", "https://cdn-globecast.akamaized.net/live/eds/libya_al_watanya/hls_roku/index.m3u8", 0xFF007A3D, 0, "LY", 1),
-        new Ch("Al Masar TV", "Libya - general - live", "https://starmenajo.com/hls/almasar/index.m3u8", 0xFFB71C1C, 0, "AM", 1),
-        new Ch("Wasat TV", "Libya - general - live", "https://alwasattv.hibridcdn.net/alwasattv/alwasat_abr/playlist.m3u8", 0xFF1565C0, 0, "W", 1),
-        new Ch("Tanasuh TV", "Libya - faith - live", "https://kilolink.pulsarstarsolutions.com/live/smil:tanasuhtv.smil/manifest.m3u8", 0xFF1B7A3D, 0, "T", 1),
+        new Ch("Libya Al Wataniya", "Libya - general - live", "https://cdn-globecast.akamaized.net/live/eds/libya_al_watanya/hls_roku/index.m3u8", 0xFF007A3D, R.drawable.lg_libya_al_wataniya, "LY", 1),
+        new Ch("Al Masar TV", "Libya - general - live", "https://starmenajo.com/hls/almasar/index.m3u8", 0xFFB71C1C, R.drawable.lg_al_masar_tv, "AM", 1),
+        new Ch("Wasat TV", "Libya - general - live", "https://alwasattv.hibridcdn.net/alwasattv/alwasat_abr/playlist.m3u8", 0xFF1565C0, R.drawable.lg_wasat_tv, "W", 1),
+        new Ch("Tanasuh TV", "Libya - faith - live", "https://kilolink.pulsarstarsolutions.com/live/smil:tanasuhtv.smil/manifest.m3u8", 0xFF1B7A3D, R.drawable.lg_tanasuh_tv, "T", 1),
     };
 
     static final Ch[] RADIO_TN = {

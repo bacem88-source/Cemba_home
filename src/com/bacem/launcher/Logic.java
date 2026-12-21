@@ -114,6 +114,18 @@ public class Logic {
     /** Bedtime (v3.87): minutes until bedtime today. Returns 0 when bedtime
         is already reached (blocked now), -1 when no bedtime is set or the
         value is invalid. nowMin is minutes since midnight. */
+    // 280: one validated bedtime check for both paths.
+    public static boolean isValidBedtime(String s) {
+        if (s == null) return false;
+        String[] p = s.split(":");
+        if (p.length != 2) return false;
+        try {
+            int h = Integer.parseInt(p[0].trim());
+            int m = Integer.parseInt(p[1].trim());
+            return h >= 0 && h <= 23 && m >= 0 && m <= 59;
+        } catch (Exception e) { return false; }
+    }
+
     public static long bedtimeRemainingMin(String bedtime, int nowMin) {
         if (bedtime == null || bedtime.length() == 0) return -1;
         String[] parts = bedtime.split(":");
@@ -140,7 +152,7 @@ public class Logic {
         evening window, but the before-7-AM window still applies). */
     public static boolean kidsTimerUp(boolean kidsMode, int limitMin, int usedStoredMin, long sessionStartMillis, long nowMillis, String bedtime, int nowMin) {
         if (!kidsMode) return false;
-        if (bedtime != null && bedtime.length() > 0) {
+        if (isValidBedtime(bedtime)) {
             String[] parts = bedtime.split(":");
             if (parts.length == 2) {
                 try {

@@ -264,19 +264,24 @@ public class Iptv {
 
     // ---------- HTTP ----------
     public static String fetchText(String urlStr, int timeoutMs) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
-        c.setConnectTimeout(timeoutMs);
-        c.setReadTimeout(timeoutMs);
-        c.setRequestProperty("User-Agent", "CembaHome/3.54");
-        int code = c.getResponseCode();
-        if (code >= 400) throw new Exception("HTTP " + code);
-        BufferedReader r = new BufferedReader(
-            new InputStreamReader(c.getInputStream(), "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) sb.append(line).append('\n');
-        r.close();
-        return sb.toString();
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(urlStr).openConnection();
+            c.setConnectTimeout(timeoutMs);
+            c.setReadTimeout(timeoutMs);
+            c.setRequestProperty("User-Agent", "CembaHome/3.54");
+            int code = c.getResponseCode();
+            if (code >= 400) throw new Exception("HTTP " + code);
+            BufferedReader r = new BufferedReader(
+                new InputStreamReader(c.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line).append('\n');
+            r.close();
+            return sb.toString();
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     // ---------- guide badge initials ----------

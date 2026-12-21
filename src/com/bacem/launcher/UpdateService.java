@@ -23,6 +23,7 @@ public class UpdateService extends Service {
     static volatile boolean running;
     static volatile boolean cancelled;
     private Thread worker;
+    private static volatile Thread activeWorker;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -39,6 +40,8 @@ public class UpdateService extends Service {
 
     static void cancel(Context ctx) {
         cancelled = true;
+        Thread w = activeWorker;
+        if (w != null) w.interrupt();
         try { ctx.stopService(new Intent(ctx, UpdateService.class)); } catch (Exception e) {}
     }
 
@@ -71,6 +74,7 @@ public class UpdateService extends Service {
                 stopSelf();
             }
         });
+        activeWorker = worker;
         worker.start();
         return START_STICKY;
     }
@@ -101,6 +105,17 @@ public class UpdateService extends Service {
     }
 
     private void openInstaller() {
+        // 280 audit: first install can bounce to permission flow.
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            setState("error", 100, "allow install unknown apps, then tap Install");
+            try {
+                Intent p = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    android.net.Uri.parse("package:" + getPackageName()));
+                p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(p);
+            } catch (Exception e) {}
+            return;
+        }
         try {
             android.net.Uri uri = android.net.Uri.parse("content://com.bacem.launcher.art/update.apk");
             Intent i = new Intent(Intent.ACTION_VIEW);
@@ -117,6 +132,13 @@ public class UpdateService extends Service {
         java.io.File out = new java.io.File(getFilesDir(), "update.apk");
         java.io.File part = new java.io.File(getFilesDir(), "update.part");
         try {
+            // 280 audit: bind part file to its URL -- a stale part
+            // from another APK caused first-try fail, second works.
+            SharedPreferences sp = getSharedPreferences("ui", MODE_PRIVATE);
+            if (!apkUrl.equals(sp.getString("update_part_url", ""))) {
+                if (part.exists()) part.delete();
+                sp.edit().putString("update_part_url", apkUrl).apply();
+            }
             long have = part.exists() ? part.length() : 0;
             String url = apkUrl + (apkUrl.contains("?") ? "&t=" : "?t=") + System.currentTimeMillis();
             java.io.InputStream in = null; long total = -1; boolean resumed = false;
@@ -131,7 +153,12 @@ public class UpdateService extends Service {
                     if (loc == null || loc.length() == 0) throw new Exception("redirect without Location");
                     url = loc; c.disconnect(); continue;
                 }
-                if (code == 416) { part.delete(); throw new Exception("restarting download"); }
+                if (code == 416) {
+                    // 280: retry inline clean, no failed attempt.
+                    part.delete(); have = 0; c.disconnect();
+                    url = apkUrl + (apkUrl.contains("?") ? "&t=" : "?t=") + System.currentTimeMillis();
+                    continue;
+                }
                 if (code >= 400) throw new Exception("HTTP " + code);
                 resumed = (code == 206 && have > 0);
                 long len = c.getContentLength();
@@ -158,6 +185,7 @@ public class UpdateService extends Service {
             if (part.length() < 1000000 || b0 != 'P' || b1 != 'K') { part.delete(); throw new Exception("bad file"); }
             if (out.exists()) out.delete();
             if (!part.renameTo(out)) throw new Exception("could not finish file");
+            sp.edit().remove("update_part_url").apply();
             return null;
         } catch (Exception e) {
             return e.getMessage() == null ? "error" : e.getMessage();

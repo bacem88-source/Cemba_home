@@ -274,6 +274,21 @@ public class RadioService extends Service {
         stopSelf();
     }
 
+    // 280: radio loading timeout -- stall moves to next link.
+    final android.os.Handler loadHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    final Runnable loadTimeout = new Runnable() {
+        @Override public void run() { if (!prepared && !tryNextAlt()) onStreamError(); }
+    };
+    boolean tryNextAlt() {
+        if (curAlt == null) return false;
+        String[] parts = curAlt.split("\n");
+        while (altIdx < parts.length) {
+            String next = parts[altIdx++].trim();
+            if (next.length() > 0) { startStream(next); return true; }
+        }
+        return false;
+    }
+
     void startStream(String url) {
         releasePlayer();
         prepared = false;
@@ -310,17 +325,13 @@ public class RadioService extends Service {
                     // Alternate stream first, like the old player did.
                     // 278 audit P0: curAlt can hold many links, one
                     // per line -- split and try each in turn.
-                    if (curAlt != null) {
-                        String[] parts = curAlt.split("\n");
-                        if (altIdx < parts.length) {
-                            startStream(parts[altIdx++].trim());
-                            return true;
-                        }
-                    }
+                    if (tryNextAlt()) return true;
                     onStreamError();
                     return true;
                 }
             });
+            loadHandler.removeCallbacks(loadTimeout);
+            loadHandler.postDelayed(loadTimeout, 10000);
             mp.prepareAsync();
         } catch (Exception e) {
             onStreamError();

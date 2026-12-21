@@ -19,27 +19,10 @@ public class ArtProvider extends ContentProvider {
         // The APK is downloaded to the app's files dir by downloadAndInstall
         // and opened as content://com.bacem.launcher.art/update.apk.
         if ("update.apk".equals(name)) {
-            try {
-                ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
-                final ParcelFileDescriptor.AutoCloseOutputStream out =
-                        new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]);
-                final java.io.File f = new java.io.File(getContext().getFilesDir(), "update.apk");
-                new Thread(() -> {
-                    java.io.FileInputStream in = null;
-                    try {
-                        in = new java.io.FileInputStream(f);
-                        byte[] buf = new byte[8192];
-                        int n;
-                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                        out.flush();
-                    } catch (Exception e) { /* ignore */ }
-                    finally { try { if (in != null) in.close(); } catch (Exception e) { /* ignore */ } }
-                    try { out.close(); } catch (Exception e) { /* ignore */ }
-                }).start();
-                return pipe[0];
-            } catch (IOException e) {
-                throw new FileNotFoundException(String.valueOf(e.getMessage()));
-            }
+            // 280 audit: seekable real FD, pipe hid size/signature.
+            java.io.File f = new java.io.File(getContext().getFilesDir(), "update.apk");
+            if (!f.exists()) throw new FileNotFoundException("update.apk missing");
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
         }
         if ("weather".equals(name)) {
             try {

@@ -79,7 +79,7 @@ public class PlayerActivity extends Activity {
             vv.setVideoURI(Uri.parse(nextAlt));
         }
         loadHandler.removeCallbacks(loadTimeout);
-        loadHandler.postDelayed(loadTimeout, 8000);
+        loadHandler.postDelayed(loadTimeout, 12000);
         return true;
     }
 
@@ -190,7 +190,7 @@ public class PlayerActivity extends Activity {
         } else {
             vv.setVideoURI(Uri.parse(url));
         }
-        loadHandler.postDelayed(loadTimeout, 8000);
+        loadHandler.postDelayed(loadTimeout, 12000);
         vv.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(MediaPlayer mp) {
                 prepared = true;
@@ -208,7 +208,7 @@ public class PlayerActivity extends Activity {
                 // alt carries several URLs, one per line.
                 // code 259: same path as the loading timeout.
                 if (tryNextAlt()) return true;
-                toast("Stream unavailable right now");
+                toast("Stream unavailable (err " + what + "/" + extra + ")");
                 finish();
                 return true;
             }
