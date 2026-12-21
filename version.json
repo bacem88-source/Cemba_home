@@ -1,6 +1,6 @@
 {
-  "versionCode": 279,
+  "versionCode": 280,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "279: audit P1 fixes - sleep reset, redirect guard, stream close, kids limit, https update, WebView UA."
+  "notes": "280: channel logos, updater fix, beIN UA/timeout."
 }
