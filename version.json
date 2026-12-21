@@ -1,6 +1,6 @@
 {
-  "versionCode": 282,
+  "versionCode": 283,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "282: external v281 audit patch applied without PIN hash."
+  "notes": "283: Wi-Fi icon green when connected, headline reset."
 }
