@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 282)**
+Current version: **1.2 (code 283)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 283: Wi-Fi icon green when connected (recomputed on resume/tick, ethernet too), Bluetooth headline clears on blur.
 - **1.2 (code 282)** — External v281 audit patch applied (updater
   UpdateProvider, PowerService signature permission, performance and
   cleanup fixes) without PIN hashing; plaintext app PIN kept.

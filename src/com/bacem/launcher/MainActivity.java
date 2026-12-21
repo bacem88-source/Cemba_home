@@ -1247,7 +1247,7 @@ public class MainActivity extends Activity {
                 getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
             android.net.Network net = cm != null ? cm.getActiveNetwork() : null;
             android.net.NetworkCapabilities nc = net != null ? cm.getNetworkCapabilities(net) : null;
-            if (nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) {
+            if (nc != null && (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) || (nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)))) {
                 wifiIconTint = Color.rgb(96, 210, 130);
             }
         } catch (Exception e) { /* grey: not connected */ }
@@ -1714,6 +1714,7 @@ public class MainActivity extends Activity {
         resumed = true;
         // v1.1: restart the moving profile avatar (it stops on pause).
         try { startAvatarAnim(); } catch (Throwable t) {}
+        try { refreshIconTints(); } catch (Throwable t) {}
         try { applyTabVisibility(); } catch (Throwable t) {}
         // v3.61: if her time ran out while she was inside another app, the
         // go-home already pulled her back -- now show the Time's up box.
@@ -3637,7 +3638,7 @@ public class MainActivity extends Activity {
     Runnable clockTickR;
     void startClockTick() {
         if (clockTickR == null) clockTickR = new Runnable() {
-            @Override public void run() { updateClockWidget(); handler.postDelayed(clockTickR, 60000); }
+            @Override public void run() { updateClockWidget(); try { refreshIconTints(); } catch (Throwable t) {} handler.postDelayed(clockTickR, 60000); }
         };
         handler.removeCallbacks(clockTickR);
         handler.postDelayed(clockTickR, 60000);
@@ -6260,6 +6261,8 @@ public class MainActivity extends Activity {
                 if (has) {
                     CharSequence cd = v.getContentDescription();
                     if (cd != null && headlineTv != null && !heroTheme()) headlineTv.setText(cd);
+                } else if (headlineTv != null && !heroTheme()) {
+                    headlineTv.setText("");
                 }
             }
         });
@@ -6275,8 +6278,21 @@ public class MainActivity extends Activity {
     // connected, blue when a Bluetooth device is connected, grey
     // otherwise) after a focus change restores them.
     void refreshIconTints() {
-        if (wifiIv != null) wifiIv.setColorFilter(wifiIconTint);
-        if (btIv != null) btIv.setColorFilter(btIconTint);
+        // 283: recompute Wi-Fi state every refresh (resume + clock tick),
+        // not once at create -- connect-after-launch / ethernet stayed grey.
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            android.net.Network net = cm != null ? cm.getActiveNetwork() : null;
+            android.net.NetworkCapabilities nc = net != null ? cm.getNetworkCapabilities(net) : null;
+            boolean on = nc != null && (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                || nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
+                || (nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)));
+            wifiIconTint = on ? Color.rgb(96, 210, 130) : 0x66FFFFFF;
+        } catch (Exception e) { /* keep last tint */ }
+        if (wifiIv != null && !wifiIv.hasFocus()) wifiIv.setColorFilter(wifiIconTint);
+        if (btIv != null && !btIv.hasFocus()) btIv.setColorFilter(btIconTint);
     }
 
     // v3.58: section labels are smaller too (28sp was shouting) -- a compact
