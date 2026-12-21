@@ -105,6 +105,9 @@ public class WebViewActivity extends Activity {
         // Desktop-style UA: the site serves its full layout (the mobile
         // layout is cramped on a TV); the page is responsive either way.
         s.setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+        // 279 audit P1: cache UA on UI thread; shouldInterceptRequest
+        // runs off it and must not touch WebSettings there.
+        final String cachedUa = s.getUserAgentString();
         // v4.47: report load errors so a blank page can be diagnosed
         // on the box. (The v4.47 "Loaded:" title toast and the JS
         // console-error toast were diagnostic noise -- the sendBeacon
@@ -136,7 +139,7 @@ public class WebViewActivity extends Activity {
                     HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(20000);
-                    c.setRequestProperty("User-Agent", v.getSettings().getUserAgentString());
+                    c.setRequestProperty("User-Agent", cachedUa);
                     c.setInstanceFollowRedirects(true);
                     int code = c.getResponseCode();
                     if (code < 200 || code >= 300) return null;

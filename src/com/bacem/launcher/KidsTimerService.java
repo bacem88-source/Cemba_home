@@ -389,15 +389,19 @@ public class KidsTimerService extends Service {
         try {
             if (!p.kidsMode) return false;
             String bt = p.bedtime;
-            if (bt.length() > 0) {
-                String[] parts = bt.split(":");
-                if (parts.length == 2) {
-                    int bed = Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
-                    java.util.Calendar c = java.util.Calendar.getInstance();
-                    int now = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
-                    if (now >= bed || now < 420) return true;
+            // 279 audit P1: bedtime parse in own try, so a bad
+            // bedtime never skips the daily limit check below.
+            try {
+                if (bt != null && bt.length() > 0) {
+                    String[] parts = bt.split(":");
+                    if (parts.length == 2) {
+                        int bed = Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+                        java.util.Calendar c = java.util.Calendar.getInstance();
+                        int now = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+                        if (now >= bed || now < 420) return true;
+                    }
                 }
-            }
+            } catch (Exception e) { /* bad bedtime: still check limit */ }
             int limit = p.limitMin;
             if (limit > 0) {
                 String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(new java.util.Date());

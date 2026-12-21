@@ -46,7 +46,8 @@ public class UpdateService extends Service {
         if (running) return START_STICKY;
         final String apkUrl = intent != null ? intent.getStringExtra("url") : null;
         final String remoteName = intent != null ? intent.getStringExtra("name") : "";
-        if (apkUrl == null || apkUrl.length() == 0) { stopSelf(); return START_NOT_STICKY; }
+        // 279 audit P1: https only (retry stays unlimited, his rule).
+        if (apkUrl == null || !apkUrl.startsWith("https://")) { stopSelf(); return START_NOT_STICKY; }
         running = true;
         startForeground(77, notification("Downloading Cemba Home update..."));
         setState("downloading", 0, "");
@@ -117,7 +118,7 @@ public class UpdateService extends Service {
         java.io.File part = new java.io.File(getFilesDir(), "update.part");
         try {
             long have = part.exists() ? part.length() : 0;
-            String url = apkUrl + "?t=" + System.currentTimeMillis();
+            String url = apkUrl + (apkUrl.contains("?") ? "&t=" : "?t=") + System.currentTimeMillis();
             java.io.InputStream in = null; long total = -1; boolean resumed = false;
             for (int hop = 0; hop < 6; hop++) {
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();

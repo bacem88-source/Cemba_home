@@ -14,8 +14,15 @@ public class RedirectActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         new Thread(() -> Publish.ensurePublished(getApplicationContext())).start();
-        String url = getIntent().getStringExtra("target");
+        // 279 audit P1: null guard + https YouTube hosts only.
+        String url = getIntent() != null ? getIntent().getStringExtra("target") : null;
         if (url == null || url.isEmpty()) url = "https://www.youtube.com";
+        Uri parsed = Uri.parse(url);
+        String host = parsed.getHost();
+        boolean ok = "https".equals(parsed.getScheme()) && host != null
+            && (host.equals("youtube.com") || host.endsWith(".youtube.com")
+                || host.equals("youtu.be"));
+        if (!ok) url = "https://www.youtube.com";
         boolean launched = false;
         for (String p : PKGS) {
             try {

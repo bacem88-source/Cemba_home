@@ -134,6 +134,7 @@ public class SleepTimerService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        fired = false; // 279 audit: reset so a second timer can fire
         try { startForeground(NOTIF_ID, sleepNotification("Sleep timer is running")); } catch (Exception e) { /* ignore */ }
         try { handler.removeCallbacks(tickR); handler.postDelayed(tickR, CHECK_MS); } catch (Exception e) { /* ignore */ }
         return START_STICKY;

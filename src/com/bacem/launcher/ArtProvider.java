@@ -25,14 +25,15 @@ public class ArtProvider extends ContentProvider {
                         new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]);
                 final java.io.File f = new java.io.File(getContext().getFilesDir(), "update.apk");
                 new Thread(() -> {
+                    java.io.FileInputStream in = null;
                     try {
-                        java.io.FileInputStream in = new java.io.FileInputStream(f);
+                        in = new java.io.FileInputStream(f);
                         byte[] buf = new byte[8192];
                         int n;
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                         out.flush();
-                        in.close();
                     } catch (Exception e) { /* ignore */ }
+                    finally { try { if (in != null) in.close(); } catch (Exception e) { /* ignore */ } }
                     try { out.close(); } catch (Exception e) { /* ignore */ }
                 }).start();
                 return pipe[0];
@@ -47,14 +48,15 @@ public class ArtProvider extends ContentProvider {
                         new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]);
                 final java.io.File f = Weather.pngFile(getContext());
                 new Thread(() -> {
+                    java.io.FileInputStream in = null;
                     try {
-                        java.io.FileInputStream in = new java.io.FileInputStream(f);
+                        in = new java.io.FileInputStream(f);
                         byte[] buf = new byte[8192];
                         int n;
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                         out.flush();
-                        in.close();
                     } catch (Exception e) { /* ignore */ }
+                    finally { try { if (in != null) in.close(); } catch (Exception e) { /* ignore */ } }
                     try { out.close(); } catch (Exception e) { /* ignore */ }
                 }).start();
                 return pipe[0];

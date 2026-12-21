@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 278)**
+Current version: **1.2 (code 279)**
 
 ## Install
 
@@ -45,6 +45,12 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 279)** — Audit P1 fixes: sleep timer reset for
+  second timer, RedirectActivity https YouTube guard, ArtProvider
+  streams closed in finally, Kids daily limit checked even with
+  bad bedtime, update download https only with correct query
+  separator, WebView user agent cached on UI thread.
 
 - **1.2 (code 278)** — Audit P0 fixes: TV alt fallback links now
   passed to player (beIN/Hiwar retry works), sleep timer fire()
