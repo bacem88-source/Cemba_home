@@ -1,6 +1,6 @@
 {
-  "versionCode": 277,
+  "versionCode": 278,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "277: Drama Live logo tile, many direct links retry."
+  "notes": "278: audit P0 fixes - TV fallback links, sleep timer, radio links."
 }

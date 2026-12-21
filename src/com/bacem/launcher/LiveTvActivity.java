@@ -1759,6 +1759,9 @@ public class LiveTvActivity extends Activity {
             i.putExtra("url", c.url);
             i.putExtra("name", c.name);
             if (c.ua != null) i.putExtra("ua", c.ua);
+            // 278 audit P0: alt fallback links were dropped for TV,
+            // only radio got them -- beIN/Hiwar retry never ran.
+            if (c.alt != null) i.putExtra("alt", c.alt);
             startActivity(i);
         }
     }
