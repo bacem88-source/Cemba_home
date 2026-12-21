@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 275)**
+Current version: **1.2 (code 278)**
 
 ## Install
 
@@ -45,6 +45,17 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- **1.2 (code 278)** — Audit P0 fixes: TV alt fallback links now
+  passed to player (beIN/Hiwar retry works), sleep timer fire()
+  reachable, radio multi-link fallback split per line.
+
+- **1.2 (code 277)** — Drama Live logo on missing tile; beIN and
+  El Hiwar many direct links, player keeps trying (8s per link,
+  list looped twice). No YouTube fallback for El Hiwar.
+
+- **1.2 (code 276)** — Stadium background on the Matches page;
+  Tunisian Ligue 1 section always first, with a no-match line.
 
 - **1.2 (code 275)** — YouTube Kids logo tile first in Kids
   Your apps (placeholder tap-to-install when missing).

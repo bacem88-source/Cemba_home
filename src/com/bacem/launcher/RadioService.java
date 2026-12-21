@@ -71,7 +71,7 @@ public class RadioService extends Service {
     MediaPlayer mp = null;
     MediaSession session = null;
     boolean prepared = false;
-    boolean triedAlt = false;
+    int altIdx = 0;
     boolean pausedByFocus = false;
 
     AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
@@ -213,7 +213,7 @@ public class RadioService extends Service {
             requestFocus();
             if (prepared && !playing) startPlayer();
         } else {
-            triedAlt = false;
+            altIdx = 0;
             startStream(c.url);
         }
         updateSession();
@@ -248,7 +248,7 @@ public class RadioService extends Service {
         goForeground();
         requestFocus();
         if (mp == null) {
-            triedAlt = false;
+            altIdx = 0;
             startStream(curUrl);
         } else if (prepared && !playing) {
             startPlayer();
@@ -308,10 +308,14 @@ public class RadioService extends Service {
             mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override public boolean onError(MediaPlayer player, int what, int extra) {
                     // Alternate stream first, like the old player did.
-                    if (curAlt != null && !triedAlt) {
-                        triedAlt = true;
-                        startStream(curAlt);
-                        return true;
+                    // 278 audit P0: curAlt can hold many links, one
+                    // per line -- split and try each in turn.
+                    if (curAlt != null) {
+                        String[] parts = curAlt.split("\n");
+                        if (altIdx < parts.length) {
+                            startStream(parts[altIdx++].trim());
+                            return true;
+                        }
                     }
                     onStreamError();
                     return true;
