@@ -1,6 +1,6 @@
 {
-  "versionCode": 278,
+  "versionCode": 279,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "278: audit P0 fixes - TV fallback links, sleep timer, radio links."
+  "notes": "279: audit P1 fixes - sleep reset, redirect guard, stream close, kids limit, https update, WebView UA."
 }
