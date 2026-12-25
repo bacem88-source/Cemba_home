@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 284)**
+Current version: **1.2 (code 285)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 285: Kids Games tab: 9 old Android games removed; picture-only cards for our own games — عرك حوم (3ark 7ouwem, all 10 players, embedded full-screen, remote/keyboard/gamepad) and Dancing game picture (coming soon).
 - 284: Christmas theme v2 — 4 new bright pictures (village, living room, blue winter, Santa sleigh), rolling slideshow.
 - 283: Wi-Fi icon green when connected (recomputed on resume/tick, ethernet too), Bluetooth headline clears on blur.
 - **1.2 (code 282)** — External v281 audit patch applied (updater

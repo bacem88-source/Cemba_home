@@ -1202,8 +1202,9 @@ public class Logic {
     // itself, the Play Store (the Apps tab offers it first in Kids
     // mode), the official YouTube app (Kids Live TV channels open
     // there, v4.44), YouTube Kids, Cobalt (Kids song/cartoon searches
-    // and Watching cards) and the nine Kids games (the Games grid is
-    // hardcoded, not filtered by kids_apps) are always allowed. System
+    // and Watching cards) are always allowed. 285: the nine Android Kids games
+    // left this list with the old Games grid; our own games run inside
+    // Cemba itself, which is already allowed. System
     // UI, the keyboard and Settings are exempt too: the Usage-access
     // permission screen lives in Settings, and the blocker must never
     // cover the very screen that turns it on. SmartTube is NOT exempt
@@ -1219,15 +1220,6 @@ public class Logic {
         "io.gh.reisxd.tizentube.cobalu",
         "com.bacem.youtubekids", // 274: our YouTube Kids
         "io.gh.reisxd.tizentube.cobalt.ab",
-        "com.yodo1.crossyroad",
-        "com.FDGEntertainment.redball4",
-        "com.vectorunit.cobalt",
-        "com.gameloft.android.ANMP.GloftDMHM",
-        "com.bandainamcoent.pacman256",
-        "com.starfall.starfall",
-        "org.pbskids.gamesapp",
-        "com.duolingo.abc",
-        "org.scratchjr.android",
         "com.android.systemui",
         "com.google.android.inputmethod.latin",
         "com.android.inputmethod.latin",

@@ -37,6 +37,12 @@ import java.net.URL;
 public class WebViewActivity extends Activity {
     WebView wv;
     String pageUrl;
+    // 285: game mode -- an embedded game (3ark 7ouwem from
+    // assets/games) instead of a web site. The remote drives the game
+    // itself (its JS maps arrows/OK to player 1 in menus and 1P), so
+    // the virtual mouse and video play/pause handling stand aside;
+    // keyboard and gamepads pass straight through. Back exits.
+    boolean gameMode = false;
     // v4.52: redirect-once guard. If the WebView cannot render the site
     // (old WebView, sendBeacon SecurityError), we open the Cartoony app
     // itself instead. Only redirect once per activity, so a page that
@@ -85,6 +91,7 @@ public class WebViewActivity extends Activity {
         String name = getIntent().getStringExtra("name");
         if (url == null) { toast("No page"); finish(); return; }
         pageUrl = url;
+        gameMode = getIntent().getBooleanExtra("game", false);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -98,6 +105,7 @@ public class WebViewActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setBuiltInZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
+        if (gameMode) s.setAllowFileAccess(true);
         // v4.45: some video streams are served over http while the page
         // is https; compatibility mode allows passive media without
         // blanket-allowing arbitrary active mixed scripts.
@@ -124,7 +132,8 @@ public class WebViewActivity extends Activity {
                 if (r == null || r.getUrl() == null) return true;
                 String scheme = r.getUrl().getScheme();
                 if (scheme == null) return true;
-                return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+                return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)
+                        || (gameMode && "file".equalsIgnoreCase(scheme)));
             }
             // v4.49: the onPageStarted JS injection in v4.48 did not
             // take effect -- the page's own scripts run before the
@@ -223,7 +232,9 @@ public class WebViewActivity extends Activity {
 
         // Thin top hint bar, fades after a few seconds.
         final TextView hint = new TextView(this);
-        hint.setText((name != null ? name : "Web") + "  \u2014  Back: previous page / exit");
+        hint.setText(gameMode
+                ? "Arrows move, OK punch, Menu special, Back exit"
+                : (name != null ? name : "Web") + "  \u2014  Back: previous page / exit");
         hint.setTextColor(Color.WHITE);
         hint.setTextSize(18);
         hint.setGravity(Gravity.CENTER);
@@ -260,7 +271,27 @@ public class WebViewActivity extends Activity {
         mouse.setY(my);
 
         setContentView(root);
-        wv.loadUrl(url);
+        if (gameMode) {
+            // 285 perf: the game is one 4.6 MB HTML file; stored gzipped
+            // in assets (3.5 MB in the APK) and inflated here once.
+            try {
+                java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(
+                        getAssets().open("games/3ark7ouwem.html.gz"));
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = gz.read(buf)) != -1) bos.write(buf, 0, n);
+                gz.close();
+                wv.loadDataWithBaseURL("file:///android_asset/games/",
+                        bos.toString("UTF-8"), "text/html", "UTF-8", null);
+            } catch (Exception e) {
+                toast("Game failed to load");
+                finish();
+                return;
+            }
+        } else {
+            wv.loadUrl(url);
+        }
         wv.requestFocus();
     }
 
@@ -272,9 +303,21 @@ public class WebViewActivity extends Activity {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
         int code = e.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK) {
-            if (wv != null && wv.canGoBack()) { wv.goBack(); return true; }
+            if (!gameMode && wv != null && wv.canGoBack()) { wv.goBack(); return true; }
             finish();
             return true;
+        }
+        if (gameMode) {
+            // Menu/Info on the remote = special move (the game maps
+            // Escape to special). Everything else (arrows, OK, keyboard,
+            // gamepad buttons) goes to the WebView/game untouched.
+            if ((code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_INFO) && wv != null) {
+                long now = SystemClock.uptimeMillis();
+                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE, 0));
+                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE, 0));
+                return true;
+            }
+            return super.dispatchKeyEvent(e);
         }
         // v4.47: arrow keys move the mouse cursor. The site is not built
         // for D-pad focus, so the mouse is the way to reach its links.

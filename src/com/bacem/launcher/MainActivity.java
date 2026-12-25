@@ -4397,28 +4397,19 @@ public class MainActivity extends Activity {
     }
 
     // v1.1: Kids Games -- Android games for Jannah (his ask 2026-11-29).
-    // Remote-friendly TV games first (Crossy Road, Red Ball 4, Beach
-    // Buggy, Minion Rush, PAC-MAN), then the learning apps she already
-    // uses on her tablet (Starfall, PBS Kids, ABC, ScratchJr -- no Khan
-    // Academy Kids, his call). Tap a game: if it is installed it opens;
-    // Play Store search for it opens so he can install it. Package
-    // names are best-effort -- the Play Store search works even if one
-    // is wrong, and installed games are found by package. RetroArch was
-    // added 2026-12-06 and removed the same day (his "cancel that"):
-    // its games can't come from the Play Store, so it can't work for
-    // him that way.
-    static final String[][] KIDS_GAMES = {
-        { "Crossy Road", "com.yodo1.crossyroad", "Hop across roads and rivers - remote friendly" },
-        { "Red Ball 4", "com.FDGEntertainment.redball4", "Roll and jump platformer" },
-        { "Beach Buggy Racing", "com.vectorunit.cobalt", "Kart racing - remote friendly" },
-        { "Minion Rush", "com.gameloft.android.ANMP.GloftDMHM", "Endless runner - Despicable Me" },
-        { "PAC-MAN 256", "com.bandainamcoent.pacman256", "Arcade maze game" },
-        { "Starfall", "com.starfall.starfall", "Learn to read" },
-        { "PBS Kids Games", "org.pbskids.gamesapp", "Games with PBS characters - free" },
-        { "Duolingo ABC", "com.duolingo.abc", "Learn to read - ABC" },
-        { "ScratchJr", "org.scratchjr.android", "First coding - ages 5-7" },
-    };
-
+    // History (kept per his rule): the tab was a grid of 9 Android games
+    // (Crossy Road, Red Ball 4, Beach Buggy Racing, Minion Rush,
+    // PAC-MAN 256, Starfall, PBS Kids Games, Duolingo ABC, ScratchJr);
+    // tap opened the installed game or the Play Store. RetroArch was
+    // added 2026-12-06 and removed the same day (his "cancel that").
+    // 285 (2026-12-25, his Go): those 9 are REMOVED. The tab now shows
+    // only our own games as picture cards, no text under the picture
+    // (his call): 3ark 7ouwem (all 10 players in the picture, name
+    // inside the picture top, game embedded in assets/games) and the
+    // Dancing game picture (B/J/R placeholder; the game file is not
+    // delivered yet, so tapping it only says so -- it must not pretend
+    // to play). Their packages also left the Kids blocker allow-list
+    // in Logic.java; our games run inside Cemba, already allowed.
     void openKidsGames() {
         if (!kidsGamesPanelFilled) { kidsGamesPanelFilled = true; fillKidsGamesPanel(); }
         showPanel(kidsGamesPanel);
@@ -4426,58 +4417,44 @@ public class MainActivity extends Activity {
 
     boolean kidsGamesPanelFilled = false;
     LinearLayout kidsGamesPanel;
-    View firstKidsGameCircle = null;
-    static final int GAMES_PER_ROW = 5;
+    View firstKidsGameCard = null;
 
-    // v1.1 (2026-12-06, his call): Games is a GRID with pictures, not a
-    // text list -- 5 circles per row, each showing the game's own icon
-    // when installed (a coloured initial when not installed, same as the
-    // app circles). Tap opens the game, or the Play Store if it is not
-    // installed. D-pad Up/Down moves one row (gridNeighbour, like the
-    // Apps panel grid).
     void fillKidsGamesPanel() {
         if (kidsGamesPanel == null) return;
         kidsGamesPanel.removeAllViews();
-        firstKidsGameCircle = null;
+        firstKidsGameCard = null;
         TextView title = new TextView(this);
         title.setText("Games");
         title.setTextColor(Color.WHITE);
         title.setTextSize(28);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
-        title.setPadding(dp(16), dp(8), dp(16), dp(8));
+        title.setPadding(dp(16), dp(8), dp(16), dp(12));
         kidsGamesPanel.addView(title);
-        TextView hint = new TextView(this);
-        hint.setText("Tap a game to play. If it is not installed, the Play Store opens so you can get it.");
-        hint.setTextColor(0xFFB0B0B0);
-        hint.setTextSize(16);
-        hint.setPadding(dp(16), dp(0), dp(16), dp(12));
-        kidsGamesPanel.addView(hint);
-        LinearLayout row = null;
-        for (int i = 0; i < KIDS_GAMES.length; i++) {
-            if (i % GAMES_PER_ROW == 0) {
-                row = newRow();
-                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
-                rlp.topMargin = dp(14);
-                kidsGamesPanel.addView(row, rlp);
+        LinearLayout row = newRow();
+        kidsGamesPanel.addView(row);
+        // Picture only, no text under it (his call 2026-12-25). The
+        // content description is accessibility/headline only.
+        View fight = kidsGameCard(R.drawable.game_3ark, "3ark 7ouwem", new Runnable() {
+            @Override public void run() {
+                Intent i = new Intent(MainActivity.this, WebViewActivity.class);
+                i.putExtra("url", "file:///android_asset/games/3ark7ouwem.html");
+                i.putExtra("name", "3ark 7ouwem");
+                i.putExtra("game", true);
+                startActivity(i);
             }
-            View cell = gameCell(KIDS_GAMES[i][0], KIDS_GAMES[i][1]);
-            row.addView(cell);
-            // The focusable view is the circle (child 0 of the cell),
-            // not the cell itself.
-            if (firstKidsGameCircle == null) firstKidsGameCircle = ((LinearLayout) cell).getChildAt(0);
-        }
-        // v1.1 fix: the panel itself takes focus when it opens
-        // (showPanel), and a focused container's children are NOT
-        // reachable by D-pad -- they sit inside the panel's rect, so
-        // Android's focus search never picks them. Same trap the
-        // Calendar panel hit (v4.57) and the Apps panel (v4.34): catch
-        // Down on the panel and send it to the first game cell; Up stays
-        // put. Without this, Up/Down do nothing in the Games tab.
+        });
+        row.addView(fight);
+        firstKidsGameCard = fight;
+        row.addView(kidsGameCard(R.drawable.game_dancing, "Dancing game", new Runnable() {
+            @Override public void run() { toast("Dancing game coming soon"); }
+        }));
+        // Panel focus trap (same fix as v1.1): Down sends focus to the
+        // first card, Up stays put.
         kidsGamesPanel.setOnKeyListener(new View.OnKeyListener() {
             @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
                 if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
                 if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    if (firstKidsGameCircle != null) { firstKidsGameCircle.requestFocus(); return true; }
+                    if (firstKidsGameCard != null) { firstKidsGameCard.requestFocus(); return true; }
                     return false;
                 }
                 if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
@@ -4486,90 +4463,19 @@ public class MainActivity extends Activity {
         });
     }
 
-    // One game cell for the Games grid: a big circle with the game's own
-    // picture (its app icon when installed, first letter when not) and
-    // its name below. Tap opens the game, or the Play Store when it is
-    // not installed (openKidsGame).
-    View gameCell(final String gname, final String gpkg) {
-        final LinearLayout cell = new LinearLayout(this);
-        cell.setOrientation(LinearLayout.VERTICAL);
-        cell.setGravity(Gravity.CENTER_HORIZONTAL);
-        final FrameLayout circle = new FrameLayout(this);
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        int hc = Math.abs(gpkg.hashCode());
-        g.setColor(CIRCLE_COLORS[hc % CIRCLE_COLORS.length]);
-        circle.setBackground(g);
-        Drawable icon = null;
-        try { icon = getPackageManager().getApplicationIcon(gpkg); } catch (Exception e) { icon = null; }
-        if (icon != null) {
-            ImageView iv = new ImageView(this);
-            iv.setImageDrawable(icon);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
-                @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
-            });
-            iv.setClipToOutline(true);
-            circle.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-        } else {
-            TextView letter = new TextView(this);
-            letter.setText(gname.length() > 0 ? gname.substring(0, 1).toUpperCase(Locale.getDefault()) : "?");
-            letter.setTextColor(Color.WHITE);
-            letter.setTextSize(hsp(30));
-            letter.setGravity(Gravity.CENTER);
-            circle.addView(letter, new FrameLayout.LayoutParams(-1, -1));
-        }
-        circle.setContentDescription(gname);
-        focusableOval(circle);
-        // Grid navigation: Down/Up moves exactly one row, like the Apps
-        // panel grid (v4.33) -- Android's default focus search jumps
-        // Down straight to the last cell instead of the row below.
-        circle.setOnKeyListener(new View.OnKeyListener() {
-            @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
-                if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
-                if (keyCode != KeyEvent.KEYCODE_DPAD_DOWN && keyCode != KeyEvent.KEYCODE_DPAD_UP) return false;
-                View target = gridNeighbour(v, keyCode == KeyEvent.KEYCODE_DPAD_DOWN ? GAMES_PER_ROW : -GAMES_PER_ROW);
-                if (target != null) { target.requestFocus(); return true; }
-                return true; // first/last row: stay, never jump to the end
-            }
+    View kidsGameCard(int pic, String desc, final Runnable open) {
+        ImageView card = new ImageView(this);
+        card.setImageResource(pic);
+        card.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        card.setContentDescription(desc);
+        focusable(card, 1.04f);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { open.run(); }
         });
-        circle.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { openKidsGame(gname, gpkg); }
-        });
-        cell.addView(circle, new LinearLayout.LayoutParams(hdp(92), hdp(92)));
-        TextView lab = new TextView(this);
-        lab.setText(gname);
-        lab.setTextColor(Color.rgb(232, 232, 236));
-        lab.setTextSize(hsp(14));
-        lab.setGravity(Gravity.CENTER);
-        lab.setMaxLines(1);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(hdp(110), -2);
-        llp.topMargin = hdp(7);
-        cell.addView(lab, llp);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
-        clp.rightMargin = hdp(16);
-        cell.setLayoutParams(clp);
-        return cell;
-    }
-
-
-    void openKidsGame(String gname, String gpkg) {
-        try {
-            Intent li = getPackageManager().getLaunchIntentForPackage(gpkg);
-            if (li != null) {
-                li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(li);
-                return;
-            }
-        } catch (Exception e) { /* fall through to Play Store */ }
-        // Not installed: open the Play Store search for the game name.
-        try {
-            Intent pi = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/search?q=" + android.net.Uri.encode(gname) + "&c=apps"));
-            pi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(pi);
-        } catch (Exception e) {
-            Toast.makeText(this, "Play Store not available", Toast.LENGTH_SHORT).show();
-        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(430), dp(242));
+        lp.leftMargin = dp(16);
+        card.setLayoutParams(lp);
+        return card;
     }
 
     java.util.List<android.media.tv.TvInputInfo> findHdmiInputs() {

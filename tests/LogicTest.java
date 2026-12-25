@@ -458,8 +458,8 @@ public class LogicTest {
            Logic.isBlockerTarget("com.google.android.apps.youtube.kids", allowed), false);
         eq("Cobalt is never blocked (Kids song/cartoon searches)",
            Logic.isBlockerTarget("io.gh.reisxd.tizentube.cobalt", allowed), false);
-        eq("A Kids game is never blocked (Games grid is hardcoded)",
-           Logic.isBlockerTarget("com.yodo1.crossyroad", allowed), false);
+        eq("285: old Android Kids games are blocked again (removed from Games tab)",
+           Logic.isBlockerTarget("com.yodo1.crossyroad", allowed), true);
         eq("System UI is never blocked",
            Logic.isBlockerTarget("com.android.systemui", allowed), false);
         eq("Keyboard is never blocked",
