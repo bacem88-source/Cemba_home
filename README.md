@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 289)**
+Current version: **1.2 (code 290)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 290: Dancing rhythm v10 TV-remote replacement (Instinct; starts in old Android WebView, D-pad/OK passed in Android 6 emulator; physical box test owed) + 3ark 7ouwem v14 from 289; rhythm v9 kept recoverable.
 - 289: 3ark 7ouwem v14 — one moving hand (no stick/double hands), special on remote (Down+OK or double-OK, not Back), HP/SPECIAL bars in TV-safe area with arena bar and on-screen controls; v13 kept recoverable.
 - 288: Dancing rhythm game v9 (Bluey face removed, text box fixed) in the Dancing card; v2 kept recoverable.
 - 287: Dancing rhythm game v2 embedded; both games in Kids Games.

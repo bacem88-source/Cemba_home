@@ -4447,7 +4447,7 @@ public class MainActivity extends Activity {
         });
         row.addView(fight);
         firstKidsGameCard = fight;
-        // 288: rhythm/dancing v9 embedded (Bluey face removed, text box fixed; v2 recoverable). 287 was v2.
+        // 290: rhythm/dancing v10 TV-remote replacement (Instinct; Android 6 WebView D-pad/OK passed, physical box test owed; v9 recoverable in previews/rhythm-v10). 288 was v9, 287 was v2.
         // Old placeholder kept in history above: toast coming soon.
         row.addView(kidsGameCard(R.drawable.game_dancing, "Dancing game", new Runnable() {
             @Override public void run() {
