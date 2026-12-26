@@ -276,7 +276,7 @@ public class WebViewActivity extends Activity {
             // in assets (3.5 MB in the APK) and inflated here once.
             try {
                 java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(
-                        getAssets().open("games/3ark7ouwem.html.gz"));
+                        getAssets().open("games/" + getIntent().getStringExtra("asset")));
                 ByteArrayOutputStream bos = new ByteArrayOutputStream();
                 byte[] buf = new byte[16384];
                 int n;

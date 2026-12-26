@@ -4440,13 +4440,23 @@ public class MainActivity extends Activity {
                 i.putExtra("url", "file:///android_asset/games/3ark7ouwem.html");
                 i.putExtra("name", "3ark 7ouwem");
                 i.putExtra("game", true);
+                i.putExtra("asset", "3ark7ouwem.html.gz");
                 startActivity(i);
             }
         });
         row.addView(fight);
         firstKidsGameCard = fight;
+        // 287: rhythm/dancing v2 embedded (v3 characters later).
+        // Old placeholder kept in history above: toast coming soon.
         row.addView(kidsGameCard(R.drawable.game_dancing, "Dancing game", new Runnable() {
-            @Override public void run() { toast("Dancing game coming soon"); }
+            @Override public void run() {
+                Intent i = new Intent(MainActivity.this, WebViewActivity.class);
+                i.putExtra("url", "file:///android_asset/games/rhythm.html");
+                i.putExtra("name", "Dancing game");
+                i.putExtra("game", true);
+                i.putExtra("asset", "rhythm.html.gz");
+                startActivity(i);
+            }
         }));
         // Panel focus trap (same fix as v1.1): Down sends focus to the
         // first card, Up stays put.
