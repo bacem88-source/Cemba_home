@@ -4434,6 +4434,7 @@ public class MainActivity extends Activity {
         kidsGamesPanel.addView(row);
         // Picture only, no text under it (his call 2026-12-25). The
         // content description is accessibility/headline only.
+        // 289: 3ark 7ouwem v14 (remote special Down+OK/double-OK, HUD bars, single moving hand; v13 recoverable).
         View fight = kidsGameCard(R.drawable.game_3ark, "3ark 7ouwem", new Runnable() {
             @Override public void run() {
                 Intent i = new Intent(MainActivity.this, WebViewActivity.class);
