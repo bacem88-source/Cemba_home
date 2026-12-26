@@ -4446,7 +4446,7 @@ public class MainActivity extends Activity {
         });
         row.addView(fight);
         firstKidsGameCard = fight;
-        // 287: rhythm/dancing v2 embedded (v3 characters later).
+        // 288: rhythm/dancing v9 embedded (Bluey face removed, text box fixed; v2 recoverable). 287 was v2.
         // Old placeholder kept in history above: toast coming soon.
         row.addView(kidsGameCard(R.drawable.game_dancing, "Dancing game", new Runnable() {
             @Override public void run() {
