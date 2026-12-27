@@ -80,6 +80,10 @@ public class LiveTvActivity extends Activity {
         new Ch("Telvza TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/telvza/index.m3u8", 0xFF5E35B1, R.drawable.lg_telvza, "T", 1).alt("https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live"),
         // 267 (his ask): Tunisna TV direct, verified Dec 20, 2026.
         new Ch("Tunisna TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/tunisna/index.m3u8", 0xFF00897B, R.drawable.lg_tunisna_tv, "TN", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Jawhara FM TV", "Tunisia - radio studio TV - live", "https://streaming.toutech.net/live/jfm/index.m3u8", 0xFF1565C0, R.drawable.lg_jawhara_fm, "JF", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Carthage+", "Tunisia - general - YouTube live", "https://www.youtube.com/@carthagepluslive/live", 0xFFC62828, 0, "C+", 0),
     };
     // 268 (his ask): YouTube live keeps the YouTube channel
     // links; the Tunisia list keeps the direct links. Same
@@ -131,11 +135,15 @@ public class LiveTvActivity extends Activity {
         new Ch("Al Jazeera Mubasher", "News - Arabic - free", "https://live-hls-apps-ajm-fa.getaj.net/AJM/index.m3u8", 0xFF0F2A44, R.drawable.lg_aljazeeramubasher, "JM", 1),
         new Ch("Al Mayadeen TV", "News - Arabic - free", "https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8", 0xFFB71C1C, R.drawable.lg_almayadeen, "MY", 1),
         new Ch("Al Arabiya Business", "Business - Arabic - free", "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_alarabiyabusiness, "AB", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Al Ghad TV", "News - Arabic - free", "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8", 0xFF37474F, 0, "AG", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Palestine Al Yawm", "News - Palestine - free", "https://live.paltodaytv.com/paltv/live/playlist_sfm4s.m3u8", 0xFF1B5E20, 0, "PY", 1),
     };
     // v3.66: free Arabic general (Watania 1/2 are direct HLS now, no YouTube).
     static final Ch[] AR_GEN = {
-        new Ch("Watania 1", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_watania1, "W1", 1),
-        new Ch("Watania 2", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", 0xFF2E7D32, R.drawable.lg_watania2, "W2", 1),
+        new Ch("Watania 1", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", 0xFF1B5E20, R.drawable.lg_watania1, "W1", 1).alt("https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/playlist.m3u8"),
+        new Ch("Watania 2", "Tunisia - general - free", "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", 0xFF2E7D32, R.drawable.lg_watania2, "W2", 1).alt("https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8"),
         new Ch("Elyssa TV", "Tunisia - general - free", "https://tv.elyssatv.com/live/master.m3u8", 0xFF6A1B9A, R.drawable.lg_elyssatv, "EL", 1),
         new Ch("StoryChannel TV", "Tunisia - stories - free", "https://136044159.r.cdnsun.net/storychannel.m3u8", 0xFF1565C0, R.drawable.lg_storychannel, "SC", 1),
         new Ch("Mosaique FM", "Tunisia - radio studio TV - free", "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR", 0xFF00897B, R.drawable.lg_mosaiquefm, "MF", 1),
@@ -154,6 +162,12 @@ public class LiveTvActivity extends Activity {
         new Ch("MBC 4", "Entertainment - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8", 0xFFAD1457, R.drawable.lg_mbc4, "M4", 1),
         new Ch("MTV Lebanon", "General - Lebanon - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8", 0xFF1565C0, R.drawable.lg_mtvlebanon, "ML", 1),
         new Ch("Al Jadeed", "General - Lebanon - free", "http://185.9.2.18/chid_391/mono.m3u8", 0xFF2E7D32, R.drawable.lg_aljadeed, "JD", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Jordan TV", "Jordan - general - free", "https://jrtv-live.ercdn.net/jordanhd/jordanhd.m3u8", 0xFFC62828, 0, "JO", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Jordan Comedy", "Jordan - comedy - free", "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Comedy/playlist.m3u8", 0xFFEF6C00, 0, "JC", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Jordan Kitchen", "Jordan - cooking - free", "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/cooking/playlist.m3u8", 0xFF00897B, 0, "JK", 1),
     };
     // v3.66: free sport (verified live 2026-11-13). beIN Sports 1 added
     // 2026-11-17 at his explicit request -- he showed it playing in Morph TV
@@ -236,6 +250,10 @@ public class LiveTvActivity extends Activity {
         new Ch("80s Rewind", "80s movies - English - free", "https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8", 0xFF7B1FA2, R.drawable.lg_80srewind, "80", 1),
         new Ch("90s Throwback", "90s movies - English - free", "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8", 0xFF5E35B1, R.drawable.lg_90sthrowback, "90", 1),
         new Ch("Classic Movies", "Classic movies - English - free", "https://jmp2.uk/plu-561c5b0dada51f8004c4d855.m3u8", 0xFF455A64, R.drawable.lg_classicmovies, "CM", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Rotana Classic", "Movies - Arabic classics - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_classic/live.livx/playlist.m3u8", 0xFF5D4037, 0, "RC", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Zee Aflam", "Movies - Arabic - free", "https://amg01117-amg01117c7-amgplt0643.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01117-amg01117c7-amgplt0643/playlist.m3u8", 0xFFAD1457, 0, "ZA", 1),
     };
     // v4.58: free music channels (his ask: music under Movies, Arabic /
     // French / English). All kind 1 direct HLS, verified live 2026-11-29.
@@ -258,6 +276,14 @@ public class LiveTvActivity extends Activity {
         new Ch("Deluxe Dance", "Dance music - English - free", "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8", 0xFF455A64, R.drawable.lg_deluxedance, "DD", 1),
         new Ch("Stingray 90s", "90s music - English - free", "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8", 0xFF00897B, R.drawable.lg_stingray90s, "S9", 1),
         new Ch("Stingray 80s", "80s music - English - free", "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8", 0xFF7B1FA2, R.drawable.lg_stingray80s, "S8", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Jordan Songs", "Music - Jordan - free", "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Song/playlist.m3u8", 0xFFAD1457, 0, "JS", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("One TV Lebanon", "Music - Lebanon - free", "https://hms.pfs.gdn/v1/broadcast/one/playlist.m3u8", 0xFF1565C0, 0, "ONE", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Rotana Clip", "Music - Arabic - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_clip/live.livx/playlist.m3u8", 0xFFC62828, 0, "RC", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Falastini TV", "Music - Palestine - free", "https://rp.tactivemedia.com/palestiniantv_source/live/playlist.m3u8", 0xFF2E7D32, 0, "FA", 1),
     };
     // v1.1: Radio -- free live radio stations, kind 7 = audio stream
     // opened in PlayerActivity with the station name kept on screen
@@ -290,6 +316,8 @@ public class LiveTvActivity extends Activity {
         new Ch("El Hayat TV", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_hayat_algerie/index.m3u8", 0xFFEF6C00, R.drawable.lg_el_hayat_tv, "EH", 1),
         new Ch("AL24 News", "Algeria - news - free", "https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/corp/66_al24_u4yga6h_240p/chunks.m3u8", 0xFF00695C, R.drawable.lg_al24_news, "A24", 1),
         new Ch("TV3 Algeria", "Algeria - general - free", "http://edge01.cdn.omxx.net/live/ar/dz/xx/a3/index.m3u8", 0xFF1B7A3D, 0, "TV3", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("TV2 Algeria", "Algeria - general - free", "http://185.9.2.18/chid_347/index.m3u8", 0xFF2E7D32, 0, "TV2", 1),
     };
     static final Ch[] TV_MA = {
         new Ch("2M Monde", "Morocco - general - free", "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", 0xFFC62828, R.drawable.lg_2m_monde, "2M", 1),
@@ -297,6 +325,8 @@ public class LiveTvActivity extends Activity {
         new Ch("MBC 5", "Morocco - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8", 0xFFAD1457, R.drawable.lg_mbc_5, "M5", 1),
         new Ch("Medi1TV Maghreb", "Morocco - news - free", "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist.m3u8", 0xFF2E7D32, R.drawable.lg_medi1tv_maghreb, "M1", 1),
         new Ch("Arryadia", "Morocco - sport - free", "http://149.100.11.252:8000/play/a065/index.m3u8", 0xFF1B7A3D, R.drawable.lg_arryadia, "AR", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("2M Maroc", "Morocco - general - free", "http://185.9.2.18/chid_218/index.m3u8", 0xFFC62828, R.drawable.lg_2m_monde, "2M", 1),
     };
     static final Ch[] TV_EG = {
         new Ch("CBC Egypt", "Egypt - general - free", "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc/index.m3u8", 0xFFC62828, 0, "CBC", 1),
@@ -306,6 +336,8 @@ public class LiveTvActivity extends Activity {
         new Ch("Extra News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/extra_news/index.m3u8", 0xFF37474F, R.drawable.lg_extra_news, "EX", 1),
         new Ch("Al Qahera News", "Egypt - news - free", "http://edge01.cdn.omxx.net/live/ar/eg/xx/alqahera_news/index.m3u8", 0xFFEF6C00, R.drawable.lg_al_qahera_news, "AQ", 1),
         new Ch("MBC Masr 2", "Egypt - shows - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8", 0xFFAD1457, R.drawable.lg_mbc_masr_2, "M2", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Watan TV", "Egypt - general - free", "https://rp.tactivemedia.com/watantv_source/live/playlist.m3u8", 0xFF2E7D32, 0, "WT", 1),
     };
     static final Ch[] TV_SY = {
         new Ch("Syria TV", "Syria - general - free", "https://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8", 0xFF2E7D32, R.drawable.lg_syria_tv, "SY", 1),
@@ -313,6 +345,8 @@ public class LiveTvActivity extends Activity {
         new Ch("Al-Souriya TV", "Syria - general - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-souriya-tv/e3150760fa5fd62776225433b8c3d406/index.m3u8", 0xFF1565C0, R.drawable.lg_al_souriya_tv, "SO", 1),
         new Ch("Halab Today TV", "Syria - general - free", "https://halabtoday-live.lg.mncdn.com/halabtoday/livestream/playlist.m3u8", 0xFFEF6C00, 0, "HT", 1),
         new Ch("Syrian News Channel", "Syria - news - free", "http://edge01.cdn.omxx.net/live/ar/sy/xx/syria_news/index.m3u8", 0xFF37474F, R.drawable.lg_syrian_news_channel, "SN", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Prime Syria", "Syria - general - free", "https://cdn.bestream.io/prime/prime.m3u8", 0xFF6A1B9A, 0, "PS", 1),
     };
     static final Ch[] TV_LB = {
         new Ch("MTV Lebanon", "Lebanon - general - free", "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/mtv_lebanon/live.livx/playlist.m3u8", 0xFF1565C0, R.drawable.lg_mtv_lebanon, "MTV", 1),
@@ -321,6 +355,12 @@ public class LiveTvActivity extends Activity {
         new Ch("Future TV", "Lebanon - general - free", "https://live.kwikmotion.com/futurelive/ftv.smil/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_future_tv, "FT", 1),
         new Ch("Aghani Aghani TV", "Lebanon - music - free", "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8", 0xFFD81B60, R.drawable.lg_aghani_aghani_tv, "AG", 1),
         new Ch("Arabica TV", "Lebanon - music - free", "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8", 0xFF00897B, R.drawable.lg_arabica_tv, "AR", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Lana TV", "Lebanon - general - free", "https://cdn.streamlane.tv/hls/ltv/master.m3u8", 0xFFD81B60, 0, "LA", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("LBC", "Lebanon - general - free", "http://185.9.2.18/chid_327/index.m3u8", 0xFFC62828, 0, "LBC", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Al-Manar", "Lebanon - general - free", "https://edge.fastpublish.me/live/index.m3u8", 0xFFEF6C00, 0, "AM", 1),
     };
     // 269 (his ask): Libyan channels, verified Dec 20, 2026
     // (Libya Al Ahrar link was dead, left out).
@@ -561,6 +601,10 @@ public class LiveTvActivity extends Activity {
         new Ch("Maraya", "Series - Arabic - free", "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8", 0xFF6A1B9A, R.drawable.lg_poster_maraya, "MR", 1).poster(),
         new Ch("MBC Drama USA", "Series - Arabic - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama-usa/ea2f5db904aff224b7066e59c7f585a2/index.m3u8", 0xFFAD1457, R.drawable.lg_mbcdramausa, "MD", 1),
         new Ch("MBC Masr Drama", "Series - Egypt - free", "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8", 0xFF00897B, R.drawable.lg_mbcmasrdrama, "ME", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Nile Drama", "Series - Egypt - free", "http://185.9.2.18/chid_352/index.m3u8", 0xFF1565C0, 0, "ND", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Jordan Drama", "Series - Jordan - free", "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Drama/playlist.m3u8", 0xFF6A1B9A, 0, "JD", 1),
     };
     // v4.41: Kids Series -- Pokemon + Conan (his ask: kids series and
     // family series, separate). Shown in Kids mode and in Family mode.
@@ -589,6 +633,12 @@ public class LiveTvActivity extends Activity {
         new Ch("Iqraa", "Religious - Arabic", "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv3/playlist.m3u8", 0xFF2E7D32, 0, "IQ", 1),
         new Ch("Iqraa Quran", "Religious - Quran", "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv2/playlist.m3u8", 0xFF1B5E20, 0, "IQ", 1),
         new Ch("Quran TV", "Religious - Quran", "https://ncdn.telewebion.ir/quran/live/playlist.m3u8", 0xFF33691E, 0, "QT", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Aghapy TV", "Religious - Christian - Arabic", "https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8", 0xFF6A1B9A, 0, "AG", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Coptic TV", "Religious - Christian - Arabic", "https://ctv.icopts.app/CTV/index.fmp4.m3u8", 0xFF1565C0, 0, "CT", 1),
+        // 297: verified live 2026-12-27 (UVOtv-inspired, public free stream).
+        new Ch("Charity TV", "Religious - Christian - Arabic", "https://652930de05533.streamlock.net/live/ngrp:livestream_all/playlist.m3u8", 0xFF00897B, 0, "CH", 1),
     };
     static final Ch[] BUSINESS = {
         new Ch("Bloomberg TV", "Business - English", "https://bloomberg.com/media-manifest/streams/us.m3u8", 0xFF0F2A44, 0, "BB", 1).alt("https://bloomberg.com/media-manifest/streams/eu.m3u8").alt("https://bloomberg.com/media-manifest/streams/asia.m3u8"),
