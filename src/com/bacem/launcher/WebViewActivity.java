@@ -41,7 +41,10 @@ public class WebViewActivity extends Activity {
     // assets/games) instead of a web site. The remote drives the game
     // itself (its JS maps arrows/OK to player 1 in menus and 1P), so
     // the virtual mouse and video play/pause handling stand aside;
-    // keyboard and gamepads pass straight through. Back exits.
+    // keyboard and gamepads pass straight through.
+    // 291: Back is forwarded to the game as Escape (one step back
+    // inside the game, Bacem's box report on 290); at its root screen
+    // the game sets location.hash='cemba-exit' and we finish here.
     boolean gameMode = false;
     // v4.52: redirect-once guard. If the WebView cannot render the site
     // (old WebView, sendBeacon SecurityError), we open the Cartoony app
@@ -184,6 +187,10 @@ public class WebViewActivity extends Activity {
                     if (c != null) c.disconnect();
                 }
             }
+            // 291: root-exit signal from an embedded game (see gameMode).
+            @Override public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {
+                if (gameMode && url != null && url.endsWith("#cemba-exit")) finish();
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r != null && r.isForMainFrame()) {
                     toast("Page error: " + e.getDescription());
@@ -233,7 +240,7 @@ public class WebViewActivity extends Activity {
         // Thin top hint bar, fades after a few seconds.
         final TextView hint = new TextView(this);
         hint.setText(gameMode
-                ? "Arrows move, OK punch, Menu special, Back exit"
+                ? "Arrows move, OK punch, Menu special, Back one step"
                 : (name != null ? name : "Web") + "  \u2014  Back: previous page / exit");
         hint.setTextColor(Color.WHITE);
         hint.setTextSize(18);
@@ -303,18 +310,29 @@ public class WebViewActivity extends Activity {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
         int code = e.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK) {
+            if (gameMode && wv != null) {
+                // 291: forward Back to the game as Escape -- one step
+                // back inside it; the root screen answers with
+                // #cemba-exit, which finishes us (doUpdateVisitedHistory).
+                long now = SystemClock.uptimeMillis();
+                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE, 0));
+                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE, 0));
+                return true;
+            }
             if (!gameMode && wv != null && wv.canGoBack()) { wv.goBack(); return true; }
             finish();
             return true;
         }
         if (gameMode) {
-            // Menu/Info on the remote = special move (the game maps
-            // Escape to special). Everything else (arrows, OK, keyboard,
-            // gamepad buttons) goes to the WebView/game untouched.
+            // Menu/Info on the remote = special move. 291: send '/'
+            // (3ark 7ouwem maps it to special); Escape is Back now, so
+            // the old Escape mapping would have stepped back instead.
+            // Everything else (arrows, OK, keyboard, gamepad buttons)
+            // goes to the WebView/game untouched.
             if ((code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_INFO) && wv != null) {
                 long now = SystemClock.uptimeMillis();
-                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE, 0));
-                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE, 0));
+                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SLASH, 0));
+                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SLASH, 0));
                 return true;
             }
             return super.dispatchKeyEvent(e);
