@@ -1,7 +1,7 @@
 {
-  "versionCode": 296,
+  "versionCode": 297,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "sha256": "206224263ebb1db5b7bb009115a181ce590ab2038e28b701856d70e45db8fd56",
-  "notes": "296: عرك حوم v18 gestures, face motion, screams, special per character."
+  "sha256": "983065c4692edd470ec21862bcafdd12e8fdb8982408915bcf8d20758ff84a34",
+  "notes": "297: 24 new verified free channels + Carthage+, Watania fallback links."
 }
