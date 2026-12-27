@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 296)**
+Current version: **1.2 (code 297)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 297: 24 new verified free channels in right categories (Jawhara FM TV, 2M Maroc, TV2 Algeria, Nile/Jordan Drama, Rotana Classic, Zee Aflam, Watan, Lana, LBC, Al-Manar, Prime Syria, Jordan TV/Comedy/Kitchen/Songs, One TV Lebanon, Rotana Clip, Falastini, Al Ghad, Palestine Al Yawm, Aghapy, Coptic, Charity) + Carthage+ YouTube candidate; Watania 1/2 fallback links. Style unchanged.
 - 296: عرك حوم v18 gestures, face motion, screams, special move per character (on v17 moving hands).
 - 295: عرك حوم v17 moving hands (punch-pose sprite per fighter, one pair only, Mahrous claw extends).
 - 294: games Back twice exits to chooser (root exit never fired on box); clear how-to-play hint both games.
