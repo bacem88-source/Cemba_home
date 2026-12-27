@@ -62,6 +62,8 @@ public class LiveTvActivity extends Activity {
         Ch alt(String a) { alt = alt == null ? a : alt + "\n" + a; return this; }
     }
     static final String DESK_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+    // 293: remote feed override (channels.json), built-in fallback.
+    static Ch[] L(String name, Ch[] fallback) { return Channels.list(name, fallback); }
     // Tunisian channels on YouTube (Watania 1/2 moved to direct HLS below).
     // v4.55: direct /live links (verified 2026-11-29). Hiwar had a broken
     // channel ID (missing the UC prefix, so /live was "unavailable");
@@ -916,12 +918,19 @@ public class LiveTvActivity extends Activity {
         }
         buildChannels();
         refresh();
+        // 293: apply the remote channel feed when it lands (cache
+        // first, then network); rebuild keeps selection/category.
+        Channels.load(this, new Runnable() {
+            @Override public void run() {
+                if (!isFinishing()) { buildChannels(); refresh(); }
+            }
+        });
         // 273: Matches widget watch option -- play this channel.
         final String playName = getIntent().getStringExtra("play_name");
         if (playName != null && playName.length() > 0) {
             okHandler.postDelayed(new Runnable() {
                 @Override public void run() {
-                    Ch[][] all = { SPORT, AR_GEN, FREE };
+                    Ch[][] all = { L("SPORT", SPORT), L("AR_GEN", AR_GEN), L("FREE", FREE) };
                     for (Ch[] arr : all) for (Ch c : arr)
                         if (playName.equals(c.name)) {
                             shown.clear(); shown.add(c); chSel = 0; playSelected(); return;
@@ -984,7 +993,7 @@ public class LiveTvActivity extends Activity {
 
     // v1.1: the full guide list (cat 0) as one helper.
     void addAllGuide() {
-        addAll(FREE); addAll(AR_NEWS); addAll(AR_GEN); addAll(TV_DZ); addAll(TV_MA); addAll(TV_EG); addAll(TV_SY); addAll(TV_LB); addAll(TV_LY); addAll(SPORT); addAll(WORLD); addAll(SERIES); addAll(DOC); addAll(MOVIES); addAll(MUSIC); addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(YT);
+        addAll(L("FREE", FREE)); addAll(L("AR_NEWS", AR_NEWS)); addAll(L("AR_GEN", AR_GEN)); addAll(L("TV_DZ", TV_DZ)); addAll(L("TV_MA", TV_MA)); addAll(L("TV_EG", TV_EG)); addAll(L("TV_SY", TV_SY)); addAll(L("TV_LB", TV_LB)); addAll(L("TV_LY", TV_LY)); addAll(L("SPORT", SPORT)); addAll(L("WORLD", WORLD)); addAll(L("SERIES", SERIES)); addAll(L("DOC", DOC)); addAll(L("MOVIES", MOVIES)); addAll(L("MUSIC", MUSIC)); addAll(L("KIDS_MOVIES", KIDS_MOVIES)); addAll(L("KIDS_SERIES", KIDS_SERIES)); addAll(L("YT", YT));
         if (iptvConfiguredHere()) {
             if (iptv.isEmpty()) {
                 shown.add(new Ch(iptvLoading ? "Loading provider channels..." : "No provider channels found", iptvLoading ? "Please wait" : "Test the connection in Settings > My IPTV", null, 0xFF3A4152, 0, "?", 3));
@@ -1000,7 +1009,7 @@ public class LiveTvActivity extends Activity {
      *  name, colour and initials. Null when the URL is not a podcast. */
     static Ch podcastByUrl(String url) {
         if (url == null) return null;
-        for (Ch[] arr : new Ch[][] { PODCAST_TN, PODCAST_EN, PODCAST_FR })
+        for (Ch[] arr : new Ch[][] { L("PODCAST_TN", PODCAST_TN), L("PODCAST_EN", PODCAST_EN), L("PODCAST_FR", PODCAST_FR) })
             for (Ch c : arr) if (url.equals(c.url)) return c;
         return null;
     }
@@ -1021,19 +1030,19 @@ public class LiveTvActivity extends Activity {
      *  RADIO_SUBS. Pure lookup, no UI. */
     static Ch[] radioSubStations(int sub) {
         switch (sub) {
-            case 0: return RADIO_TN;
-            case 1: return RADIO_DZ;
-            case 2: return RADIO_MA;
-            case 3: return RADIO_EG;
-            case 4: return RADIO_SY;
-            case 5: return RADIO_LB;
-            case 6: return RADIO_AR;
-            case 7: return RADIO_WORLD;
-            case 8: return RADIO_CA;
-            case 9: return RADIO_FR;
-            case 10: return RADIO_US;
-            case 11: return RADIO_QURAN;
-            default: return RADIO_TN;
+            case 0: return L("RADIO_TN", RADIO_TN);
+            case 1: return L("RADIO_DZ", RADIO_DZ);
+            case 2: return L("RADIO_MA", RADIO_MA);
+            case 3: return L("RADIO_EG", RADIO_EG);
+            case 4: return L("RADIO_SY", RADIO_SY);
+            case 5: return L("RADIO_LB", RADIO_LB);
+            case 6: return L("RADIO_AR", RADIO_AR);
+            case 7: return L("RADIO_WORLD", RADIO_WORLD);
+            case 8: return L("RADIO_CA", RADIO_CA);
+            case 9: return L("RADIO_FR", RADIO_FR);
+            case 10: return L("RADIO_US", RADIO_US);
+            case 11: return L("RADIO_QURAN", RADIO_QURAN);
+            default: return L("RADIO_TN", RADIO_TN);
         }
     }
 
@@ -1079,19 +1088,19 @@ public class LiveTvActivity extends Activity {
         if (cat == 0) {
             addAllGuide();
         }
-        else if (cat == 1) { shown.add(AR_GEN[0]); shown.add(AR_GEN[1]); shown.add(AR_GEN[2]); shown.add(AR_GEN[3]); shown.add(AR_GEN[4]); addAll(YT); }
-        else if (cat == 2) { addAll(FREE); addAll(AR_NEWS); }
-        else if (cat == 3) { addAll(AR_NEWS); addAll(AR_GEN); }
-        else if (cat == 4) { addAll(SPORT); }
-        else if (cat == 5) { addAll(YT_TN); }
-        else if (cat == 6) { addAll(WORLD); }
-        else if (cat == 7) { addAll(SERIES); }
-        else if (cat == 8) { addAll(DOC); }
-        else if (cat == 9) { addAll(MOVIES); }
-        else if (cat == 10) { addAll(MUSIC); }
-        else if (cat == 11) { addAll(KIDS_MOVIES); }
-        else if (cat == 12) { addAll(KIDS_SERIES); }
-        else if (cat == 13) { addAll(KIDS_LIVE); }
+        else if (cat == 1) { Ch[] tn = L("AR_GEN", AR_GEN); for (int i = 0; i < tn.length && i < 5; i++) shown.add(tn[i]); addAll(L("YT", YT)); }
+        else if (cat == 2) { addAll(L("FREE", FREE)); addAll(L("AR_NEWS", AR_NEWS)); }
+        else if (cat == 3) { addAll(L("AR_NEWS", AR_NEWS)); addAll(L("AR_GEN", AR_GEN)); }
+        else if (cat == 4) { addAll(L("SPORT", SPORT)); }
+        else if (cat == 5) { addAll(L("YT_TN", YT_TN)); }
+        else if (cat == 6) { addAll(L("WORLD", WORLD)); }
+        else if (cat == 7) { addAll(L("SERIES", SERIES)); }
+        else if (cat == 8) { addAll(L("DOC", DOC)); }
+        else if (cat == 9) { addAll(L("MOVIES", MOVIES)); }
+        else if (cat == 10) { addAll(L("MUSIC", MUSIC)); }
+        else if (cat == 11) { addAll(L("KIDS_MOVIES", KIDS_MOVIES)); }
+        else if (cat == 12) { addAll(L("KIDS_SERIES", KIDS_SERIES)); }
+        else if (cat == 13) { addAll(L("KIDS_LIVE", KIDS_LIVE)); }
         else if (cat == RADIO_CAT) {
             // v1.1: Radio drill-down. With no sub-category chosen, the
             // grid shows the 7 sub-categories as cards (kind 9); OK on
@@ -1106,38 +1115,38 @@ public class LiveTvActivity extends Activity {
                 addAll(radioSubStations(radioSub));
             }
         }
-        else if (cat == PODCAST_TN_CAT) { addAll(PODCAST_TN); }
-        else if (cat == PODCAST_EN_CAT) { addAll(PODCAST_EN); }
-        else if (cat == PODCAST_FR_CAT) { addAll(PODCAST_FR); }
-        else if (cat == YT_AR_CAT) { addAll(YT_AR); }
-        else if (cat == DOC_YT_AR_CAT) { addAll(DOC_YT_AR); }
-        else if (cat == DOC_YT_EN_CAT) { addAll(DOC_YT_EN); }
-        else if (cat == DOC_YT_FR_CAT) { addAll(DOC_YT_FR); }
-        else if (cat == PODCASTS_ALL_CAT) { addAll(PODCAST_TN); addAll(PODCAST_EN); addAll(PODCAST_FR); }
-        else if (cat == YT_ALL_CAT) { addAll(YT_TN); addAll(YT_AR); }
-        else if (cat == DOC_YT_ALL_CAT) { addAll(DOC_YT_AR); addAll(DOC_YT_EN); addAll(DOC_YT_FR); }
+        else if (cat == PODCAST_TN_CAT) { addAll(L("PODCAST_TN", PODCAST_TN)); }
+        else if (cat == PODCAST_EN_CAT) { addAll(L("PODCAST_EN", PODCAST_EN)); }
+        else if (cat == PODCAST_FR_CAT) { addAll(L("PODCAST_FR", PODCAST_FR)); }
+        else if (cat == YT_AR_CAT) { addAll(L("YT_AR", YT_AR)); }
+        else if (cat == DOC_YT_AR_CAT) { addAll(L("DOC_YT_AR", DOC_YT_AR)); }
+        else if (cat == DOC_YT_EN_CAT) { addAll(L("DOC_YT_EN", DOC_YT_EN)); }
+        else if (cat == DOC_YT_FR_CAT) { addAll(L("DOC_YT_FR", DOC_YT_FR)); }
+        else if (cat == PODCASTS_ALL_CAT) { addAll(L("PODCAST_TN", PODCAST_TN)); addAll(L("PODCAST_EN", PODCAST_EN)); addAll(L("PODCAST_FR", PODCAST_FR)); }
+        else if (cat == YT_ALL_CAT) { addAll(L("YT_TN", YT_TN)); addAll(L("YT_AR", YT_AR)); }
+        else if (cat == DOC_YT_ALL_CAT) { addAll(L("DOC_YT_AR", DOC_YT_AR)); addAll(L("DOC_YT_EN", DOC_YT_EN)); addAll(L("DOC_YT_FR", DOC_YT_FR)); }
         else if (cat == FAV_CAT) {
             java.util.Set<String> favs = favUrls();
             if (favs.isEmpty()) shown.add(new Ch("No favorites yet", "Hold OK on a channel to add it here", null, 0xFF3A4152, 0, "\u2605", 3));
             else {
                 java.util.List<Ch> all = new java.util.ArrayList<Ch>();
-                for (Ch[] a : new Ch[][]{FREE,AR_NEWS,AR_GEN,TV_DZ,TV_MA,TV_EG,TV_SY,TV_LB,SPORT,WORLD,SERIES,DOC,MOVIES,MUSIC,RELIGIOUS,BUSINESS,EDUCATION,KIDS_MOVIES,KIDS_SERIES,KIDS_LIVE,YT,YT_AR,PODCAST_TN,PODCAST_EN,PODCAST_FR}) for (Ch c : a) all.add(c);
+                for (Ch[] a : new Ch[][]{L("FREE",FREE),L("AR_NEWS",AR_NEWS),L("AR_GEN",AR_GEN),L("TV_DZ",TV_DZ),L("TV_MA",TV_MA),L("TV_EG",TV_EG),L("TV_SY",TV_SY),L("TV_LB",TV_LB),L("SPORT",SPORT),L("WORLD",WORLD),L("SERIES",SERIES),L("DOC",DOC),L("MOVIES",MOVIES),L("MUSIC",MUSIC),L("RELIGIOUS",RELIGIOUS),L("BUSINESS",BUSINESS),L("EDUCATION",EDUCATION),L("KIDS_MOVIES",KIDS_MOVIES),L("KIDS_SERIES",KIDS_SERIES),L("KIDS_LIVE",KIDS_LIVE),L("YT",YT),L("YT_AR",YT_AR),L("PODCAST_TN",PODCAST_TN),L("PODCAST_EN",PODCAST_EN),L("PODCAST_FR",PODCAST_FR)}) for (Ch c : a) all.add(c);
                 for (Ch c : iptv) all.add(c);
                 java.util.Set<String> seen = new java.util.HashSet<String>();
                 for (Ch c : all) if (c.url != null && favs.contains(c.url) && seen.add(c.url)) shown.add(c);
             }
         }
-        else if (cat == RELIGIOUS_CAT) { addAll(RELIGIOUS); }
-        else if (cat == BUSINESS_CAT) { addAll(BUSINESS); }
-        else if (cat == EDUCATION_CAT) { addAll(EDUCATION); }
-        else if (cat == DZ_CAT) { addAll(TV_DZ); }
-        else if (cat == MA_CAT) { addAll(TV_MA); }
-        else if (cat == EG_CAT) { addAll(TV_EG); }
-        else if (cat == SY_CAT) { addAll(TV_SY); }
-        else if (cat == LB_CAT) { addAll(TV_LB); }
-        else if (cat == LY_CAT) { addAll(TV_LY); }
-        else if (cat == KIDS_ALL_CAT) { addAll(KIDS_MOVIES); addAll(KIDS_SERIES); addAll(KIDS_LIVE); }
-        else { addAll(KIDS_LIVE); }
+        else if (cat == RELIGIOUS_CAT) { addAll(L("RELIGIOUS", RELIGIOUS)); }
+        else if (cat == BUSINESS_CAT) { addAll(L("BUSINESS", BUSINESS)); }
+        else if (cat == EDUCATION_CAT) { addAll(L("EDUCATION", EDUCATION)); }
+        else if (cat == DZ_CAT) { addAll(L("TV_DZ", TV_DZ)); }
+        else if (cat == MA_CAT) { addAll(L("TV_MA", TV_MA)); }
+        else if (cat == EG_CAT) { addAll(L("TV_EG", TV_EG)); }
+        else if (cat == SY_CAT) { addAll(L("TV_SY", TV_SY)); }
+        else if (cat == LB_CAT) { addAll(L("TV_LB", TV_LB)); }
+        else if (cat == LY_CAT) { addAll(L("TV_LY", TV_LY)); }
+        else if (cat == KIDS_ALL_CAT) { addAll(L("KIDS_MOVIES", KIDS_MOVIES)); addAll(L("KIDS_SERIES", KIDS_SERIES)); addAll(L("KIDS_LIVE", KIDS_LIVE)); }
+        else { addAll(L("KIDS_LIVE", KIDS_LIVE)); }
         // v3.69: search filter -- when a query is set, keep only channels
         // whose name contains it (case-insensitive), across the category.
         if (searchQuery != null && searchQuery.length() > 0) {

@@ -4423,75 +4423,7 @@ public class MainActivity extends Activity {
     LinearLayout kidsGamesPanel;
     View firstKidsGameCard = null;
 
-    void fillKidsGamesPanel() {
-        if (kidsGamesPanel == null) return;
-        kidsGamesPanel.removeAllViews();
-        firstKidsGameCard = null;
-        TextView title = new TextView(this);
-        title.setText("Games");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(28);
-        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
-        title.setPadding(dp(16), dp(8), dp(16), dp(12));
-        kidsGamesPanel.addView(title);
-        LinearLayout row = newRow();
-        kidsGamesPanel.addView(row);
-        // Picture only, no text under it (his call 2026-12-25). The
-        // content description is accessibility/headline only.
-        // 289: 3ark 7ouwem v14 (remote special Down+OK/double-OK, HUD bars, single moving hand; v13 recoverable).
-        View fight = kidsGameCard(R.drawable.game_3ark, "3ark 7ouwem", new Runnable() {
-            @Override public void run() {
-                Intent i = new Intent(MainActivity.this, WebViewActivity.class);
-                i.putExtra("url", "file:///android_asset/games/3ark7ouwem.html");
-                i.putExtra("name", "3ark 7ouwem");
-                i.putExtra("game", true);
-                i.putExtra("asset", "3ark7ouwem.html.gz");
-                startActivity(i);
-            }
-        });
-        row.addView(fight);
-        firstKidsGameCard = fight;
-        // 291: Back one step in games + root-exit (WebViewActivity), 3ark v16, Dancing v10 root-exit. 290: rhythm/dancing v10 TV-remote replacement (Instinct; Android 6 WebView D-pad/OK passed, physical box test owed; v9 recoverable in previews/rhythm-v10). 288 was v9, 287 was v2.
-        // Old placeholder kept in history above: toast coming soon.
-        row.addView(kidsGameCard(R.drawable.game_dancing, "Dancing game", new Runnable() {
-            @Override public void run() {
-                Intent i = new Intent(MainActivity.this, WebViewActivity.class);
-                i.putExtra("url", "file:///android_asset/games/rhythm.html");
-                i.putExtra("name", "Dancing game");
-                i.putExtra("game", true);
-                i.putExtra("asset", "rhythm.html.gz");
-                startActivity(i);
-            }
-        }));
-        // Panel focus trap (same fix as v1.1): Down sends focus to the
-        // first card, Up stays put.
-        kidsGamesPanel.setOnKeyListener(new View.OnKeyListener() {
-            @Override public boolean onKey(View v, int keyCode, KeyEvent e) {
-                if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
-                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    if (firstKidsGameCard != null) { firstKidsGameCard.requestFocus(); return true; }
-                    return false;
-                }
-                if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
-                return false;
-            }
-        });
-    }
-
-    View kidsGameCard(int pic, String desc, final Runnable open) {
-        ImageView card = new ImageView(this);
-        card.setImageResource(pic);
-        card.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        card.setContentDescription(desc);
-        focusable(card, 1.04f);
-        card.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { open.run(); }
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(430), dp(242));
-        lp.leftMargin = dp(16);
-        card.setLayoutParams(lp);
-        return card;
-    }
+    void fillKidsGamesPanel() { KidsGamesPanel.fill(this); }
 
     java.util.List<android.media.tv.TvInputInfo> findHdmiInputs() {
         java.util.List<android.media.tv.TvInputInfo> out = new ArrayList<android.media.tv.TvInputInfo>();

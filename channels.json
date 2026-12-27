@@ -1,0 +1,2923 @@
+{
+ "version": 1,
+ "note": "Cemba Home channel feed. Edit lists to replace dead streams without an APK. Order/categories preserved by app; unknown lists ignored, missing lists fall back to built-in. logo = drawable name in app (empty = initials tile). ua DESK = desktop Chrome UA. alt = fallback URLs tried in order.",
+ "lists": {
+  "YT": [
+   {
+    "name": "El Hiwar Ettounsi",
+    "sub": "Tunisia - talk & news - live",
+    "url": "http://edge02.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_hiwar",
+    "init": "HE",
+    "kind": 1,
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8"
+    ]
+   },
+   {
+    "name": "Attessia TV",
+    "sub": "Tunisia - general - live",
+    "url": "http://edge02.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_attessia",
+    "init": "9",
+    "kind": 1,
+    "alt": [
+     "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live"
+    ]
+   },
+   {
+    "name": "Star Tunis",
+    "sub": "Tunisia - general - live",
+    "url": "https://watch.viloud.tv/wx2ZF0Y0",
+    "color": "#AD1457",
+    "logo": "lg_star_tunis",
+    "init": "ST",
+    "kind": 6
+   },
+   {
+    "name": "Nessma",
+    "sub": "Maghreb - live",
+    "url": "https://www.youtube.com/@NessmaTV/live",
+    "color": "#C62828",
+    "logo": "lg_nessma",
+    "init": "N",
+    "kind": 0
+   },
+   {
+    "name": "Nessma Sport",
+    "sub": "Sport - live",
+    "url": "https://www.youtube.com/@NessmaSport/live",
+    "color": "#EF6C00",
+    "logo": "lc_nessmasport",
+    "init": "NS",
+    "kind": 0
+   },
+   {
+    "name": "Hannibal TV",
+    "sub": "Tunisia - general - live",
+    "url": "http://edge02.cdn.omxx.net/live/ar/tn/xx/hannibal/index.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_hannibal",
+    "init": "H",
+    "kind": 1,
+    "alt": [
+     "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live"
+    ]
+   },
+   {
+    "name": "Zitouna TV",
+    "sub": "News & faith - live",
+    "url": "https://www.youtube.com/@zitouna_tv_officiel/live",
+    "color": "#1B7A3D",
+    "logo": "lg_zitouna",
+    "init": "Z",
+    "kind": 0
+   },
+   {
+    "name": "Telvza TV",
+    "sub": "Tunisia - general - live",
+    "url": "http://edge02.cdn.omxx.net/live/ar/tn/xx/telvza/index.m3u8",
+    "color": "#5E35B1",
+    "logo": "lg_telvza",
+    "init": "T",
+    "kind": 1,
+    "alt": [
+     "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live"
+    ]
+   },
+   {
+    "name": "Tunisna TV",
+    "sub": "Tunisia - general - live",
+    "url": "http://edge02.cdn.omxx.net/live/ar/tn/xx/tunisna/index.m3u8",
+    "color": "#00897B",
+    "logo": "lg_tunisna_tv",
+    "init": "TN",
+    "kind": 1
+   }
+  ],
+  "YT_TN": [
+   {
+    "name": "El Hiwar Ettounsi",
+    "sub": "Talk & news - YouTube live",
+    "url": "https://www.youtube.com/channel/UCXzmMkXaHxMVlutDBD8goHA/live",
+    "color": "#6A1B9A",
+    "logo": "lg_hiwar",
+    "init": "HE",
+    "kind": 0
+   },
+   {
+    "name": "Attessia TV",
+    "sub": "General - YouTube live",
+    "url": "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live",
+    "color": "#AD1457",
+    "logo": "lg_attessia",
+    "init": "9",
+    "kind": 0
+   },
+   {
+    "name": "Nessma",
+    "sub": "Maghreb - YouTube live",
+    "url": "https://www.youtube.com/@NessmaTV/live",
+    "color": "#C62828",
+    "logo": "lg_nessma",
+    "init": "N",
+    "kind": 0
+   },
+   {
+    "name": "Nessma Sport",
+    "sub": "Sport - YouTube live",
+    "url": "https://www.youtube.com/@NessmaSport/live",
+    "color": "#EF6C00",
+    "logo": "lc_nessmasport",
+    "init": "NS",
+    "kind": 0
+   },
+   {
+    "name": "Hannibal TV",
+    "sub": "General - YouTube live",
+    "url": "https://www.youtube.com/channel/UCMowjs_MJ-oIWEeHUu3DrOQ/live",
+    "color": "#1565C0",
+    "logo": "lg_hannibal",
+    "init": "H",
+    "kind": 0
+   },
+   {
+    "name": "Zitouna TV",
+    "sub": "News & faith - YouTube live",
+    "url": "https://www.youtube.com/@zitouna_tv_officiel/live",
+    "color": "#1B7A3D",
+    "logo": "lg_zitouna",
+    "init": "Z",
+    "kind": 0
+   },
+   {
+    "name": "Telvza TV",
+    "sub": "General - YouTube live",
+    "url": "https://www.youtube.com/channel/UC-HGOVKuUj-erL2IA6FEYpg/live",
+    "color": "#5E35B1",
+    "logo": "lg_telvza",
+    "init": "T",
+    "kind": 0
+   }
+  ],
+  "YT_AR": [
+   {
+    "name": "Al Jazeera",
+    "sub": "News - Arabic - live",
+    "url": "https://www.youtube.com/@aljazeera/live",
+    "color": "#0F2A44",
+    "logo": "lg_aljazeera",
+    "init": "AJ",
+    "kind": 0
+   },
+   {
+    "name": "Al Arabiya",
+    "sub": "News - Arabic - live",
+    "url": "https://www.youtube.com/@AlArabiya/live",
+    "color": "#B71C1C",
+    "logo": "lg_alarabiya",
+    "init": "AA",
+    "kind": 0
+   }
+  ],
+  "FREE": [
+   {
+    "name": "Al Jazeera",
+    "sub": "News - Arabic - free",
+    "url": "https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8",
+    "color": "#0F2A44",
+    "logo": "lg_aljazeera",
+    "init": "AJ",
+    "kind": 1
+   },
+   {
+    "name": "Al Jazeera English",
+    "sub": "News - English - free",
+    "url": "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8",
+    "color": "#0F2A44",
+    "logo": "lg_aljazeeraenglish",
+    "init": "AJ",
+    "kind": 1
+   },
+   {
+    "name": "France 24 Arabic",
+    "sub": "News - Arabic - free",
+    "url": "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8",
+    "color": "#003DA5",
+    "logo": "lg_france24arabic",
+    "init": "24",
+    "kind": 1
+   },
+   {
+    "name": "Al Arabiya English",
+    "sub": "News - English - free",
+    "url": "https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_alarabiyaenglish",
+    "init": "AA",
+    "kind": 1
+   },
+   {
+    "name": "Sky News Arabia",
+    "sub": "News - Arabic - free",
+    "url": "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_skynewsarabia",
+    "init": "SN",
+    "kind": 1
+   },
+   {
+    "name": "Africanews English",
+    "sub": "News - English - free",
+    "url": "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8",
+    "color": "#00695C",
+    "logo": "lg_africanewsenglish",
+    "init": "AN",
+    "kind": 1
+   },
+   {
+    "name": "ABC News",
+    "sub": "News - English - free",
+    "url": "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8",
+    "color": "#0D47A1",
+    "logo": "lg_abcnews",
+    "init": "AB",
+    "kind": 1
+   },
+   {
+    "name": "CNN International",
+    "sub": "News - English - free",
+    "url": "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_cnninternational",
+    "init": "CN",
+    "kind": 1
+   },
+   {
+    "name": "DW English",
+    "sub": "News - English - free",
+    "url": "https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_dwenglish",
+    "init": "DW",
+    "kind": 1
+   },
+   {
+    "name": "NBC News NOW",
+    "sub": "News - English - free",
+    "url": "https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001",
+    "color": "#6A1B9A",
+    "logo": "lg_nbcnewsnow",
+    "init": "NB",
+    "kind": 1
+   },
+   {
+    "name": "Bloomberg TV",
+    "sub": "Business - English - free",
+    "url": "http://23.237.104.106:8080/USA_BLOOMBERG/index.m3u8",
+    "color": "#00897B",
+    "logo": "lg_bloombergtv",
+    "init": "BB",
+    "kind": 1
+   },
+   {
+    "name": "CNews",
+    "sub": "News - French - free",
+    "url": "https://raw.githubusercontent.com/Paradise-91/ParaTV/main/streams/canalplus/cnews-dm.m3u8",
+    "color": "#37474F",
+    "logo": "lg_cnews",
+    "init": "CN",
+    "kind": 1
+   },
+   {
+    "name": "Euronews French",
+    "sub": "News - French - free",
+    "url": "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8",
+    "color": "#5D4037",
+    "logo": "lg_euronewsfrench",
+    "init": "EF",
+    "kind": 1
+   }
+  ],
+  "AR_NEWS": [
+   {
+    "name": "Al Arabiya",
+    "sub": "News - Arabic - free",
+    "url": "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_alarabiya",
+    "init": "AA",
+    "kind": 1
+   },
+   {
+    "name": "Al Hadath",
+    "sub": "News - Arabic - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8",
+    "color": "#8E24AA",
+    "logo": "lg_alhadath",
+    "init": "AH",
+    "kind": 1
+   },
+   {
+    "name": "DW Arabic",
+    "sub": "News - Arabic - free",
+    "url": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_dwarabic",
+    "init": "DW",
+    "kind": 1
+   },
+   {
+    "name": "TRT Arabi",
+    "sub": "News - Arabic - free",
+    "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8",
+    "color": "#C62828",
+    "logo": "lg_trtarabi",
+    "init": "TA",
+    "kind": 1
+   },
+   {
+    "name": "Medi1TV",
+    "sub": "News - Morocco - free",
+    "url": "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-arabic_g90v4ec/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_medi1tv",
+    "init": "M1",
+    "kind": 1
+   },
+   {
+    "name": "Asharq News",
+    "sub": "News - Arabic - free",
+    "url": "https://live-news.asharq.com/asharq.m3u8",
+    "color": "#37474F",
+    "logo": "lg_asharqnews",
+    "init": "AN",
+    "kind": 1
+   },
+   {
+    "name": "Al Jazeera 2",
+    "sub": "News - Arabic - free",
+    "url": "https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8",
+    "color": "#00897B",
+    "logo": "lg_aljazeera2",
+    "init": "J2",
+    "kind": 1
+   },
+   {
+    "name": "Al Jazeera Mubasher",
+    "sub": "News - Arabic - free",
+    "url": "https://live-hls-apps-ajm-fa.getaj.net/AJM/index.m3u8",
+    "color": "#0F2A44",
+    "logo": "lg_aljazeeramubasher",
+    "init": "JM",
+    "kind": 1
+   },
+   {
+    "name": "Al Mayadeen TV",
+    "sub": "News - Arabic - free",
+    "url": "https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_almayadeen",
+    "init": "MY",
+    "kind": 1
+   },
+   {
+    "name": "Al Arabiya Business",
+    "sub": "Business - Arabic - free",
+    "url": "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_alarabiyabusiness",
+    "init": "AB",
+    "kind": 1
+   }
+  ],
+  "AR_GEN": [
+   {
+    "name": "Watania 1",
+    "sub": "Tunisia - general - free",
+    "url": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8",
+    "color": "#1B5E20",
+    "logo": "lg_watania1",
+    "init": "W1",
+    "kind": 1
+   },
+   {
+    "name": "Watania 2",
+    "sub": "Tunisia - general - free",
+    "url": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR",
+    "color": "#2E7D32",
+    "logo": "lg_watania2",
+    "init": "W2",
+    "kind": 1
+   },
+   {
+    "name": "Elyssa TV",
+    "sub": "Tunisia - general - free",
+    "url": "https://tv.elyssatv.com/live/master.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_elyssatv",
+    "init": "EL",
+    "kind": 1
+   },
+   {
+    "name": "StoryChannel TV",
+    "sub": "Tunisia - stories - free",
+    "url": "https://136044159.r.cdnsun.net/storychannel.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_storychannel",
+    "init": "SC",
+    "kind": 1
+   },
+   {
+    "name": "Mosaique FM",
+    "sub": "Tunisia - radio studio TV - free",
+    "url": "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR",
+    "color": "#00897B",
+    "logo": "lg_mosaiquefm",
+    "init": "MF",
+    "kind": 1
+   },
+   {
+    "name": "IFM",
+    "sub": "Tunisia - radio studio TV - free",
+    "url": "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live",
+    "color": "#D81B60",
+    "logo": "lg_youtube",
+    "init": "IF",
+    "kind": 0
+   },
+   {
+    "name": "Sharjah TV",
+    "sub": "UAE - general - free",
+    "url": "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_sharjahtv",
+    "init": "SH",
+    "kind": 1
+   },
+   {
+    "name": "Al Saudiya",
+    "sub": "Saudi - general - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8",
+    "color": "#00695C",
+    "logo": "lg_alsaudiya",
+    "init": "SA",
+    "kind": 1
+   },
+   {
+    "name": "KTV 1",
+    "sub": "Kuwait - general - free",
+    "url": "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8",
+    "color": "#5D4037",
+    "logo": "lg_ktv1",
+    "init": "K1",
+    "kind": 1
+   },
+   {
+    "name": "MBC Masr",
+    "sub": "Egypt - shows - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_mbcmasr",
+    "init": "MM",
+    "kind": 1
+   },
+   {
+    "name": "MBC 4",
+    "sub": "Entertainment - Arabic - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_mbc4",
+    "init": "M4",
+    "kind": 1
+   },
+   {
+    "name": "MTV Lebanon",
+    "sub": "General - Lebanon - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_mtvlebanon",
+    "init": "ML",
+    "kind": 1
+   },
+   {
+    "name": "Al Jadeed",
+    "sub": "General - Lebanon - free",
+    "url": "http://185.9.2.18/chid_391/mono.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_aljadeed",
+    "init": "JD",
+    "kind": 1
+   }
+  ],
+  "SPORT": [
+   {
+    "name": "beIN Sports 1",
+    "sub": "Sport - beIN",
+    "url": "https://cp11.adabmedia.com/hls2/bein1.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b1",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports Xtra",
+    "sub": "Sport - beIN - free FAST",
+    "url": "https://bein-xtra-bein.amagi.tv/playlist.m3u8",
+    "color": "#4A148C",
+    "logo": "lg_beinsports1",
+    "init": "bX",
+    "kind": 1,
+    "ua": "DESK"
+   },
+   {
+    "name": "beIN Sports News",
+    "sub": "Sport news - Arabic - live",
+    "url": "https://www.youtube.com/@beINSPORTS/live",
+    "color": "#7B1FA2",
+    "logo": "lg_beinsports1",
+    "init": "bN",
+    "kind": 0
+   },
+   {
+    "name": "beIN Sports 2",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b2",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 3",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b3",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 4",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b4",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 5",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b5",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 6",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b6",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 7",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b7",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 8",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b8",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports 9",
+    "sub": "Sport - beIN",
+    "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_beinsports1",
+    "init": "b9",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/index.m3u8",
+     "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8"
+    ]
+   },
+   {
+    "name": "Arryadia",
+    "sub": "Sport - Morocco",
+    "url": "http://149.100.11.252:8000/play/a065/index.m3u8",
+    "color": "#1B7A3D",
+    "logo": "lg_arryadia",
+    "init": "AR",
+    "kind": 1
+   },
+   {
+    "name": "KTV Sport",
+    "sub": "Kuwait - sport - free",
+    "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
+    "color": "#1B5E20",
+    "logo": "lg_ktvsport",
+    "init": "KS",
+    "kind": 1
+   },
+   {
+    "name": "KTV Sport Plus",
+    "sub": "Kuwait - sport - free",
+    "url": "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_ktvsportplus",
+    "init": "KP",
+    "kind": 1
+   },
+   {
+    "name": "Jordan Sport",
+    "sub": "Jordan - sport - free",
+    "url": "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_jordansport",
+    "init": "JS",
+    "kind": 1
+   },
+   {
+    "name": "Al Iraqia Sport",
+    "sub": "Iraq - sport - free",
+    "url": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_aliraqiasport",
+    "init": "IS",
+    "kind": 1
+   },
+   {
+    "name": "Bahrain Sports 1",
+    "sub": "Bahrain - sport - free",
+    "url": "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_bahrainsports1",
+    "init": "B1",
+    "kind": 1
+   },
+   {
+    "name": "Bahrain Sports 2",
+    "sub": "Bahrain - sport - free",
+    "url": "https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8",
+    "color": "#00897B",
+    "logo": "lg_bahrainsports2",
+    "init": "B2",
+    "kind": 1
+   },
+   {
+    "name": "Red Bull TV",
+    "sub": "Action sport - free",
+    "url": "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
+    "color": "#C62828",
+    "logo": "lg_redbulltv",
+    "init": "RB",
+    "kind": 1
+   },
+   {
+    "name": "FIFA+",
+    "sub": "Football - 24/7 - free",
+    "url": "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8",
+    "color": "#0D47A1",
+    "logo": "lg_fifaplus",
+    "init": "F+",
+    "kind": 1
+   },
+   {
+    "name": "Sportitalia",
+    "sub": "Italy - football - free",
+    "url": "https://edge-001.streamup.eu/sportitalia/sihd_abr/playlist.m3u8",
+    "color": "#1B5E20",
+    "logo": "lg_sportitalia",
+    "init": "SI",
+    "kind": 1
+   },
+   {
+    "name": "L'Equipe",
+    "sub": "France - sport - free",
+    "url": "https://dq37unyetkpcz.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-m04j89j7k5gtp/LEquipe_FR.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_lequipe",
+    "init": "LE",
+    "kind": 1,
+    "ua": "DESK"
+   }
+  ],
+  "WORLD": [
+   {
+    "name": "RMC Decouverte",
+    "sub": "Documentary - French - free",
+    "url": "https://d16zzycxcd0m0r.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-hixvx5kymecr9/RMC_Decouverte_FR.m3u8",
+    "color": "#1B5E20",
+    "logo": "lg_rmcdecouverte",
+    "init": "RD",
+    "kind": 1
+   },
+   {
+    "name": "RMC Story",
+    "sub": "Entertainment - French - free",
+    "url": "https://d15aro46bnpfm8.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-fqkqiax1078up/RMC_Story_FR.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_rmcstory",
+    "init": "RS",
+    "kind": 1
+   },
+   {
+    "name": "TV5Monde",
+    "sub": "General - French - free",
+    "url": "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tv5_monde_fbs/live.livx/playlist.m3u8",
+    "color": "#0D47A1",
+    "logo": "lg_tv5monde",
+    "init": "T5",
+    "kind": 1
+   },
+   {
+    "name": "PBS Kids",
+    "sub": "Kids - English - free",
+    "url": "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8",
+    "color": "#8E24AA",
+    "logo": "lg_pbskids",
+    "init": "PK",
+    "kind": 1
+   }
+  ],
+  "DOC": [
+   {
+    "name": "Asharq Documentary",
+    "sub": "Documentary - Arabic - free",
+    "url": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8",
+    "color": "#5D4037",
+    "logo": "lg_asharqdocumentary",
+    "init": "AD",
+    "kind": 1
+   },
+   {
+    "name": "Asharq Discovery",
+    "sub": "Documentary - Arabic - free",
+    "url": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_asharqdiscovery",
+    "init": "AS",
+    "kind": 1
+   },
+   {
+    "name": "Al Arabiya Programs",
+    "sub": "Documentary - Arabic - free",
+    "url": "https://live.alarabiya.net/alarabiapublish/aaprograms.smil/playlist.m3u8",
+    "color": "#37474F",
+    "logo": "lg_alarabiyaprograms",
+    "init": "AP",
+    "kind": 1
+   },
+   {
+    "name": "NatureTime France",
+    "sub": "Nature - French - free",
+    "url": "https://bamusa-naturetime-emea-fra-rakuten.amagi.tv/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_naturetimefrance",
+    "init": "NT",
+    "kind": 1
+   },
+   {
+    "name": "Histoire TV",
+    "sub": "History - French - free",
+    "url": "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/histoire/live.livx/playlist.m3u8",
+    "color": "#6D4C41",
+    "logo": "lg_histoiretv",
+    "init": "HI",
+    "kind": 1
+   },
+   {
+    "name": "Science & Vie TV",
+    "sub": "Science - French - free",
+    "url": "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/science_et_vie/live.livx/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_sciencevie",
+    "init": "SV",
+    "kind": 1
+   }
+  ],
+  "MOVIES": [
+   {
+    "name": "Aflam",
+    "sub": "Movies - Arabic - free",
+    "url": "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8",
+    "color": "#C62828",
+    "logo": "lg_aflam",
+    "init": "AF",
+    "kind": 1
+   },
+   {
+    "name": "iFilm Arabic",
+    "sub": "Movies - Arabic - free",
+    "url": "https://live.presstv.co.uk/hls/ifilmar.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_ifilmarabic",
+    "init": "IF",
+    "kind": 1
+   },
+   {
+    "name": "Mix Hollywood",
+    "sub": "Movies - Hollywood - free",
+    "url": "https://ml-pull-hwc.myco.io/MixTV/hls/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_mixhollywood",
+    "init": "MH",
+    "kind": 1
+   },
+   {
+    "name": "Movies Action",
+    "sub": "Action movies - free",
+    "url": "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_movies_action",
+    "init": "MA",
+    "kind": 1
+   },
+   {
+    "name": "Movies Thriller",
+    "sub": "Thriller movies - free",
+    "url": "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8",
+    "color": "#37474F",
+    "logo": "lg_movies_thriller",
+    "init": "MT",
+    "kind": 1
+   },
+   {
+    "name": "MBC Bollywood",
+    "sub": "Bollywood movies - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8",
+    "color": "#8E24AA",
+    "logo": "lg_mbcbollywood",
+    "init": "MB",
+    "kind": 1
+   },
+   {
+    "name": "Rotana Cinema",
+    "sub": "Movies - Arabic - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8",
+    "color": "#C62828",
+    "logo": "lg_rotanacinema",
+    "init": "RC",
+    "kind": 1
+   },
+   {
+    "name": "iFilm 2",
+    "sub": "Movies - Arabic - free",
+    "url": "https://live.presstv.co.uk/hls/ifilm2.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_ifilm2",
+    "init": "I2",
+    "kind": 1
+   },
+   {
+    "name": "iFilm English",
+    "sub": "Movies - English - free",
+    "url": "https://live.presstv.co.uk/hls/ifilmen.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_ifilmenglish",
+    "init": "IE",
+    "kind": 1
+   },
+   {
+    "name": "MBC+ Drama",
+    "sub": "Drama & movies - Arabic - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_mbcplusdrama",
+    "init": "MD",
+    "kind": 1
+   },
+   {
+    "name": "Action",
+    "sub": "Action movies - French - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_action",
+    "init": "AC",
+    "kind": 1
+   },
+   {
+    "name": "Cine Western",
+    "sub": "Western movies - French - free",
+    "url": "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8",
+    "color": "#6D4C41",
+    "logo": "lg_cinewestern",
+    "init": "CW",
+    "kind": 1
+   },
+   {
+    "name": "24 Hour Free Movies",
+    "sub": "Movies 24/7 - English - free",
+    "url": "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8",
+    "color": "#37474F",
+    "logo": "lg_24_hour_free_movies",
+    "init": "24",
+    "kind": 1
+   },
+   {
+    "name": "30A Classic Movies",
+    "sub": "Classic movies - English - free",
+    "url": "https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8",
+    "color": "#5D4037",
+    "logo": "lg_30aclassicmovies",
+    "init": "30",
+    "kind": 1
+   },
+   {
+    "name": "AMC Thrillers",
+    "sub": "Thriller movies - English - free",
+    "url": "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_amcthrillers",
+    "init": "AT",
+    "kind": 1
+   },
+   {
+    "name": "ARTFLIX Classics",
+    "sub": "Classic movies - English - free",
+    "url": "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8",
+    "color": "#4E342E",
+    "logo": "",
+    "init": "AX",
+    "kind": 1
+   },
+   {
+    "name": "Grjngo Westerns",
+    "sub": "Western movies - English - free",
+    "url": "https://amogonetworx-grjngo-3-dk.samsung.wurl.tv/playlist.m3u8",
+    "color": "#6D4C41",
+    "logo": "lg_grjngowesterns",
+    "init": "GW",
+    "kind": 1
+   },
+   {
+    "name": "70s Cinema",
+    "sub": "70s movies - English - free",
+    "url": "https://jmp2.uk/plu-5f4d878d3d19b30007d2e782.m3u8",
+    "color": "#00897B",
+    "logo": "lg_70scinema",
+    "init": "70",
+    "kind": 1
+   },
+   {
+    "name": "80s Rewind",
+    "sub": "80s movies - English - free",
+    "url": "https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8",
+    "color": "#7B1FA2",
+    "logo": "lg_80srewind",
+    "init": "80",
+    "kind": 1
+   },
+   {
+    "name": "90s Throwback",
+    "sub": "90s movies - English - free",
+    "url": "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8",
+    "color": "#5E35B1",
+    "logo": "lg_90sthrowback",
+    "init": "90",
+    "kind": 1
+   },
+   {
+    "name": "Classic Movies",
+    "sub": "Classic movies - English - free",
+    "url": "https://jmp2.uk/plu-561c5b0dada51f8004c4d855.m3u8",
+    "color": "#455A64",
+    "logo": "lg_classicmovies",
+    "init": "CM",
+    "kind": 1
+   }
+  ],
+  "MUSIC": [
+   {
+    "name": "Rotana Music",
+    "sub": "Music - Arabic - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_music/live.livx/playlist.m3u8",
+    "color": "#C62828",
+    "logo": "lg_rotanamusic",
+    "init": "RM",
+    "kind": 1
+   },
+   {
+    "name": "Melody",
+    "sub": "Music - Arabic - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/melody/live.livx/playlist.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_melody",
+    "init": "ME",
+    "kind": 1
+   },
+   {
+    "name": "Mazzika",
+    "sub": "Music - Arabic - free",
+    "url": "http://149.100.11.235:8080/Mazzika/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_mazzika",
+    "init": "MZ",
+    "kind": 1
+   },
+   {
+    "name": "Arabica TV",
+    "sub": "Music - Arabic - free",
+    "url": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_arabicatv",
+    "init": "AB",
+    "kind": 1
+   },
+   {
+    "name": "M6 Music",
+    "sub": "Music - French - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/m6_music_hits/live.livx/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_m6music",
+    "init": "M6",
+    "kind": 1
+   },
+   {
+    "name": "Trace Urban",
+    "sub": "Music - French - free",
+    "url": "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8",
+    "color": "#00897B",
+    "logo": "lg_traceurban",
+    "init": "TU",
+    "kind": 1
+   },
+   {
+    "name": "Trace Urban HD",
+    "sub": "Music - French - free",
+    "url": "https://channels.trace.plus/Traceprod/URBAN_FR_hd/index.m3u8",
+    "color": "#00695C",
+    "logo": "lg_traceurbanhd",
+    "init": "TH",
+    "kind": 1
+   },
+   {
+    "name": "DBM TV",
+    "sub": "Music - French - free",
+    "url": "https://dbmtv.vedge.infomaniak.com/livecast/dbmtv/playlist.m3u8",
+    "color": "#37474F",
+    "logo": "lg_dbmtv",
+    "init": "DB",
+    "kind": 1
+   },
+   {
+    "name": "Mezzo",
+    "sub": "Classical music - French - free",
+    "url": "http://s7.merlive.am/Mezzo/index.m3u8",
+    "color": "#5D4037",
+    "logo": "lg_mezzo",
+    "init": "MZ",
+    "kind": 1
+   },
+   {
+    "name": "Clubbing TV",
+    "sub": "Dance music - English - free",
+    "url": "https://a-cdn.klowdtv.com/live3/clubbingtv_720p/playlist.m3u8",
+    "color": "#7B1FA2",
+    "logo": "lg_clubbingtv",
+    "init": "CT",
+    "kind": 1
+   },
+   {
+    "name": "Vevo Hip Hop",
+    "sub": "Hip hop - English - free",
+    "url": "https://d3vgs3ro3x6v8a.cloudfront.net/Vevo_Hip_Hop.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_vevohiphop",
+    "init": "VH",
+    "kind": 1
+   },
+   {
+    "name": "Dance Television",
+    "sub": "Dance music - English - free",
+    "url": "https://m1b2.worldcast.tv/dancetelevisionone/2/dancetelevisionone.m3u8",
+    "color": "#5E35B1",
+    "logo": "lg_dancetelevision",
+    "init": "DT",
+    "kind": 1
+   },
+   {
+    "name": "Deluxe Dance",
+    "sub": "Dance music - English - free",
+    "url": "https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8",
+    "color": "#455A64",
+    "logo": "lg_deluxedance",
+    "init": "DD",
+    "kind": 1
+   },
+   {
+    "name": "Stingray 90s",
+    "sub": "90s music - English - free",
+    "url": "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8",
+    "color": "#00897B",
+    "logo": "lg_stingray90s",
+    "init": "S9",
+    "kind": 1
+   },
+   {
+    "name": "Stingray 80s",
+    "sub": "80s music - English - free",
+    "url": "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8",
+    "color": "#7B1FA2",
+    "logo": "lg_stingray80s",
+    "init": "S8",
+    "kind": 1
+   }
+  ],
+  "TV_DZ": [
+   {
+    "name": "Ennahar TV",
+    "sub": "Algeria - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_ennahar_tv",
+    "init": "EN",
+    "kind": 1
+   },
+   {
+    "name": "Echorouk TV",
+    "sub": "Algeria - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk/index.m3u8",
+    "color": "#C62828",
+    "logo": "lg_echorouk_tv",
+    "init": "EC",
+    "kind": 1
+   },
+   {
+    "name": "Echorouk News",
+    "sub": "Algeria - news - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk_news/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_echorouk_news",
+    "init": "EN",
+    "kind": 1
+   },
+   {
+    "name": "El Bilad TV",
+    "sub": "Algeria - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_bilad/index.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_el_bilad_tv",
+    "init": "EB",
+    "kind": 1
+   },
+   {
+    "name": "El Hayat TV",
+    "sub": "Algeria - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/dz/xx/el_hayat_algerie/index.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_el_hayat_tv",
+    "init": "EH",
+    "kind": 1
+   },
+   {
+    "name": "AL24 News",
+    "sub": "Algeria - news - free",
+    "url": "https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/corp/66_al24_u4yga6h_240p/chunks.m3u8",
+    "color": "#00695C",
+    "logo": "lg_al24_news",
+    "init": "A24",
+    "kind": 1
+   },
+   {
+    "name": "TV3 Algeria",
+    "sub": "Algeria - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/dz/xx/a3/index.m3u8",
+    "color": "#1B7A3D",
+    "logo": "",
+    "init": "TV3",
+    "kind": 1
+   }
+  ],
+  "TV_MA": [
+   {
+    "name": "2M Monde",
+    "sub": "Morocco - general - free",
+    "url": "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8",
+    "color": "#C62828",
+    "logo": "lg_2m_monde",
+    "init": "2M",
+    "kind": 1
+   },
+   {
+    "name": "Chada TV",
+    "sub": "Morocco - general - free",
+    "url": "https://edge13.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_chada_tv",
+    "init": "CH",
+    "kind": 1
+   },
+   {
+    "name": "MBC 5",
+    "sub": "Morocco - shows - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_mbc_5",
+    "init": "M5",
+    "kind": 1
+   },
+   {
+    "name": "Medi1TV Maghreb",
+    "sub": "Morocco - news - free",
+    "url": "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_medi1tv_maghreb",
+    "init": "M1",
+    "kind": 1
+   },
+   {
+    "name": "Arryadia",
+    "sub": "Morocco - sport - free",
+    "url": "http://149.100.11.252:8000/play/a065/index.m3u8",
+    "color": "#1B7A3D",
+    "logo": "lg_arryadia",
+    "init": "AR",
+    "kind": 1
+   }
+  ],
+  "TV_EG": [
+   {
+    "name": "CBC Egypt",
+    "sub": "Egypt - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc/index.m3u8",
+    "color": "#C62828",
+    "logo": "",
+    "init": "CBC",
+    "kind": 1
+   },
+   {
+    "name": "CBC Drama",
+    "sub": "Egypt - series - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_cbc_drama",
+    "init": "CD",
+    "kind": 1
+   },
+   {
+    "name": "DMC",
+    "sub": "Egypt - general - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc/index.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_dmc",
+    "init": "DMC",
+    "kind": 1
+   },
+   {
+    "name": "DMC Drama",
+    "sub": "Egypt - series - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/eg/dmc/dmc_drama/index.m3u8",
+    "color": "#00897B",
+    "logo": "lg_dmc_drama",
+    "init": "DD",
+    "kind": 1
+   },
+   {
+    "name": "Extra News",
+    "sub": "Egypt - news - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/eg/xx/extra_news/index.m3u8",
+    "color": "#37474F",
+    "logo": "lg_extra_news",
+    "init": "EX",
+    "kind": 1
+   },
+   {
+    "name": "Al Qahera News",
+    "sub": "Egypt - news - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/eg/xx/alqahera_news/index.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_al_qahera_news",
+    "init": "AQ",
+    "kind": 1
+   },
+   {
+    "name": "MBC Masr 2",
+    "sub": "Egypt - shows - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_mbc_masr_2",
+    "init": "M2",
+    "kind": 1
+   }
+  ],
+  "TV_SY": [
+   {
+    "name": "Syria TV",
+    "sub": "Syria - general - free",
+    "url": "https://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_syria_tv",
+    "init": "SY",
+    "kind": 1
+   },
+   {
+    "name": "Alikhbaria Syria",
+    "sub": "Syria - news - free",
+    "url": "http://185.9.2.18/chid_423/index.m3u8",
+    "color": "#C62828",
+    "logo": "",
+    "init": "AS",
+    "kind": 1
+   },
+   {
+    "name": "Al-Souriya TV",
+    "sub": "Syria - general - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-souriya-tv/e3150760fa5fd62776225433b8c3d406/index.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_al_souriya_tv",
+    "init": "SO",
+    "kind": 1
+   },
+   {
+    "name": "Halab Today TV",
+    "sub": "Syria - general - free",
+    "url": "https://halabtoday-live.lg.mncdn.com/halabtoday/livestream/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "",
+    "init": "HT",
+    "kind": 1
+   },
+   {
+    "name": "Syrian News Channel",
+    "sub": "Syria - news - free",
+    "url": "http://edge01.cdn.omxx.net/live/ar/sy/xx/syria_news/index.m3u8",
+    "color": "#37474F",
+    "logo": "lg_syrian_news_channel",
+    "init": "SN",
+    "kind": 1
+   }
+  ],
+  "TV_LB": [
+   {
+    "name": "MTV Lebanon",
+    "sub": "Lebanon - general - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/mtv_lebanon/live.livx/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_mtv_lebanon",
+    "init": "MTV",
+    "kind": 1
+   },
+   {
+    "name": "Al Jadeed",
+    "sub": "Lebanon - general - free",
+    "url": "http://185.9.2.18/chid_391/mono.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_al_jadeed",
+    "init": "JD",
+    "kind": 1
+   },
+   {
+    "name": "OTV Lebanon",
+    "sub": "Lebanon - general - free",
+    "url": "https://otv.hibridcdn.net/otv/tv_abr/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "",
+    "init": "OTV",
+    "kind": 1
+   },
+   {
+    "name": "Future TV",
+    "sub": "Lebanon - general - free",
+    "url": "https://live.kwikmotion.com/futurelive/ftv.smil/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_future_tv",
+    "init": "FT",
+    "kind": 1
+   },
+   {
+    "name": "Aghani Aghani TV",
+    "sub": "Lebanon - music - free",
+    "url": "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8",
+    "color": "#D81B60",
+    "logo": "lg_aghani_aghani_tv",
+    "init": "AG",
+    "kind": 1
+   },
+   {
+    "name": "Arabica TV",
+    "sub": "Lebanon - music - free",
+    "url": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8",
+    "color": "#00897B",
+    "logo": "lg_arabica_tv",
+    "init": "AR",
+    "kind": 1
+   }
+  ],
+  "TV_LY": [
+   {
+    "name": "Libya Al Wataniya",
+    "sub": "Libya - general - live",
+    "url": "https://cdn-globecast.akamaized.net/live/eds/libya_al_watanya/hls_roku/index.m3u8",
+    "color": "#007A3D",
+    "logo": "lg_libya_al_wataniya",
+    "init": "LY",
+    "kind": 1
+   },
+   {
+    "name": "Al Masar TV",
+    "sub": "Libya - general - live",
+    "url": "https://starmenajo.com/hls/almasar/index.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_al_masar_tv",
+    "init": "AM",
+    "kind": 1
+   },
+   {
+    "name": "Wasat TV",
+    "sub": "Libya - general - live",
+    "url": "https://alwasattv.hibridcdn.net/alwasattv/alwasat_abr/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_wasat_tv",
+    "init": "W",
+    "kind": 1
+   },
+   {
+    "name": "Tanasuh TV",
+    "sub": "Libya - faith - live",
+    "url": "https://kilolink.pulsarstarsolutions.com/live/smil:tanasuhtv.smil/manifest.m3u8",
+    "color": "#1B7A3D",
+    "logo": "lg_tanasuh_tv",
+    "init": "T",
+    "kind": 1
+   }
+  ],
+  "RADIO_TN": [
+   {
+    "name": "Diwan FM",
+    "sub": "Tunisia - news & talk - Sfax",
+    "url": "https://streaming.diwanfm.net/stream",
+    "color": "#1565C0",
+    "logo": "lg_diwan_fm",
+    "init": "DM",
+    "kind": 7
+   },
+   {
+    "name": "Mosaique FM",
+    "sub": "Tunisia - music & talk",
+    "url": "https://radio.mosaiquefm.net/mosalive",
+    "color": "#EF6C00",
+    "logo": "lg_mosaique_fm",
+    "init": "MF",
+    "kind": 7,
+    "alt": [
+     "http://radio.mosaiquefm.net:8000/mosalive"
+    ]
+   },
+   {
+    "name": "Mosaique FM Tarab",
+    "sub": "Tunisia - tarab music",
+    "url": "https://radio.mosaiquefm.net/mosatarab",
+    "color": "#AD1457",
+    "logo": "lg_mosaique_fm",
+    "init": "MT",
+    "kind": 7,
+    "alt": [
+     "http://radio.mosaiquefm.net:8000/mosatarab"
+    ]
+   },
+   {
+    "name": "Mosaique FM Gold",
+    "sub": "Tunisia - oldies",
+    "url": "https://radio.mosaiquefm.net/mosagold",
+    "color": "#6A1B9A",
+    "logo": "lg_mosaique_fm",
+    "init": "MG",
+    "kind": 7,
+    "alt": [
+     "http://radio.mosaiquefm.net:8000/mosagold"
+    ]
+   },
+   {
+    "name": "Mosaique FM Tounsi",
+    "sub": "Tunisia - tunisian music",
+    "url": "https://radio.mosaiquefm.net/mosatounsi",
+    "color": "#00897B",
+    "logo": "lg_mosaique_fm",
+    "init": "MU",
+    "kind": 7,
+    "alt": [
+     "http://radio.mosaiquefm.net:8000/mosatounsi"
+    ]
+   },
+   {
+    "name": "Mosaique FM DJ",
+    "sub": "Tunisia - DJ mixes",
+    "url": "https://radio.mosaiquefm.net/mosadj",
+    "color": "#37474F",
+    "logo": "lg_mosaique_fm",
+    "init": "DJ",
+    "kind": 7,
+    "alt": [
+     "http://radio.mosaiquefm.net:8000/mosadj"
+    ]
+   },
+   {
+    "name": "Jawhara FM",
+    "sub": "Tunisia - music & talk - Sousse",
+    "url": "https://streaming2.toutech.net/jawharafm",
+    "color": "#1B7A3D",
+    "logo": "lg_jawhara_fm",
+    "init": "JF",
+    "kind": 7
+   },
+   {
+    "name": "Express FM",
+    "sub": "Tunisia - business & talk",
+    "url": "https://expressfm.ice.infomaniak.ch/expressfm-64.mp3",
+    "color": "#0F2A44",
+    "logo": "lg_express_fm",
+    "init": "EF",
+    "kind": 7
+   },
+   {
+    "name": "Radio Tunisie Nationale",
+    "sub": "Tunisia - national radio",
+    "url": "http://rtstream.tanitweb.com/nationale",
+    "color": "#5D4037",
+    "logo": "lg_radio_tunisie_nationale",
+    "init": "TN",
+    "kind": 7
+   },
+   {
+    "name": "RTCI",
+    "sub": "Tunisia - international, French",
+    "url": "http://rtstream.tanitweb.com/rtci",
+    "color": "#003DA5",
+    "logo": "lg_rtci",
+    "init": "RT",
+    "kind": 7
+   },
+   {
+    "name": "Zitouna FM",
+    "sub": "Tunisia - coran & religion",
+    "url": "https://radio.radiotunisienne.tn/radiozaitouna",
+    "color": "#2E7D32",
+    "logo": "lg_zitouna_fm",
+    "init": "ZF",
+    "kind": 7
+   },
+   {
+    "name": "KnOOz FM",
+    "sub": "Tunisia - music",
+    "url": "http://streaming.knoozfm.net:8000/knoozfm",
+    "color": "#7B1FA2",
+    "logo": "lg_knooz_fm",
+    "init": "KZ",
+    "kind": 7
+   },
+   {
+    "name": "Radio Misk",
+    "sub": "Tunisia - music",
+    "url": "https://live.misk.art/stream",
+    "color": "#C62828",
+    "logo": "lg_radio_misk",
+    "init": "MK",
+    "kind": 7
+   },
+   {
+    "name": "Sabra FM",
+    "sub": "Tunisia - music & talk",
+    "url": "https://manager5.streamradio.fr:1905/stream",
+    "color": "#EF6C00",
+    "logo": "lg_sabra_fm",
+    "init": "SB",
+    "kind": 7
+   },
+   {
+    "name": "IFM",
+    "sub": "Tunisia - talk & humour - 100.6 FM",
+    "url": "https://live.ifm.tn/radio/8000/ifmlive",
+    "color": "#C62828",
+    "logo": "lg_ifm_tn",
+    "init": "IFM",
+    "kind": 7
+   },
+   {
+    "name": "Mosaique FM Studio",
+    "sub": "Tunisia - studio TV",
+    "url": "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR",
+    "color": "#00897B",
+    "logo": "lg_mosaiquefm",
+    "init": "MF",
+    "kind": 1
+   },
+   {
+    "name": "IFM Live",
+    "sub": "Tunisia - YouTube live studio",
+    "url": "https://www.youtube.com/channel/UCvPW0VhnTcxYjWIxCvMlw2Q/live",
+    "color": "#D81B60",
+    "logo": "lg_youtube",
+    "init": "IF",
+    "kind": 0
+   },
+   {
+    "name": "Diwan FM Live",
+    "sub": "Tunisia - YouTube live studio",
+    "url": "https://www.youtube.com/channel/UCOvTt3b378hpuUXgb46UdMQ/live",
+    "color": "#1565C0",
+    "logo": "lg_youtube",
+    "init": "DF",
+    "kind": 0
+   }
+  ],
+  "RADIO_DZ": [
+   {
+    "name": "Jil FM",
+    "sub": "Algeria - youth & music",
+    "url": "https://webradio1.tda.dz:8001/Jeunesse_64K.mp3",
+    "color": "#2E7D32",
+    "logo": "lg_jil_fm",
+    "init": "JIL",
+    "kind": 7
+   },
+   {
+    "name": "El Bahdja",
+    "sub": "Algeria - Algiers",
+    "url": "https://webradio3.tda.dz:8001/ElBahdja_64K.mp3",
+    "color": "#1565C0",
+    "logo": "lg_el_bahdja",
+    "init": "EB",
+    "kind": 7
+   },
+   {
+    "name": "Algerie Internationale",
+    "sub": "Algeria - international",
+    "url": "https://webradio3.tda.dz:8001/Internationale_64K.mp3",
+    "color": "#00695C",
+    "logo": "lg_algerie_internationale",
+    "init": "AI",
+    "kind": 7
+   },
+   {
+    "name": "Radio Oran",
+    "sub": "Algeria - Oran",
+    "url": "https://webradio2.tda.dz:8001/Oran_64K.mp3",
+    "color": "#EF6C00",
+    "logo": "lg_radio_oran",
+    "init": "OR",
+    "kind": 7
+   },
+   {
+    "name": "Zaman FM",
+    "sub": "Algeria - oldies",
+    "url": "https://webradio2.tda.dz:8001/Zamen_64K.mp3",
+    "color": "#6A1B9A",
+    "logo": "lg_zaman_fm",
+    "init": "ZA",
+    "kind": 7
+   },
+   {
+    "name": "Chaine 1",
+    "sub": "Algeria - national, Arabic",
+    "url": "https://webradio1.tda.dz:8001/Chaine1_64K.mp3",
+    "color": "#C62828",
+    "logo": "lg_chaine_1",
+    "init": "C1",
+    "kind": 7
+   },
+   {
+    "name": "Chaine 3",
+    "sub": "Algeria - French",
+    "url": "https://webradio1.tda.dz:8001/Chaine3_64K.mp3",
+    "color": "#37474F",
+    "logo": "lg_chaine_3",
+    "init": "C3",
+    "kind": 7
+   }
+  ],
+  "RADIO_MA": [
+   {
+    "name": "Hit Radio",
+    "sub": "Morocco - hits",
+    "url": "https://hitradio-maroc.ice.infomaniak.ch/hitradio-maroc-128.mp3",
+    "color": "#C62828",
+    "logo": "lg_hit_radio",
+    "init": "HIT",
+    "kind": 7
+   },
+   {
+    "name": "Radio Mars",
+    "sub": "Morocco - sport & talk",
+    "url": "https://radiomars.ice.infomaniak.ch/radiomars-128.mp3",
+    "color": "#2E7D32",
+    "logo": "lg_radio_mars",
+    "init": "RM",
+    "kind": 7
+   },
+   {
+    "name": "Radio Aswat",
+    "sub": "Morocco - talk",
+    "url": "https://broadcast.ice.infomaniak.ch/aswat-high.mp3",
+    "color": "#1565C0",
+    "logo": "lg_radio_aswat",
+    "init": "AS",
+    "kind": 7
+   },
+   {
+    "name": "Med Radio",
+    "sub": "Morocco - music & talk",
+    "url": "http://medradio.ice.infomaniak.ch/medradio-128.mp3",
+    "color": "#EF6C00",
+    "logo": "lg_med_radio",
+    "init": "MED",
+    "kind": 7
+   },
+   {
+    "name": "Medi1 Radio",
+    "sub": "Morocco - news & music",
+    "url": "https://cdn.live.easybroadcast.io/live/83_medi1radio-maghreb_8s9i4bn/playlist.m3u8",
+    "color": "#00695C",
+    "logo": "lg_medi1_radio",
+    "init": "M1",
+    "kind": 7
+   },
+   {
+    "name": "MFM Radio",
+    "sub": "Morocco - music",
+    "url": "https://a5.asurahosting.com:7980/radio.mp3",
+    "color": "#6A1B9A",
+    "logo": "lg_mfm_radio",
+    "init": "MFM",
+    "kind": 7
+   }
+  ],
+  "RADIO_EG": [
+   {
+    "name": "Radio Hits 88.2",
+    "sub": "Egypt - hits - Cairo",
+    "url": "https://radiohits882.radioca.st/;",
+    "color": "#C62828",
+    "logo": "lg_radio_hits_882",
+    "init": "88",
+    "kind": 7
+   },
+   {
+    "name": "On Sport FM",
+    "sub": "Egypt - sport",
+    "url": "https://carina.streamerr.co:2020/stream/OnSportFM",
+    "color": "#2E7D32",
+    "logo": "lg_on_sport_fm",
+    "init": "ON",
+    "kind": 7
+   },
+   {
+    "name": "Radio 9090",
+    "sub": "Egypt - music & talk",
+    "url": "http://9090streaming.mobtada.com/9090FMEGYPT",
+    "color": "#AD1457",
+    "logo": "lg_radio_9090",
+    "init": "90",
+    "kind": 7
+   },
+   {
+    "name": "Nogoum FM",
+    "sub": "Egypt - music & talk",
+    "url": "https://stream.zeno.fm/qb1zvsykm98uv",
+    "color": "#1565C0",
+    "logo": "lg_nogoum_fm",
+    "init": "NG",
+    "kind": 7
+   }
+  ],
+  "RADIO_SY": [
+   {
+    "name": "Qadim FM",
+    "sub": "Syria - oldies",
+    "url": "http://usa6.fastcast4u.com:5109/live",
+    "color": "#6A1B9A",
+    "logo": "",
+    "init": "QD",
+    "kind": 7
+   },
+   {
+    "name": "Sham FM",
+    "sub": "Syria - music & talk",
+    "url": "https://radioshamfm.grtvstream.com:8400/;",
+    "color": "#C62828",
+    "logo": "lg_sham_fm",
+    "init": "SH",
+    "kind": 7
+   },
+   {
+    "name": "Syria TV Radio",
+    "sub": "Syria - general",
+    "url": "https://stream2.syria.fm/syriatv1live/syriatv_audio/icecast.audio",
+    "color": "#2E7D32",
+    "logo": "lg_syria_tv_radio",
+    "init": "SY",
+    "kind": 7
+   },
+   {
+    "name": "Nasaem Syria",
+    "sub": "Syria - music",
+    "url": "https://stream.zeno.fm/u1wbm3k7gxquv",
+    "color": "#00897B",
+    "logo": "lg_nasaem_syria",
+    "init": "NS",
+    "kind": 7
+   }
+  ],
+  "RADIO_LB": [
+   {
+    "name": "Fairuz",
+    "sub": "Lebanon - Fairuz songs all day",
+    "url": "https://stream.zeno.fm/9vrahqqfuuhvv",
+    "color": "#D81B60",
+    "logo": "lg_fairuz",
+    "init": "FZ",
+    "kind": 7,
+    "alt": [
+     "https://stream.zeno.fm/xkhnk4vee18uv"
+    ]
+   },
+   {
+    "name": "Voice of Lebanon",
+    "sub": "Lebanon - news & talk",
+    "url": "https://l3.itworkscdn.net/itwaudio/9054/stream",
+    "color": "#C62828",
+    "logo": "lg_voice_of_lebanon",
+    "init": "VL",
+    "kind": 7
+   },
+   {
+    "name": "Fame FM Lebanon",
+    "sub": "Lebanon - hits",
+    "url": "https://l3.itworkscdn.net/itwaudio/9044/stream",
+    "color": "#EF6C00",
+    "logo": "lg_fame_fm_lebanon",
+    "init": "FM",
+    "kind": 7
+   },
+   {
+    "name": "Sawt Kol Lebnan",
+    "sub": "Lebanon - general",
+    "url": "https://audio.osina.cloud:9323/stream",
+    "color": "#1565C0",
+    "logo": "lg_sawt_kol_lebnan",
+    "init": "SK",
+    "kind": 7
+   },
+   {
+    "name": "Adeem",
+    "sub": "Lebanon - oldies",
+    "url": "https://usa19.fastcast4u.com/adeem",
+    "color": "#6A1B9A",
+    "logo": "lg_adeem",
+    "init": "AD",
+    "kind": 7
+   }
+  ],
+  "RADIO_AR": [
+   {
+    "name": "Rotana FM",
+    "sub": "Arabic - music - Saudi",
+    "url": "http://philae.shoutca.st:8250/stream",
+    "color": "#C62828",
+    "logo": "lg_rotana_fm",
+    "init": "RF",
+    "kind": 7
+   },
+   {
+    "name": "MBC FM",
+    "sub": "Arabic - music & talk - Saudi",
+    "url": "https://radio-mbcfm.mbc.net/radio-mbcfm_1.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_mbc_fm",
+    "init": "MB",
+    "kind": 7
+   },
+   {
+    "name": "Al Arabiya FM",
+    "sub": "Arabic - news - Saudi",
+    "url": "https://fm.alarabiya.net/fm/myStream/playlist.m3u8",
+    "color": "#0F2A44",
+    "logo": "lg_al_arabiya_fm",
+    "init": "AA",
+    "kind": 7
+   },
+   {
+    "name": "Radio 9090",
+    "sub": "Arabic - music & talk - Egypt",
+    "url": "http://9090streaming.mobtada.com/9090FMEGYPT",
+    "color": "#AD1457",
+    "logo": "lg_radio_9090",
+    "init": "90",
+    "kind": 7
+   }
+  ],
+  "RADIO_WORLD": [
+   {
+    "name": "BBC World Service",
+    "sub": "World - news - English",
+    "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+    "color": "#B71C1C",
+    "logo": "lg_bbc_world_service",
+    "init": "BBC",
+    "kind": 7
+   },
+   {
+    "name": "BBC World Service (alt)",
+    "sub": "World - news - English",
+    "url": "http://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8",
+    "color": "#B71C1C",
+    "logo": "lg_bbc_world_service",
+    "init": "BBC",
+    "kind": 7
+   },
+   {
+    "name": "Voice of America",
+    "sub": "World - news - English",
+    "url": "https://voa-28.akacast.akamaized.net/hls/live/2022349/voa-28-en/voa-28-en_720p/chunklist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_voice_of_america",
+    "init": "VOA",
+    "kind": 7
+   }
+  ],
+  "RADIO_CA": [
+   {
+    "name": "CBC Radio 1 Toronto",
+    "sub": "Canada - news & talk - English",
+    "url": "https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8",
+    "color": "#C62828",
+    "logo": "lg_cbc_radio_1_toronto",
+    "init": "CBC",
+    "kind": 7
+   },
+   {
+    "name": "ICI Radio-Canada Première",
+    "sub": "Canada - news & talk - French",
+    "url": "https://rcavliveaudio.akamaized.net/hls/live/2006635/P-2QMTL0_MTL/master.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_ici_radio_canada_premiere",
+    "init": "SRC",
+    "kind": 7
+   },
+   {
+    "name": "CFRB News/Talk 1010",
+    "sub": "Canada - news & talk - Toronto",
+    "url": "http://18303.live.streamtheworld.com/CFRBAMAAC_SC",
+    "color": "#0F2A44",
+    "logo": "lg_cfrb_newstalk_1010",
+    "init": "1010",
+    "kind": 7
+   }
+  ],
+  "RADIO_FR": [
+   {
+    "name": "Chante France",
+    "sub": "France - french songs",
+    "url": "http://stream.chantefrance.com/Chante_France",
+    "color": "#AD1457",
+    "logo": "lg_chante_france",
+    "init": "CF",
+    "kind": 7
+   },
+   {
+    "name": "France Inter",
+    "sub": "France - news & talk",
+    "url": "https://stream.radiofrance.fr/franceinter/franceinter.m3u8",
+    "color": "#C62828",
+    "logo": "lg_france_inter",
+    "init": "FI",
+    "kind": 7,
+    "alt": [
+     "http://icecast.radiofrance.fr/franceinter-midfi.mp3"
+    ]
+   },
+   {
+    "name": "France Info",
+    "sub": "France - news 24/7",
+    "url": "http://icecast.radiofrance.fr/franceinfo-hifi.aac",
+    "color": "#1565C0",
+    "logo": "lg_france_info",
+    "init": "FI",
+    "kind": 7,
+    "alt": [
+     "https://stream.radiofrance.fr/franceinfo/franceinfo.m3u8"
+    ]
+   },
+   {
+    "name": "France Culture",
+    "sub": "France - culture & talk",
+    "url": "http://icecast.radiofrance.fr/franceculture-hifi.aac",
+    "color": "#6A1B9A",
+    "logo": "lg_france_culture",
+    "init": "FC",
+    "kind": 7,
+    "alt": [
+     "https://stream.radiofrance.fr/franceculture/franceculture.m3u8"
+    ]
+   },
+   {
+    "name": "France Musique",
+    "sub": "France - classical music",
+    "url": "http://direct.francemusique.fr/live/francemusique-midfi.mp3",
+    "color": "#00897B",
+    "logo": "lg_france_musique",
+    "init": "FM",
+    "kind": 7,
+    "alt": [
+     "https://stream.radiofrance.fr/francemusique/francemusique.m3u8"
+    ]
+   },
+   {
+    "name": "RFI Afrique",
+    "sub": "France - news - Africa",
+    "url": "http://live02.rfi.fr/rfiafrique-96k.mp3",
+    "color": "#0F2A44",
+    "logo": "lg_rfi_afrique",
+    "init": "RFI",
+    "kind": 7,
+    "alt": [
+     "https://stream.radiofrance.fr/rfi/rfi.m3u8"
+    ]
+   }
+  ],
+  "RADIO_US": [
+   {
+    "name": "NPR 24 Hour",
+    "sub": "USA - news & talk",
+    "url": "http://npr-ice.streamguys1.com/live.mp3",
+    "color": "#C62828",
+    "logo": "lg_npr_24_hour",
+    "init": "NPR",
+    "kind": 7
+   },
+   {
+    "name": "WOSU 89.7 NPR News",
+    "sub": "USA - news - Ohio",
+    "url": "https://wosu.streamguys1.com/NPR_128",
+    "color": "#1565C0",
+    "logo": "lg_wosu_897",
+    "init": "WOSU",
+    "kind": 7
+   },
+   {
+    "name": "Radio Paradise",
+    "sub": "USA - music mix",
+    "url": "http://stream-uk1.radioparadise.com/aac-320",
+    "color": "#6A1B9A",
+    "logo": "lg_radio_paradise",
+    "init": "RP",
+    "kind": 7
+   },
+   {
+    "name": "SomaFM Groove Salad",
+    "sub": "USA - ambient music",
+    "url": "https://ice2.somafm.com/groovesalad-128-mp3",
+    "color": "#00897B",
+    "logo": "lg_somafm_groove_salad",
+    "init": "SF",
+    "kind": 7
+   }
+  ],
+  "RADIO_QURAN": [
+   {
+    "name": "Quran - Mishary Alafasy",
+    "sub": "Quran radio",
+    "url": "https://radio.mp3islam.com/listen/mishary/radio.mp3",
+    "color": "#2E7D32",
+    "logo": "lg_quran_mishary_alafasy",
+    "init": "QA",
+    "kind": 7
+   },
+   {
+    "name": "Quran - Abdulbasit",
+    "sub": "Quran radio",
+    "url": "https://radio.mp3islam.com/listen/abdulbasit/radio.mp3",
+    "color": "#1B5E20",
+    "logo": "lg_quran_abdulbasit",
+    "init": "QB",
+    "kind": 7
+   },
+   {
+    "name": "Quran - Sudais",
+    "sub": "Quran radio",
+    "url": "https://radio.mp3islam.com/listen/sudais/radio.mp3",
+    "color": "#00695C",
+    "logo": "lg_quran_sudais",
+    "init": "QS",
+    "kind": 7
+   },
+   {
+    "name": "Quran Radio Kuwait",
+    "sub": "Quran radio",
+    "url": "https://radio.mp3islam.com/listen/quran_radio/radio.mp3",
+    "color": "#33691E",
+    "logo": "lg_quran_radio_kuwait",
+    "init": "QK",
+    "kind": 7
+   },
+   {
+    "name": "Quran Radio Nablus",
+    "sub": "Quran radio",
+    "url": "http://www.quran-radio.org:8002/",
+    "color": "#558B2F",
+    "logo": "lg_quran_radio_nablus",
+    "init": "QN",
+    "kind": 7
+   },
+   {
+    "name": "Zitouna FM",
+    "sub": "Tunisia - coran & religion",
+    "url": "https://radio.radiotunisienne.tn/radiozaitouna",
+    "color": "#2E7D32",
+    "logo": "lg_zitouna_fm",
+    "init": "ZF",
+    "kind": 7
+   }
+  ],
+  "PODCAST_TN": [
+   {
+    "name": "Inikass",
+    "sub": "Tunisia - talk & interviews - Hedi Zayem",
+    "url": "https://www.youtube.com/@podcastin3ikas",
+    "color": "#C62828",
+    "logo": "lg_pod_inikass",
+    "init": "IN",
+    "kind": 8
+   },
+   {
+    "name": "Mestkouzi",
+    "sub": "Tunisia - conversations & culture - Omar Saoudi",
+    "url": "https://www.youtube.com/@Mistkouzi",
+    "color": "#1565C0",
+    "logo": "lg_pod_mestkouzi",
+    "init": "MK",
+    "kind": 8
+   },
+   {
+    "name": "Diaspora Talks",
+    "sub": "Tunisia - diaspora ideas & books - derja",
+    "url": "https://www.youtube.com/@diasporainaction40",
+    "color": "#00897B",
+    "logo": "lg_pod_diaspora_talks",
+    "init": "DT",
+    "kind": 8
+   },
+   {
+    "name": "Saad Jmal",
+    "sub": "Tunisia - talk & debates - Saad Jmal",
+    "url": "https://www.youtube.com/@SaadJmal",
+    "color": "#AD1457",
+    "logo": "lg_pod_saad_jmal",
+    "init": "SJ",
+    "kind": 8
+   },
+   {
+    "name": "ZanZanA",
+    "sub": "Tunisia - metal interviews & live sessions",
+    "url": "https://www.youtube.com/c/ZanZanA",
+    "color": "#37474F",
+    "logo": "lg_pod_zanzana",
+    "init": "ZZ",
+    "kind": 8
+   }
+  ],
+  "PODCAST_EN": [
+   {
+    "name": "Joe Rogan Experience",
+    "sub": "USA - long-form interviews",
+    "url": "https://www.youtube.com/@joerogan",
+    "color": "#C62828",
+    "logo": "lg_pod_joe_rogan",
+    "init": "JRE",
+    "kind": 8
+   },
+   {
+    "name": "Lex Fridman",
+    "sub": "USA - science, tech & philosophy",
+    "url": "https://www.youtube.com/@lexfridman",
+    "color": "#1565C0",
+    "logo": "lg_pod_lex_fridman",
+    "init": "LF",
+    "kind": 8
+   },
+   {
+    "name": "Huberman Lab",
+    "sub": "USA - health, brain & performance",
+    "url": "https://www.youtube.com/@hubermanlab",
+    "color": "#00897B",
+    "logo": "lg_pod_huberman_lab",
+    "init": "HL",
+    "kind": 8
+   },
+   {
+    "name": "Diary of a CEO",
+    "sub": "UK - business & life stories - Steven Bartlett",
+    "url": "https://www.youtube.com/@TheDiaryOfACEO",
+    "color": "#6A1B9A",
+    "logo": "lg_pod_diary_of_a_ceo",
+    "init": "CEO",
+    "kind": 8
+   },
+   {
+    "name": "Tim Ferriss Show",
+    "sub": "USA - tools, tactics & routines",
+    "url": "https://www.youtube.com/@timferriss",
+    "color": "#EF6C00",
+    "logo": "lg_pod_tim_ferriss",
+    "init": "TF",
+    "kind": 8
+   },
+   {
+    "name": "Modern Wisdom",
+    "sub": "UK - psychology, health & success - Chris Williamson",
+    "url": "https://www.youtube.com/@ChrisWillx",
+    "color": "#37474F",
+    "logo": "lg_pod_modern_wisdom",
+    "init": "MW",
+    "kind": 8
+   }
+  ],
+  "PODCAST_FR": [
+   {
+    "name": "HugoDécrypte — Actus du jour",
+    "sub": "France - daily news in minutes",
+    "url": "https://www.youtube.com/@hugodecrypteactus",
+    "color": "#C62828",
+    "logo": "lg_pod_hugodecrypte_actus",
+    "init": "HD",
+    "kind": 8
+   },
+   {
+    "name": "HugoDécrypte — Grands Formats",
+    "sub": "France - long interviews & reports",
+    "url": "https://www.youtube.com/@hugodecryptegrandsformats",
+    "color": "#1565C0",
+    "logo": "lg_pod_hugodecrypte_grands",
+    "init": "HG",
+    "kind": 8
+   },
+   {
+    "name": "Thinkerview",
+    "sub": "France - long interviews - society & tech",
+    "url": "https://www.youtube.com/@Thinkerview",
+    "color": "#00897B",
+    "logo": "lg_pod_thinkerview",
+    "init": "TV",
+    "kind": 8
+   },
+   {
+    "name": "Génération Do It Yourself",
+    "sub": "France - entrepreneur stories - Matthieu Stefani",
+    "url": "https://www.youtube.com/c/MatthieuStefani",
+    "color": "#6A1B9A",
+    "logo": "lg_pod_generation_diy",
+    "init": "GD",
+    "kind": 8
+   }
+  ],
+  "DOC_YT_AR": [
+   {
+    "name": "Al Jazeera Documentary",
+    "sub": "Documentary - Arabic - live",
+    "url": "https://www.youtube.com/@aljazeeradocumentary/live",
+    "color": "#0F2A44",
+    "logo": "",
+    "init": "AJ",
+    "kind": 0
+   },
+   {
+    "name": "Nat Geo Abu Dhabi",
+    "sub": "Documentary - Arabic - live",
+    "url": "https://www.youtube.com/@natgeoabudhabime/live",
+    "color": "#C17900",
+    "logo": "",
+    "init": "NG",
+    "kind": 0
+   },
+   {
+    "name": "DW Arabic",
+    "sub": "Documentary - Arabic - live",
+    "url": "https://www.youtube.com/channel/UC30ditU5JI16o5NbFsHde_Q/live",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "DW",
+    "kind": 0
+   },
+   {
+    "name": "BBC Arabic",
+    "sub": "Documentary - Arabic - live",
+    "url": "https://www.youtube.com/@BBCNewsArabic/live",
+    "color": "#BB0000",
+    "logo": "",
+    "init": "BB",
+    "kind": 0
+   }
+  ],
+  "DOC_YT_EN": [
+   {
+    "name": "Free Documentary",
+    "sub": "Documentary - English - live",
+    "url": "https://www.youtube.com/@FreeDocumentary/live",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "FD",
+    "kind": 0
+   },
+   {
+    "name": "Real Stories",
+    "sub": "Documentary - English - live",
+    "url": "https://www.youtube.com/@RealStories/live",
+    "color": "#00897B",
+    "logo": "",
+    "init": "RS",
+    "kind": 0
+   },
+   {
+    "name": "BBC Earth",
+    "sub": "Documentary - English - live",
+    "url": "https://www.youtube.com/@BBCEarth/live",
+    "color": "#0D47A1",
+    "logo": "",
+    "init": "BE",
+    "kind": 0
+   },
+   {
+    "name": "National Geographic",
+    "sub": "Documentary - English - live",
+    "url": "https://www.youtube.com/@NatGeo/live",
+    "color": "#C17900",
+    "logo": "",
+    "init": "NG",
+    "kind": 0
+   },
+   {
+    "name": "Discovery",
+    "sub": "Documentary - English - live",
+    "url": "https://www.youtube.com/@Discovery/live",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "DI",
+    "kind": 0
+   }
+  ],
+  "DOC_YT_FR": [
+   {
+    "name": "ARTE",
+    "sub": "Documentary - French - live",
+    "url": "https://www.youtube.com/@arte/live",
+    "color": "#C62828",
+    "logo": "",
+    "init": "AR",
+    "kind": 0
+   },
+   {
+    "name": "National Geographic France",
+    "sub": "Documentary - French - live",
+    "url": "https://www.youtube.com/@NatGeoFrance/live",
+    "color": "#C17900",
+    "logo": "",
+    "init": "NG",
+    "kind": 0
+   },
+   {
+    "name": "France 5",
+    "sub": "Documentary - French - live",
+    "url": "https://www.youtube.com/@France5/live",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "F5",
+    "kind": 0
+   },
+   {
+    "name": "Ushuaïa TV",
+    "sub": "Documentary - French - live",
+    "url": "https://www.youtube.com/@UshuaiaTV/live",
+    "color": "#2E7D32",
+    "logo": "",
+    "init": "UT",
+    "kind": 0
+   }
+  ],
+  "KIDS_MOVIES": [
+   {
+    "name": "Conan Movies",
+    "sub": "Detective Conan - 8 long movies, Arabic",
+    "url": "https://www.youtube.com/watch?v=7zjQ4kvHUKM",
+    "color": "#7B1FA2",
+    "logo": "lg_conanmovies",
+    "init": "CM",
+    "kind": 5,
+    "series": "conanmovies"
+   }
+  ],
+  "KIDS_LIVE": [
+   {
+    "name": "Spacetoon Arabic",
+    "sub": "Kids - Arabic - Spacetoon",
+    "url": "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_spacetoonarabic",
+    "init": "SP",
+    "kind": 1
+   },
+   {
+    "name": "MBC 3 USA",
+    "sub": "Kids - Arabic - MBC 3",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8",
+    "color": "#00695C",
+    "logo": "lg_mbc3usa",
+    "init": "M3",
+    "kind": 1
+   },
+   {
+    "name": "Amou Yazid TV",
+    "sub": "Kids - Arabic - Algeria",
+    "url": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_amouyazidtv",
+    "init": "AY",
+    "kind": 1
+   },
+   {
+    "name": "Atfal & Mawaheb TV",
+    "sub": "Kids - Arabic - Saudi",
+    "url": "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/playlist.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_atfalmawaheb",
+    "init": "AM",
+    "kind": 1
+   },
+   {
+    "name": "BabyFirst",
+    "sub": "Preschool - Arabic/English",
+    "url": "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_babyfirst",
+    "init": "BF",
+    "kind": 1
+   },
+   {
+    "name": "Sat 7 Kids",
+    "sub": "Kids - Arabic",
+    "url": "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8",
+    "color": "#37474F",
+    "logo": "lg_sat7kids",
+    "init": "S7",
+    "kind": 1
+   },
+   {
+    "name": "Koogi TV",
+    "sub": "Kids - Arabic",
+    "url": "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_koogitv",
+    "init": "KO",
+    "kind": 1
+   },
+   {
+    "name": "Taha TV",
+    "sub": "Kids - Arabic - Islamic",
+    "url": "https://stream.starmenajo.com/hls/app/live/ts:fhd.m3u8",
+    "color": "#00897B",
+    "logo": "lg_tahatv",
+    "init": "TA",
+    "kind": 1
+   },
+   {
+    "name": "Cartoon Network Arabic",
+    "sub": "Kids - Arabic - restream",
+    "url": "http://149.100.11.252:8000/play/a056/index.m3u8",
+    "color": "#C62828",
+    "logo": "lg_cartoonnetworkarabic",
+    "init": "CN",
+    "kind": 1
+   },
+   {
+    "name": "Nickelodeon Arabia",
+    "sub": "Kids - Arabic - restream",
+    "url": "http://85.237.89.159:3342/ar-s/Nickelodeon/index.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_nickelodeonarabia",
+    "init": "NK",
+    "kind": 1
+   },
+   {
+    "name": "PBS Kids",
+    "sub": "Kids - English - PBS",
+    "url": "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_pbskids",
+    "init": "PK",
+    "kind": 1
+   },
+   {
+    "name": "Baby Shark TV",
+    "sub": "Kids - English - Baby Shark",
+    "url": "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8",
+    "color": "#00838F",
+    "logo": "lg_babysharktv",
+    "init": "BS",
+    "kind": 1
+   },
+   {
+    "name": "HappyKids",
+    "sub": "Kids - English - movies/shows",
+    "url": "https://dil9xdvretp0f.cloudfront.net/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_happykids",
+    "init": "HK",
+    "kind": 1
+   },
+   {
+    "name": "Kartoon Channel",
+    "sub": "Kids - English - cartoons",
+    "url": "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_kartoonchannel",
+    "init": "KC",
+    "kind": 1
+   },
+   {
+    "name": "Moonbug Kids",
+    "sub": "Kids - English - Cocomelon/Blippi",
+    "url": "https://moonbug-rokuus.amagi.tv/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_moonbugkids",
+    "init": "MB",
+    "kind": 1
+   },
+   {
+    "name": "ducktv HD",
+    "sub": "Preschool - English",
+    "url": "https://dash3.antik.sk/live/duck_tv/index.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_ducktv",
+    "init": "DK",
+    "kind": 1
+   },
+   {
+    "name": "Boomerang US",
+    "sub": "Kids - English - restream",
+    "url": "http://23.237.104.106:8080/USA_BOOMERANG/index.m3u8",
+    "color": "#37474F",
+    "logo": "lg_boomerangus",
+    "init": "BU",
+    "kind": 1
+   },
+   {
+    "name": "France 4",
+    "sub": "Kids - French - Okoo",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_4/live.livx/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_france4",
+    "init": "F4",
+    "kind": 1
+   },
+   {
+    "name": "Nickelodeon France",
+    "sub": "Kids - French - Nick",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "lg_nickelodeonfrance",
+    "init": "NF",
+    "kind": 1
+   },
+   {
+    "name": "Nickelodeon Junior FR",
+    "sub": "Preschool - French - Nick Jr",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_nickelodeonjuniorfr",
+    "init": "NJ",
+    "kind": 1
+   },
+   {
+    "name": "Nicktoons France",
+    "sub": "Kids - French - Toons",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nicktoons/live.livx/playlist.m3u8",
+    "color": "#00897B",
+    "logo": "lg_nicktoonsfrance",
+    "init": "NT",
+    "kind": 1
+   },
+   {
+    "name": "Mr Bean Animated FR",
+    "sub": "Kids - French - Mr Bean",
+    "url": "https://amg00627-amg00627c31-rakuten-fr-3991.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanfrcc-rakutenfr/playlist.m3u8",
+    "color": "#37474F",
+    "logo": "lg_mrbeanfr",
+    "init": "MR",
+    "kind": 1
+   },
+   {
+    "name": "JapanimTV",
+    "sub": "Kids - French - Anime",
+    "url": "https://foxkidstv.be:3369/stream/play.m3u8",
+    "color": "#AD1457",
+    "logo": "",
+    "init": "JA",
+    "kind": 1
+   },
+   {
+    "name": "Gulli",
+    "sub": "Kids - French - restream",
+    "url": "http://99.27.51.147:8080/Gulli/index.m3u8",
+    "color": "#C62828",
+    "logo": "lg_gulli",
+    "init": "GU",
+    "kind": 1
+   },
+   {
+    "name": "Boomerang France HD",
+    "sub": "Kids - French - restream",
+    "url": "http://41.205.93.154/BOOMERANG/index.m3u8",
+    "color": "#2E7D32",
+    "logo": "lg_boomerangfrancehd",
+    "init": "BF",
+    "kind": 1
+   }
+  ],
+  "SERIES": [
+   {
+    "name": "Choufli Hal",
+    "sub": "Tunisian sitcom - 5 seasons, 2005-2009",
+    "url": "https://www.youtube.com/playlist?list=PLtKHe7Z2QnnH8hjtv4Ehv4x00ZDIhifUr",
+    "color": "#C62828",
+    "logo": "lg_poster_choufli",
+    "init": "CH",
+    "kind": 5,
+    "series": "choufli",
+    "poster": true
+   },
+   {
+    "name": "El Khottab Al Bab",
+    "sub": "Tunisian sitcom - 2 seasons, 1996-1997",
+    "url": "https://www.youtube.com/playlist?list=PLS4sEUpuUmKiTVRfH9eqGGBhiKCwJEOhu",
+    "color": "#00695C",
+    "logo": "lg_poster_khottab",
+    "init": "KB",
+    "kind": 5,
+    "series": "khottab",
+    "poster": true
+   },
+   {
+    "name": "Bab Al Hara",
+    "sub": "Series - Arabic - free",
+    "url": "https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8",
+    "color": "#5D4037",
+    "logo": "lg_poster_babalhara",
+    "init": "BH",
+    "kind": 1,
+    "poster": true
+   },
+   {
+    "name": "Maraya",
+    "sub": "Series - Arabic - free",
+    "url": "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_poster_maraya",
+    "init": "MR",
+    "kind": 1,
+    "poster": true
+   },
+   {
+    "name": "MBC Drama USA",
+    "sub": "Series - Arabic - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama-usa/ea2f5db904aff224b7066e59c7f585a2/index.m3u8",
+    "color": "#AD1457",
+    "logo": "lg_mbcdramausa",
+    "init": "MD",
+    "kind": 1
+   },
+   {
+    "name": "MBC Masr Drama",
+    "sub": "Series - Egypt - free",
+    "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8",
+    "color": "#00897B",
+    "logo": "lg_mbcmasrdrama",
+    "init": "ME",
+    "kind": 1
+   }
+  ],
+  "KIDS_SERIES": [
+   {
+    "name": "Pokemon",
+    "sub": "Kids series - 2 seasons, 90 episodes, Arabic audio",
+    "url": "https://www.youtube.com/playlist?list=PLRcHmntfmJ8CnSmj4C284-a1euH518aQa",
+    "color": "#F9A825",
+    "logo": "lg_pokemon",
+    "init": "PK",
+    "kind": 5,
+    "series": "pokemon"
+   },
+   {
+    "name": "Conan",
+    "sub": "Kids series - Arabic dubbed, 16 episodes",
+    "url": "https://www.youtube.com/results?search_query=المحقق+كونان+مدبلج",
+    "color": "#D32F2F",
+    "logo": "lg_conan",
+    "init": "CN",
+    "kind": 5,
+    "series": "conan"
+   },
+   {
+    "name": "Smurfs",
+    "sub": "Kids series - Arabic dubbed, 11 episodes",
+    "url": "https://www.youtube.com/playlist?list=PL9gKglGE2NdF68U5Oaz6Ncv6qQJdVNwEU",
+    "color": "#2196F3",
+    "logo": "lg_smurfs",
+    "init": "SM",
+    "kind": 5,
+    "series": "smurfs"
+   },
+   {
+    "name": "Bluey English",
+    "sub": "Kids - Bluey live - English",
+    "url": "https://www.youtube.com/@BlueyOfficialChannel/live",
+    "color": "#29ABE2",
+    "logo": "lg_poster_bluey",
+    "init": "BL",
+    "kind": 0,
+    "poster": true
+   },
+   {
+    "name": "Bluey Francais",
+    "sub": "Kids - Bluey live - French",
+    "url": "https://www.youtube.com/@BlueyFrancais/live",
+    "color": "#29ABE2",
+    "logo": "lg_poster_bluey",
+    "init": "BL",
+    "kind": 0,
+    "poster": true
+   },
+   {
+    "name": "Bluey Arabic",
+    "sub": "Kids - Bluey live - Arabic",
+    "url": "https://www.youtube.com/@BlueyArabicOfficial/live",
+    "color": "#29ABE2",
+    "logo": "lg_poster_bluey",
+    "init": "BL",
+    "kind": 0,
+    "poster": true
+   },
+   {
+    "name": "Cartoony",
+    "sub": "Cartoons site - Conan + more, opens in Cemba",
+    "url": "https://cartoony.net/",
+    "color": "#8E24AA",
+    "logo": "lg_cartoony",
+    "init": "CT",
+    "kind": 6
+   }
+  ],
+  "RELIGIOUS": [
+   {
+    "name": "Iqraa",
+    "sub": "Religious - Arabic",
+    "url": "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv3/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "",
+    "init": "IQ",
+    "kind": 1
+   },
+   {
+    "name": "Iqraa Quran",
+    "sub": "Religious - Quran",
+    "url": "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv2/playlist.m3u8",
+    "color": "#1B5E20",
+    "logo": "",
+    "init": "IQ",
+    "kind": 1
+   },
+   {
+    "name": "Quran TV",
+    "sub": "Religious - Quran",
+    "url": "https://ncdn.telewebion.ir/quran/live/playlist.m3u8",
+    "color": "#33691E",
+    "logo": "",
+    "init": "QT",
+    "kind": 1
+   }
+  ],
+  "BUSINESS": [
+   {
+    "name": "Bloomberg TV",
+    "sub": "Business - English",
+    "url": "https://bloomberg.com/media-manifest/streams/us.m3u8",
+    "color": "#0F2A44",
+    "logo": "",
+    "init": "BB",
+    "kind": 1,
+    "alt": [
+     "https://bloomberg.com/media-manifest/streams/eu.m3u8",
+     "https://bloomberg.com/media-manifest/streams/asia.m3u8"
+    ]
+   },
+   {
+    "name": "Sky News Arabia",
+    "sub": "Business & news - Arabic",
+    "url": "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8",
+    "color": "#6A1B9A",
+    "logo": "lg_skynewsarabia",
+    "init": "SN",
+    "kind": 1,
+    "alt": [
+     "https://stream.skynewsarabia.com/hls/sna.m3u8"
+    ]
+   }
+  ],
+  "EDUCATION": [
+   {
+    "name": "DW Documentary",
+    "sub": "Education - English",
+    "url": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "DW",
+    "kind": 1,
+    "alt": [
+     "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8"
+    ]
+   },
+   {
+    "name": "Euronews English",
+    "sub": "Education & news - English",
+    "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8",
+    "color": "#00695C",
+    "logo": "",
+    "init": "EN",
+    "kind": 1
+   },
+   {
+    "name": "Euronews French",
+    "sub": "Education & news - French",
+    "url": "https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8",
+    "color": "#00897B",
+    "logo": "",
+    "init": "EF",
+    "kind": 1
+   }
+  ]
+ }
+}
