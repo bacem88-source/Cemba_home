@@ -1,7 +1,7 @@
 {
-  "versionCode": 294,
+  "versionCode": 295,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "sha256": "1adab5a92f049f2fd46f9c33747c5f3e37f6878789713dbb8706d1c708959fb2",
-  "notes": "294: games double Back exits, clear how-to-play hints."
+  "sha256": "5048cb1abb12933bec73f375f5f1dcfa81f085263df630987e3e484acd0caa21",
+  "notes": "295: عرك حوم v17 moving hands, one pair per fighter."
 }
