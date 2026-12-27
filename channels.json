@@ -30,6 +30,24 @@
     ]
    },
    {
+    "name": "El Hiwar Ettounsi - Official",
+    "sub": "Tunisia - official player - ads",
+    "url": "https://www.elhiwarettounsi.com/",
+    "color": "#6A1B9A",
+    "logo": "lg_hiwar",
+    "init": "HE",
+    "kind": 6
+   },
+   {
+    "name": "Attessia TV - Official",
+    "sub": "Tunisia - official player - ads",
+    "url": "https://www.youtube.com/@AttessiaTVOfficial/live",
+    "color": "#AD1457",
+    "logo": "lg_attessia",
+    "init": "9",
+    "kind": 6
+   },
+   {
     "name": "Star Tunis",
     "sub": "Tunisia - general - live",
     "url": "https://watch.viloud.tv/wx2ZF0Y0",
@@ -606,7 +624,25 @@
     "logo": "lg_beinsports1",
     "init": "bX",
     "kind": 1,
-    "ua": "DESK"
+    "ua": "DESK",
+    "alt": [
+     "https://bein-xtra-xumo.amagi.tv/playlist.m3u8",
+     "https://bein-beinxtrasports-firetv.amagi.tv/playlist.m3u8"
+    ]
+   },
+   {
+    "name": "beIN Sports Xtra en Español",
+    "sub": "Sport - beIN - free FAST",
+    "url": "https://bein-esp-xumo.amagi.tv/playlist.m3u8",
+    "color": "#4A148C",
+    "logo": "lg_beinsports1",
+    "init": "bX",
+    "kind": 1,
+    "ua": "DESK",
+    "alt": [
+     "https://bein-esp-klowdtv.amagi.tv/playlist.m3u8",
+     "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8"
+    ]
    },
    {
     "name": "beIN Sports News",
