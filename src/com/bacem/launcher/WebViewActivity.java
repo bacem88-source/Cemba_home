@@ -46,6 +46,11 @@ public class WebViewActivity extends Activity {
     // inside the game, Bacem's box report on 290); at its root screen
     // the game sets location.hash='cemba-exit' and we finish here.
     boolean gameMode = false;
+    // 294: Bacem box report -- both games stuck on first page, Back
+    // never exited to choose games (root #cemba-exit never fired).
+    // Reliable launcher exit: first Back = one step in game, second
+    // Back within 1.5s = exit to game chooser.
+    long lastGameBackAt = 0;
     // v4.52: redirect-once guard. If the WebView cannot render the site
     // (old WebView, sendBeacon SecurityError), we open the Cartoony app
     // itself instead. Only redirect once per activity, so a page that
@@ -252,8 +257,8 @@ public class WebViewActivity extends Activity {
         final String asset = getIntent().getStringExtra("asset");
         hint.setText(gameMode
                 ? ("rhythm.html.gz".equals(asset)
-                        ? "Arrows choose, OK dance, Back one step"
-                        : "Arrows move, OK punch, Menu special, Back one step")
+                        ? "HOW TO PLAY: OK start, press the arrow when its note reaches the circle. Back = one step, Back twice = exit"
+                        : "HOW TO PLAY: Arrows move, OK punch, Menu special. Back = one step, Back twice = exit")
                 : (name != null ? name : "Web") + "  \u2014  Back: previous page / exit");
         hint.setTextColor(Color.WHITE);
         hint.setTextSize(18);
@@ -371,7 +376,20 @@ public class WebViewActivity extends Activity {
                 // 291: forward Back to the game as Escape -- one step
                 // back inside it; the root screen answers with
                 // #cemba-exit, which finishes us (doUpdateVisitedHistory).
+                // 294: that root signal never fired on the box, so a
+                // second Back within 1.5s exits from the launcher side.
+                long now = SystemClock.uptimeMillis();
+                if (now - lastGameBackAt <= 1500) { finish(); return true; }
+                lastGameBackAt = now;
                 sendGameKey(KeyEvent.KEYCODE_ESCAPE);
+                if (hint != null) {
+                    hint.setText("Back again to exit to games");
+                    hint.setVisibility(View.VISIBLE);
+                    if (hintRun != null) {
+                        hint.removeCallbacks(hintRun);
+                        hint.postDelayed(hintRun, 1600);
+                    }
+                }
                 return true;
             }
             if (!gameMode && wv != null && wv.canGoBack()) { wv.goBack(); return true; }

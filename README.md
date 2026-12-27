@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 293)**
+Current version: **1.2 (code 294)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 294: games Back twice exits to chooser (root exit never fired on box); clear how-to-play hint both games.
 - 293: WebView Menu/Info game-only guard, path .. block; remote channel feed (channels.json in repo root, cached, built-in fallback) so dead streams can be replaced without an APK; Kids Games panel split out of MainActivity (KidsGamesPanel.java).
 - 292: audit fixes -- game WebView (Back/Menu/Info UP consumed, no repeat flood, 40ms synthetic tap, off-thread game load, asset/file allowlist, pause/resume timers, clean destroy, per-game hint), ArtProvider not exported + executor, updater sha256 pin, radio screen callback instead of polling. PIN unchanged. New Dancing logo (our 3 characters, picture-only).
 - 291: Back goes one step inside both games (launcher forwards Back as Escape; root screen exits via #cemba-exit), Menu = special; 3ark 7ouwem v16 (hands as drawn, no added/stretched hand), Dancing v10 + root-exit.
