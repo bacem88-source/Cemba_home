@@ -72,6 +72,13 @@ public class LiveTvActivity extends Activity {
     static final Ch[] YT = {
         new Ch("El Hiwar Ettounsi", "Tunisia - talk & news - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 1).alt("http://edge01.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/tn/xx/elhiwar_ettounsi/index.m3u8"),
         new Ch("Attessia TV", "Tunisia - general - live", "http://edge02.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8", 0xFFAD1457, R.drawable.lg_attessia, "9", 1).alt("https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live"),
+        // 298: official-player route BESIDE the working entries (both
+        // together, his Go 2026-12-27) -- ads play in our WebView,
+        // nothing working removed. El Hiwar direct omxx stays primary
+        // above; official site page is the extra door. Attessia official
+        // live is its YouTube channel page.
+        new Ch("El Hiwar Ettounsi - Official", "Tunisia - official player - ads", "https://www.elhiwarettounsi.com/", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 6),
+        new Ch("Attessia TV - Official", "Tunisia - official player - ads", "https://www.youtube.com/@AttessiaTVOfficial/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 6),
         new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, R.drawable.lg_star_tunis, "ST", 6),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
@@ -181,7 +188,9 @@ public class LiveTvActivity extends Activity {
         // _fhd variants are 720p/50fps or dead, fr_hd alts were dead
         // (checked 2026-12-19). _fhd stays as fallback where alive.
         new Ch("beIN Sports 1", "Sport - beIN", "https://cp11.adabmedia.com/hls2/bein1.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b1", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fr_hd/index.m3u8"),
-        new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1, DESK_UA),
+        // 298: Xtra English alts + Espanol, verified live 2026-12-27.
+        new Ch("beIN Sports Xtra", "Sport - beIN - free FAST", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1, DESK_UA).alt("https://bein-xtra-xumo.amagi.tv/playlist.m3u8").alt("https://bein-beinxtrasports-firetv.amagi.tv/playlist.m3u8"),
+        new Ch("beIN Sports Xtra en Espa\u00f1ol", "Sport - beIN - free FAST", "https://bein-esp-xumo.amagi.tv/playlist.m3u8", 0xFF4A148C, R.drawable.lg_beinsports1, "bX", 1, DESK_UA).alt("https://bein-esp-klowdtv.amagi.tv/playlist.m3u8").alt("https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8"),
         new Ch("beIN Sports News", "Sport news - Arabic - live", "https://www.youtube.com/@beINSPORTS/live", 0xFF7B1FA2, R.drawable.lg_beinsports1, "bN", 0),
         new Ch("beIN Sports 2", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b2", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8"),
         new Ch("beIN Sports 3", "Sport - beIN", "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8", 0xFF6A1B9A, R.drawable.lg_beinsports1, "b3", 1, DESK_UA).alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/index.m3u8").alt("http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8").alt("http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8"),
