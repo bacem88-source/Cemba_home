@@ -144,7 +144,7 @@ public class WebViewActivity extends Activity {
                 // 292 audit: file:// only inside the embedded games folder.
                 if (gameMode && "file".equalsIgnoreCase(scheme)) {
                     String path = r.getUrl().getPath();
-                    return path == null || !path.startsWith("/android_asset/games/");
+                    return path == null || !path.startsWith("/android_asset/games/") || path.contains("..");
                 }
                 return true;
             }
@@ -358,8 +358,8 @@ public class WebViewActivity extends Activity {
         int code = e.getKeyCode();
         // 292 audit: consume UP too for Back/Menu/Info so the WebView
         // never sees a stray release; repeats never re-send synthetics.
-        if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_MENU
-                || code == KeyEvent.KEYCODE_INFO) {
+        if (code == KeyEvent.KEYCODE_BACK || (gameMode && (code == KeyEvent.KEYCODE_MENU
+                || code == KeyEvent.KEYCODE_INFO))) {
             if (e.getAction() == KeyEvent.ACTION_UP) return true;
             if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
             if (e.getRepeatCount() > 0) return true;
