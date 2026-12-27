@@ -31,7 +31,6 @@ public class PlayerActivity extends Activity {
     TextView status;
     boolean isRadio = false;
     String altUrl = null;
-    int altIdx = 0;
     boolean triedAlt = false;
     String playName = null;
     String playUa = null;
@@ -58,39 +57,60 @@ public class PlayerActivity extends Activity {
     };
     // code 259: loading timeout -- a feed that stalls without erroring
     // never triggered the alt fallback (beIN 5 loading forever on his
-    // brother's box, 2026-12-19). If not prepared in 12s, try next link.
+    // brother's box, 2026-12-19).
+    // 299 full resolver: queue = cached working link, primary, alts
+    // (deduped, web pages removed); fast 7s timeout per link; on
+    // failure auto next; official WebView page last; the link that
+    // prepares is cached per channel for next time.
     boolean prepared = false;
+    String[] queue = new String[0];
+    int queueIdx = -1;
+    String curUrl = null;
+    String webUrl = null;
     Handler loadHandler = new Handler(Looper.getMainLooper());
     Runnable loadTimeout = new Runnable() {
         @Override public void run() {
-            if (!prepared && !tryNextAlt()) {
-                toast("Stream unavailable right now");
-                finish();
-            }
+            if (!prepared && !tryNextAlt()) giveUp();
         }
     };
-    boolean tryNextAlt() {
-        String nextAlt = null;
-        if (altUrl != null) {
-            String[] parts = altUrl.split("\n");
-            // 277 (his ask): keep trying many links, loop the list
-            // twice before giving up.
-            if (altIdx < parts.length * 2) nextAlt = parts[altIdx++ % parts.length];
-        }
-        if (nextAlt == null) return false;
+    void playUrl(String u) {
+        curUrl = u;
         prepared = false;
-        status.setText((playName != null ? playName : "Live") + "\nTrying another link\u2026");
+        status.setText((playName != null ? playName : "Live")
+            + (queueIdx > 0 ? "\nTrying another link\u2026" : "\nLoading\u2026"));
         status.setVisibility(View.VISIBLE);
         if (playUa != null && playUa.length() > 0) {
             java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
             headers.put("User-Agent", playUa);
-            vv.setVideoURI(Uri.parse(nextAlt), headers);
+            vv.setVideoURI(Uri.parse(u), headers);
         } else {
-            vv.setVideoURI(Uri.parse(nextAlt));
+            vv.setVideoURI(Uri.parse(u));
         }
         loadHandler.removeCallbacks(loadTimeout);
-        loadHandler.postDelayed(loadTimeout, 12000);
+        loadHandler.postDelayed(loadTimeout, 7000);
+    }
+    boolean tryNextAlt() {
+        if (queueIdx + 1 >= queue.length) return false;
+        queueIdx++;
+        playUrl(queue[queueIdx]);
         return true;
+    }
+    void giveUp() {
+        loadHandler.removeCallbacks(loadTimeout);
+        // Cached link proved dead too: forget it so next open starts
+        // from the primary again.
+        if (playName != null) getSharedPreferences("resolver", MODE_PRIVATE)
+            .edit().remove(playName).apply();
+        if (webUrl != null) {
+            toast("Opening official player\u2026");
+            android.content.Intent i = new android.content.Intent(this, WebViewActivity.class);
+            i.putExtra("url", webUrl);
+            i.putExtra("name", playName);
+            startActivity(i);
+        } else {
+            toast("Stream unavailable right now");
+        }
+        finish();
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -192,19 +212,23 @@ public class PlayerActivity extends Activity {
             syncRadioUi();
             return;
         }
-        if (ua != null && ua.length() > 0) {
-            // v3.66: some CDNs (L'Equipe) only answer a desktop browser UA.
-            java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
-            headers.put("User-Agent", ua);
-            vv.setVideoURI(Uri.parse(url), headers);
-        } else {
-            vv.setVideoURI(Uri.parse(url));
-        }
-        loadHandler.postDelayed(loadTimeout, 12000);
+        // 299 resolver queue (Logic.streamQueue, tested): cached
+        // working link first, then primary + alts; web-page alts and
+        // the official entry become the WebView fallback, last.
+        String cached = name != null
+            ? getSharedPreferences("resolver", MODE_PRIVATE).getString(name, null) : null;
+        queue = Logic.streamQueue(cached, url, altUrl);
+        webUrl = Logic.webFallback(altUrl, getIntent().getStringExtra("web"));
+        if (queue.length == 0) { giveUp(); return; }
+        queueIdx = 0;
+        playUrl(queue[0]);
         vv.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(MediaPlayer mp) {
                 prepared = true;
                 loadHandler.removeCallbacks(loadTimeout);
+                if (playName != null && curUrl != null)
+                    getSharedPreferences("resolver", MODE_PRIVATE)
+                        .edit().putString(playName, curUrl).apply();
                 status.setVisibility(View.GONE);
                 vv.start();
             }
@@ -219,8 +243,7 @@ public class PlayerActivity extends Activity {
                 // code 259: same path as the loading timeout.
                 if (tryNextAlt()) return true;
                 android.util.Log.w("CembaPlayer", "Stream unavailable what=" + what + " extra=" + extra);
-                toast("Stream unavailable (err " + what + "/" + extra + ")");
-                finish();
+                giveUp();
                 return true;
             }
         });
