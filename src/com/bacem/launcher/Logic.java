@@ -15,6 +15,38 @@ import java.util.regex.Pattern;
  */
 public class Logic {
 
+    // ---------- 299: Live TV resolver (pure, tested) ----------
+    // Order: cached working link, primary, alts. Web pages (YouTube/
+    // Facebook/Dailymotion) are NOT streams for VideoView -- they are
+    // the official-player fallback, tried last in WebView.
+    public static boolean isWebPage(String u) {
+        if (u == null) return false;
+        String l = u.toLowerCase(java.util.Locale.US);
+        return l.contains("youtube.com/") || l.contains("youtu.be/")
+            || l.contains("facebook.com/") || l.contains("dailymotion.com/");
+    }
+    public static String[] streamQueue(String cached, String primary, String altNewline) {
+        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+        String[] first = { cached, primary };
+        for (String u : first) addStream(out, u);
+        if (altNewline != null) for (String u : altNewline.split("\n")) addStream(out, u);
+        return out.toArray(new String[0]);
+    }
+    static void addStream(java.util.ArrayList<String> out, String u) {
+        if (u == null) return;
+        u = u.trim();
+        if (u.length() == 0 || isWebPage(u) || out.contains(u)) return;
+        out.add(u);
+    }
+    // Official WebView fallback: explicit official entry wins, else a
+    // web-page alt (e.g. Attessia/Hannibal YouTube live) is last resort.
+    public static String webFallback(String altNewline, String official) {
+        if (official != null && official.trim().length() > 0) return official.trim();
+        if (altNewline != null) for (String u : altNewline.split("\n"))
+            if (isWebPage(u)) return u.trim();
+        return null;
+    }
+
     // ---------- Continue watching classification ----------
 
     /**
