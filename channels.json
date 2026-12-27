@@ -19,13 +19,14 @@
    {
     "name": "Attessia TV",
     "sub": "Tunisia - general - live",
-    "url": "http://edge02.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8",
+    "url": "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live",
     "color": "#AD1457",
     "logo": "lg_attessia",
     "init": "9",
-    "kind": 1,
+    "kind": 0,
     "alt": [
-     "https://www.youtube.com/channel/UCQS3ejF2jBAhwmbGD9Q3oeA/live"
+     "http://edge02.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8",
+     "http://edge01.cdn.omxx.net/live/ar/tn/xx/attessia/index.m3u8"
     ]
    },
    {
