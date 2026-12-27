@@ -1830,6 +1830,15 @@ public class LiveTvActivity extends Activity {
             // 278 audit P0: alt fallback links were dropped for TV,
             // only radio got them -- beIN/Hiwar retry never ran.
             if (c.alt != null) i.putExtra("alt", c.alt);
+            // 299 resolver: official-player entry ("<name> - Official",
+            // kind 6) travels as the LAST fallback -- PlayerActivity
+            // tries cached/primary/alts first, WebView official last.
+            String web = null;
+            for (Ch o : shown)
+                if (o.kind == 6 && o.name != null && o.name.equals(c.name + " - Official")) web = o.url;
+            if (web == null) for (Ch o : L("YT", YT))
+                if (o.kind == 6 && o.name != null && o.name.equals(c.name + " - Official")) web = o.url;
+            if (web != null) i.putExtra("web", web);
             startActivity(i);
         }
     }
