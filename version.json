@@ -1,6 +1,7 @@
 {
-  "versionCode": 291,
+  "versionCode": 292,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "notes": "291: Back one step inside games, root Back exits; 3ark 7ouwem v16 hands as drawn; Dancing v10 root-exit."
+  "sha256": "a25d7dbd57a6819ee81ac6182cc166f17f386fc7ac2a98c8e1e06c3d222f87b4",
+  "notes": "292: audit fixes - game remote keys, ArtProvider locked, updater sha256 pin, radio callback."
 }
