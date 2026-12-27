@@ -1,7 +1,7 @@
 {
-  "versionCode": 293,
+  "versionCode": 294,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "sha256": "0e84bcb1f6877529c51726c095b0fbedc820f0a9a33d27a4c4385134a98ca797",
-  "notes": "293: WebView guards, remote channel feed, Kids Games split."
+  "sha256": "1adab5a92f049f2fd46f9c33747c5f3e37f6878789713dbb8706d1c708959fb2",
+  "notes": "294: games double Back exits, clear how-to-play hints."
 }
