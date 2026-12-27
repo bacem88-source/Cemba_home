@@ -96,6 +96,24 @@
     "logo": "lg_tunisna_tv",
     "init": "TN",
     "kind": 1
+   },
+   {
+    "name": "Jawhara FM TV",
+    "sub": "Tunisia - radio studio TV - live",
+    "url": "https://streaming.toutech.net/live/jfm/index.m3u8",
+    "color": "#1565C0",
+    "logo": "lg_jawhara_fm",
+    "init": "JF",
+    "kind": 1
+   },
+   {
+    "name": "Carthage+",
+    "sub": "Tunisia - general - YouTube live",
+    "url": "https://www.youtube.com/@carthagepluslive/live",
+    "color": "#C62828",
+    "logo": "",
+    "init": "C+",
+    "kind": 0
    }
   ],
   "YT_TN": [
@@ -392,6 +410,24 @@
     "logo": "lg_alarabiyabusiness",
     "init": "AB",
     "kind": 1
+   },
+   {
+    "name": "Al Ghad TV",
+    "sub": "News - Arabic - free",
+    "url": "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8",
+    "color": "#37474F",
+    "logo": "",
+    "init": "AG",
+    "kind": 1
+   },
+   {
+    "name": "Palestine Al Yawm",
+    "sub": "News - Palestine - free",
+    "url": "https://live.paltodaytv.com/paltv/live/playlist_sfm4s.m3u8",
+    "color": "#1B5E20",
+    "logo": "",
+    "init": "PY",
+    "kind": 1
    }
   ],
   "AR_GEN": [
@@ -402,7 +438,10 @@
     "color": "#1B5E20",
     "logo": "lg_watania1",
     "init": "W1",
-    "kind": 1
+    "kind": 1,
+    "alt": [
+     "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/playlist.m3u8"
+    ]
    },
    {
     "name": "Watania 2",
@@ -411,7 +450,10 @@
     "color": "#2E7D32",
     "logo": "lg_watania2",
     "init": "W2",
-    "kind": 1
+    "kind": 1,
+    "alt": [
+     "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8"
+    ]
    },
    {
     "name": "Elyssa TV",
@@ -510,6 +552,33 @@
     "color": "#2E7D32",
     "logo": "lg_aljadeed",
     "init": "JD",
+    "kind": 1
+   },
+   {
+    "name": "Jordan TV",
+    "sub": "Jordan - general - free",
+    "url": "https://jrtv-live.ercdn.net/jordanhd/jordanhd.m3u8",
+    "color": "#C62828",
+    "logo": "",
+    "init": "JO",
+    "kind": 1
+   },
+   {
+    "name": "Jordan Comedy",
+    "sub": "Jordan - comedy - free",
+    "url": "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Comedy/playlist.m3u8",
+    "color": "#EF6C00",
+    "logo": "",
+    "init": "JC",
+    "kind": 1
+   },
+   {
+    "name": "Jordan Kitchen",
+    "sub": "Jordan - cooking - free",
+    "url": "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/cooking/playlist.m3u8",
+    "color": "#00897B",
+    "logo": "",
+    "init": "JK",
     "kind": 1
    }
   ],
@@ -1051,6 +1120,24 @@
     "logo": "lg_classicmovies",
     "init": "CM",
     "kind": 1
+   },
+   {
+    "name": "Rotana Classic",
+    "sub": "Movies - Arabic classics - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_classic/live.livx/playlist.m3u8",
+    "color": "#5D4037",
+    "logo": "",
+    "init": "RC",
+    "kind": 1
+   },
+   {
+    "name": "Zee Aflam",
+    "sub": "Movies - Arabic - free",
+    "url": "https://amg01117-amg01117c7-amgplt0643.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01117-amg01117c7-amgplt0643/playlist.m3u8",
+    "color": "#AD1457",
+    "logo": "",
+    "init": "ZA",
+    "kind": 1
    }
   ],
   "MUSIC": [
@@ -1188,6 +1275,42 @@
     "logo": "lg_stingray80s",
     "init": "S8",
     "kind": 1
+   },
+   {
+    "name": "Jordan Songs",
+    "sub": "Music - Jordan - free",
+    "url": "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Song/playlist.m3u8",
+    "color": "#AD1457",
+    "logo": "",
+    "init": "JS",
+    "kind": 1
+   },
+   {
+    "name": "One TV Lebanon",
+    "sub": "Music - Lebanon - free",
+    "url": "https://hms.pfs.gdn/v1/broadcast/one/playlist.m3u8",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "ONE",
+    "kind": 1
+   },
+   {
+    "name": "Rotana Clip",
+    "sub": "Music - Arabic - free",
+    "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_clip/live.livx/playlist.m3u8",
+    "color": "#C62828",
+    "logo": "",
+    "init": "RC",
+    "kind": 1
+   },
+   {
+    "name": "Falastini TV",
+    "sub": "Music - Palestine - free",
+    "url": "https://rp.tactivemedia.com/palestiniantv_source/live/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "",
+    "init": "FA",
+    "kind": 1
    }
   ],
   "TV_DZ": [
@@ -1253,6 +1376,15 @@
     "logo": "",
     "init": "TV3",
     "kind": 1
+   },
+   {
+    "name": "TV2 Algeria",
+    "sub": "Algeria - general - free",
+    "url": "http://185.9.2.18/chid_347/index.m3u8",
+    "color": "#2E7D32",
+    "logo": "",
+    "init": "TV2",
+    "kind": 1
    }
   ],
   "TV_MA": [
@@ -1299,6 +1431,15 @@
     "color": "#1B7A3D",
     "logo": "lg_arryadia",
     "init": "AR",
+    "kind": 1
+   },
+   {
+    "name": "2M Maroc",
+    "sub": "Morocco - general - free",
+    "url": "http://185.9.2.18/chid_218/index.m3u8",
+    "color": "#C62828",
+    "logo": "lg_2m_monde",
+    "init": "2M",
     "kind": 1
    }
   ],
@@ -1365,6 +1506,15 @@
     "logo": "lg_mbc_masr_2",
     "init": "M2",
     "kind": 1
+   },
+   {
+    "name": "Watan TV",
+    "sub": "Egypt - general - free",
+    "url": "https://rp.tactivemedia.com/watantv_source/live/playlist.m3u8",
+    "color": "#2E7D32",
+    "logo": "",
+    "init": "WT",
+    "kind": 1
    }
   ],
   "TV_SY": [
@@ -1411,6 +1561,15 @@
     "color": "#37474F",
     "logo": "lg_syrian_news_channel",
     "init": "SN",
+    "kind": 1
+   },
+   {
+    "name": "Prime Syria",
+    "sub": "Syria - general - free",
+    "url": "https://cdn.bestream.io/prime/prime.m3u8",
+    "color": "#6A1B9A",
+    "logo": "",
+    "init": "PS",
     "kind": 1
    }
   ],
@@ -1467,6 +1626,33 @@
     "color": "#00897B",
     "logo": "lg_arabica_tv",
     "init": "AR",
+    "kind": 1
+   },
+   {
+    "name": "Lana TV",
+    "sub": "Lebanon - general - free",
+    "url": "https://cdn.streamlane.tv/hls/ltv/master.m3u8",
+    "color": "#D81B60",
+    "logo": "",
+    "init": "LA",
+    "kind": 1
+   },
+   {
+    "name": "LBC",
+    "sub": "Lebanon - general - free",
+    "url": "http://185.9.2.18/chid_327/index.m3u8",
+    "color": "#C62828",
+    "logo": "",
+    "init": "LBC",
+    "kind": 1
+   },
+   {
+    "name": "Al-Manar",
+    "sub": "Lebanon - general - free",
+    "url": "https://edge.fastpublish.me/live/index.m3u8",
+    "color": "#EF6C00",
+    "logo": "",
+    "init": "AM",
     "kind": 1
    }
   ],
@@ -2758,6 +2944,24 @@
     "logo": "lg_mbcmasrdrama",
     "init": "ME",
     "kind": 1
+   },
+   {
+    "name": "Nile Drama",
+    "sub": "Series - Egypt - free",
+    "url": "http://185.9.2.18/chid_352/index.m3u8",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "ND",
+    "kind": 1
+   },
+   {
+    "name": "Jordan Drama",
+    "sub": "Series - Jordan - free",
+    "url": "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Drama/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "",
+    "init": "JD",
+    "kind": 1
    }
   ],
   "KIDS_SERIES": [
@@ -2857,6 +3061,33 @@
     "color": "#33691E",
     "logo": "",
     "init": "QT",
+    "kind": 1
+   },
+   {
+    "name": "Aghapy TV",
+    "sub": "Religious - Christian - Arabic",
+    "url": "https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8",
+    "color": "#6A1B9A",
+    "logo": "",
+    "init": "AG",
+    "kind": 1
+   },
+   {
+    "name": "Coptic TV",
+    "sub": "Religious - Christian - Arabic",
+    "url": "https://ctv.icopts.app/CTV/index.fmp4.m3u8",
+    "color": "#1565C0",
+    "logo": "",
+    "init": "CT",
+    "kind": 1
+   },
+   {
+    "name": "Charity TV",
+    "sub": "Religious - Christian - Arabic",
+    "url": "https://652930de05533.streamlock.net/live/ngrp:livestream_all/playlist.m3u8",
+    "color": "#00897B",
+    "logo": "",
+    "init": "CH",
     "kind": 1
    }
   ],
