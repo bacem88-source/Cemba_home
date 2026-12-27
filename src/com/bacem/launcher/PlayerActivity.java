@@ -44,8 +44,18 @@ public class PlayerActivity extends Activity {
     // service; if the service loses it (stream dead, stopped), the
     // screen closes itself, like the old player finished on error.
     boolean expectStation = false;
-    Handler tickHandler = null;
-    Runnable tickR = null;
+    boolean sawStation = false; // 292: cold service start is async; only close after a station was seen
+    // 292 audit: callback instead of 500 ms polling (see RadioService).
+    final RadioService.Listener radioListener = new RadioService.Listener() {
+        @Override public void onRadioChanged() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (expectStation && sawStation && !RadioService.hasStation) { finish(); return; }
+                    syncRadioUi();
+                }
+            });
+        }
+    };
     // code 259: loading timeout -- a feed that stalls without erroring
     // never triggered the alt fallback (beIN 5 loading forever on his
     // brother's box, 2026-12-19). If not prepared in 12s, try next link.
@@ -223,6 +233,7 @@ public class PlayerActivity extends Activity {
     void syncRadioUi() {
         if (!isRadio) return;
         if (RadioService.hasStation) {
+            sawStation = true;
             if (radioName != null && RadioService.curName != null)
                 radioName.setText(RadioService.curName);
             if (radioLogo != null) {
@@ -247,19 +258,11 @@ public class PlayerActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (!isRadio) return;
+        RadioService.setListener(radioListener);
+        // The stream died or the radio was stopped while away: close
+        // the screen, like the old player finished on error.
+        if (expectStation && sawStation && !RadioService.hasStation) { finish(); return; }
         syncRadioUi();
-        if (tickHandler == null) tickHandler = new Handler(Looper.getMainLooper());
-        if (tickR == null) tickR = new Runnable() {
-            @Override public void run() {
-                // The stream died or the radio was stopped: close the
-                // screen, like the old player finished on error.
-                if (expectStation && !RadioService.hasStation) { finish(); return; }
-                syncRadioUi();
-                tickHandler.postDelayed(tickR, 500);
-            }
-        };
-        tickHandler.removeCallbacks(tickR);
-        tickHandler.postDelayed(tickR, 500);
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
@@ -287,7 +290,7 @@ public class PlayerActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         if (eq != null) eq.stop();
-        if (tickHandler != null && tickR != null) tickHandler.removeCallbacks(tickR);
+        RadioService.setListener(null);
         // v1.2: radio keeps playing in RadioService when this screen
         // goes away -- only the HLS player pauses here.
         if (!isRadio && vv != null) vv.pause();
@@ -297,7 +300,7 @@ public class PlayerActivity extends Activity {
         super.onDestroy();
         loadHandler.removeCallbacks(loadTimeout);
         if (eq != null) eq.stop();
-        if (tickHandler != null && tickR != null) tickHandler.removeCallbacks(tickR);
+        RadioService.setListener(null);
         if (!isRadio && vv != null) vv.stopPlayback();
     }
 

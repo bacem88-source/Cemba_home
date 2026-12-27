@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bacem.launcher" android:versionCode="291" android:versionName="1.2">
+    package="com.bacem.launcher" android:versionCode="292" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <permission android:name="com.bacem.launcher.INTERNAL_CONTROL"
         android:protectionLevel="signature"/>
@@ -90,7 +90,7 @@
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
         <provider android:name=".ArtProvider"
             android:authorities="com.bacem.launcher.art"
-            android:exported="true" android:grantUriPermissions="true"/>
+            android:exported="false" android:grantUriPermissions="true"/>
         <provider android:name=".UpdateProvider"
             android:authorities="com.bacem.launcher.update"
             android:exported="false" android:grantUriPermissions="true"/>

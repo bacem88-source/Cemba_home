@@ -27,11 +27,12 @@ public class UpdateService extends Service {
 
     @Override public IBinder onBind(Intent i) { return null; }
 
-    static void start(Context ctx, String apkUrl, String remoteName) {
+    static void start(Context ctx, String apkUrl, String remoteName, String sha256) {
         cancelled = false;
         Intent i = new Intent(ctx, UpdateService.class);
         i.putExtra("url", apkUrl);
         i.putExtra("name", remoteName);
+        i.putExtra("sha256", sha256 == null ? "" : sha256);
         try {
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
             else ctx.startService(i);
@@ -49,6 +50,7 @@ public class UpdateService extends Service {
         if (running) return START_STICKY;
         final String apkUrl = intent != null ? intent.getStringExtra("url") : null;
         final String remoteName = intent != null ? intent.getStringExtra("name") : "";
+        final String sha256 = intent != null ? intent.getStringExtra("sha256") : "";
         // 279/281 audit: https + GitHub/CDN allowlist only (retry stays unlimited).
         if (!isAllowedUpdateUrl(apkUrl)) { stopSelf(); return START_NOT_STICKY; }
         running = true;
@@ -59,7 +61,7 @@ public class UpdateService extends Service {
               try {
                 String err = null;
                 for (int attempt = 1; !cancelled; attempt++) {
-                    err = downloadOnce(apkUrl);
+                    err = downloadOnce(apkUrl, sha256);
                     if (err == null || cancelled) break;
                     setState("downloading", lastPct, "retry " + (attempt + 1) + " (" + err + ")");
                     try { Thread.sleep(4000); } catch (Exception e) {}
@@ -187,8 +189,20 @@ public class UpdateService extends Service {
         }
     }
 
+    private static String sha256Hex(java.io.File f) throws Exception {
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (byte b : md.digest()) sb.append(String.format(java.util.Locale.US, "%02x", b & 0xff));
+        return sb.toString();
+    }
+
     // One download try, resuming from update.part. Null = success.
-    private String downloadOnce(String apkUrl) {
+    private String downloadOnce(String apkUrl, String sha256) {
         if (!isAllowedUpdateUrl(apkUrl)) return "blocked update URL";
         java.io.File out = new java.io.File(getFilesDir(), "update.apk");
         java.io.File part = new java.io.File(getFilesDir(), "update.part");
@@ -198,9 +212,12 @@ public class UpdateService extends Service {
             // 280 audit: bind part file to its URL + ETag so a stale part
             // from another APK or rebuilt release never corrupts a resume.
             SharedPreferences sp = getSharedPreferences("ui", MODE_PRIVATE);
-            if (!apkUrl.equals(sp.getString("update_part_url", ""))) {
+            String pin = sha256 == null ? "" : sha256.trim().toLowerCase(java.util.Locale.US);
+            if (!apkUrl.equals(sp.getString("update_part_url", ""))
+                    || !pin.equals(sp.getString("update_part_sha", ""))) {
                 if (part.exists()) part.delete();
-                sp.edit().putString("update_part_url", apkUrl).remove("update_part_etag").apply();
+                sp.edit().putString("update_part_url", apkUrl)
+                    .putString("update_part_sha", pin).remove("update_part_etag").apply();
             }
             long have = part.exists() ? part.length() : 0;
             String savedEtag = sp.getString("update_part_etag", "");
@@ -294,9 +311,16 @@ public class UpdateService extends Service {
                 sp.edit().remove("update_part_etag").apply();
                 throw new Exception("APK signature check failed");
             }
+            // 292 audit: sha256 pin from version.json, alongside the
+            // signing-cert check. Empty pin (YouTube Kids path) skips.
+            if (pin.length() > 0 && !pin.equals(sha256Hex(part))) {
+                part.delete();
+                sp.edit().remove("update_part_etag").apply();
+                throw new Exception("APK sha256 check failed");
+            }
             if (out.exists()) out.delete();
             if (!part.renameTo(out)) throw new Exception("could not finish file");
-            sp.edit().remove("update_part_url").remove("update_part_etag").apply();
+            sp.edit().remove("update_part_url").remove("update_part_sha").remove("update_part_etag").apply();
             return null;
         } catch (Exception e) {
             return e.getMessage() == null ? "error" : e.getMessage();

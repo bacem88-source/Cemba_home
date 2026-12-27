@@ -65,6 +65,16 @@ public class RadioService extends Service {
     static boolean playing = false;    // sound is actually coming out
     static boolean wantPlay = false;   // his intent: true after play, false after pause
     static RadioService instance = null;
+    // 292 audit: state-change callback for the radio screen, replacing
+    // its 500 ms polling of the statics. Statics/session unchanged, so
+    // the Now Playing bar arbitration is untouched.
+    interface Listener { void onRadioChanged(); }
+    private static volatile Listener listener = null;
+    static void setListener(Listener l) { listener = l; }
+    static void notifyChanged() {
+        Listener l = listener;
+        if (l != null) { try { l.onRadioChanged(); } catch (Exception e) {} }
+    }
 
     LiveTvActivity.Ch[] stations = null;
     int index = 0;
@@ -438,7 +448,7 @@ public class RadioService extends Service {
     }
 
     void updateSession() {
-        if (session == null) return;
+        if (session == null) { notifyChanged(); return; }
         try {
             if (hasStation && curName != null) {
                 session.setMetadata(new MediaMetadata.Builder()
@@ -458,6 +468,7 @@ public class RadioService extends Service {
                     .build());
             session.setActive(hasStation);
         } catch (Exception e) { /* ignore */ }
+        notifyChanged();
     }
 
     @Override public void onDestroy() {
@@ -469,6 +480,7 @@ public class RadioService extends Service {
             session = null;
         }
         if (instance == this) instance = null;
+        notifyChanged();
         super.onDestroy();
     }
 

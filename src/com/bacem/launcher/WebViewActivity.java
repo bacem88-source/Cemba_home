@@ -80,6 +80,11 @@ public class WebViewActivity extends Activity {
     // (GradientDrawable oval, no font needed) and the keys are caught
     // in dispatchKeyEvent, which runs before the focused WebView.
     View mouse;
+    TextView hint;
+    Runnable hintRun;
+    boolean destroyed = false;
+    final java.util.concurrent.ExecutorService gameLoader =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
     int mx = 540, my = 960;
     int screenW = 1920, screenH = 1080;
     Handler mouseHide = new Handler();
@@ -135,8 +140,13 @@ public class WebViewActivity extends Activity {
                 if (r == null || r.getUrl() == null) return true;
                 String scheme = r.getUrl().getScheme();
                 if (scheme == null) return true;
-                return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)
-                        || (gameMode && "file".equalsIgnoreCase(scheme)));
+                if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) return false;
+                // 292 audit: file:// only inside the embedded games folder.
+                if (gameMode && "file".equalsIgnoreCase(scheme)) {
+                    String path = r.getUrl().getPath();
+                    return path == null || !path.startsWith("/android_asset/games/");
+                }
+                return true;
             }
             // v4.49: the onPageStarted JS injection in v4.48 did not
             // take effect -- the page's own scripts run before the
@@ -238,9 +248,12 @@ public class WebViewActivity extends Activity {
         root.addView(wv, new FrameLayout.LayoutParams(-1, -1));
 
         // Thin top hint bar, fades after a few seconds.
-        final TextView hint = new TextView(this);
+        hint = new TextView(this);
+        final String asset = getIntent().getStringExtra("asset");
         hint.setText(gameMode
-                ? "Arrows move, OK punch, Menu special, Back one step"
+                ? ("rhythm.html.gz".equals(asset)
+                        ? "Arrows choose, OK dance, Back one step"
+                        : "Arrows move, OK punch, Menu special, Back one step")
                 : (name != null ? name : "Web") + "  \u2014  Back: previous page / exit");
         hint.setTextColor(Color.WHITE);
         hint.setTextSize(18);
@@ -250,9 +263,10 @@ public class WebViewActivity extends Activity {
         FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-1, FrameLayout.LayoutParams.WRAP_CONTENT);
         hp.gravity = Gravity.TOP;
         root.addView(hint, hp);
-        hint.postDelayed(new Runnable() {
-            @Override public void run() { hint.setVisibility(View.GONE); }
-        }, 6000);
+        hintRun = new Runnable() {
+            @Override public void run() { if (hint != null) hint.setVisibility(View.GONE); }
+        };
+        hint.postDelayed(hintRun, 6000);
 
         // v4.47: the mouse cursor -- a drawn red circle (GradientDrawable
         // oval), NOT a text glyph, so it renders on any font. Hidden
@@ -279,23 +293,41 @@ public class WebViewActivity extends Activity {
 
         setContentView(root);
         if (gameMode) {
-            // 285 perf: the game is one 4.6 MB HTML file; stored gzipped
-            // in assets (3.5 MB in the APK) and inflated here once.
-            try {
-                java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(
-                        getAssets().open("games/" + getIntent().getStringExtra("asset")));
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                byte[] buf = new byte[16384];
-                int n;
-                while ((n = gz.read(buf)) != -1) bos.write(buf, 0, n);
-                gz.close();
-                wv.loadDataWithBaseURL("file:///android_asset/games/",
-                        bos.toString("UTF-8"), "text/html", "UTF-8", null);
-            } catch (Exception e) {
+            // 285 perf: game HTML stored gzipped in assets.
+            // 292 audit: allowlist the two known games and inflate off
+            // the UI thread (4.6 MB on main froze the first frame).
+            if (!"3ark7ouwem.html.gz".equals(asset) && !"rhythm.html.gz".equals(asset)) {
                 toast("Game failed to load");
                 finish();
                 return;
             }
+            gameLoader.execute(new Runnable() {
+                @Override public void run() {
+                    try {
+                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                        try (java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(
+                                getAssets().open("games/" + asset))) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = gz.read(buf)) != -1) bos.write(buf, 0, n);
+                        }
+                        final String html = bos.toString("UTF-8");
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                if (!destroyed && wv != null)
+                                    wv.loadDataWithBaseURL("file:///android_asset/games/",
+                                            html, "text/html", "UTF-8", null);
+                            }
+                        });
+                    } catch (Exception e) {
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                if (!destroyed) { toast("Game failed to load"); finish(); }
+                            }
+                        });
+                    }
+                }
+            });
         } else {
             wv.loadUrl(url);
         }
@@ -306,17 +338,40 @@ public class WebViewActivity extends Activity {
     // key, so the arrows always move the mouse. onKeyDown is too late --
     // the WebView eats D-pad keys for its own focus navigation and the
     // Activity never sees them. Only act on key-down (not key-up).
+    // 292 audit: synthetic tap with a real 40 ms DOWN/UP gap --
+    // identical timestamps get dropped by rAF-polled games.
+    void sendGameKey(final int keyCode) {
+        if (wv == null) return;
+        long now = SystemClock.uptimeMillis();
+        wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
+        wv.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (!destroyed && wv != null) {
+                    long t = SystemClock.uptimeMillis();
+                    wv.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, keyCode, 0));
+                }
+            }
+        }, 40);
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
         int code = e.getKeyCode();
+        // 292 audit: consume UP too for Back/Menu/Info so the WebView
+        // never sees a stray release; repeats never re-send synthetics.
+        if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_MENU
+                || code == KeyEvent.KEYCODE_INFO) {
+            if (e.getAction() == KeyEvent.ACTION_UP) return true;
+            if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (e.getRepeatCount() > 0) return true;
+        } else if (e.getAction() != KeyEvent.ACTION_DOWN) {
+            return super.dispatchKeyEvent(e);
+        }
         if (code == KeyEvent.KEYCODE_BACK) {
             if (gameMode && wv != null) {
                 // 291: forward Back to the game as Escape -- one step
                 // back inside it; the root screen answers with
                 // #cemba-exit, which finishes us (doUpdateVisitedHistory).
-                long now = SystemClock.uptimeMillis();
-                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE, 0));
-                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE, 0));
+                sendGameKey(KeyEvent.KEYCODE_ESCAPE);
                 return true;
             }
             if (!gameMode && wv != null && wv.canGoBack()) { wv.goBack(); return true; }
@@ -330,9 +385,7 @@ public class WebViewActivity extends Activity {
             // Everything else (arrows, OK, keyboard, gamepad buttons)
             // goes to the WebView/game untouched.
             if ((code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_INFO) && wv != null) {
-                long now = SystemClock.uptimeMillis();
-                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SLASH, 0));
-                wv.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SLASH, 0));
+                sendGameKey(KeyEvent.KEYCODE_SLASH);
                 return true;
             }
             return super.dispatchKeyEvent(e);
@@ -408,17 +461,29 @@ public class WebViewActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
-        if (wv != null) wv.onPause();
+        if (wv != null) { wv.onPause(); wv.pauseTimers(); }
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (wv != null) wv.onResume();
+        if (wv != null) { wv.resumeTimers(); wv.onResume(); }
     }
 
     @Override protected void onDestroy() {
+        destroyed = true;
+        if (hint != null && hintRun != null) hint.removeCallbacks(hintRun);
+        mouseHide.removeCallbacks(hideMouseRun);
+        gameLoader.shutdownNow();
+        if (wv != null) {
+            wv.stopLoading();
+            android.view.ViewParent parent = wv.getParent();
+            if (parent instanceof android.view.ViewGroup)
+                ((android.view.ViewGroup) parent).removeView(wv);
+            wv.removeAllViews();
+            wv.destroy();
+            wv = null;
+        }
         super.onDestroy();
-        if (wv != null) { wv.stopLoading(); wv.destroy(); }
     }
 
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }

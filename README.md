@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 291)**
+Current version: **1.2 (code 292)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 292: audit fixes -- game WebView (Back/Menu/Info UP consumed, no repeat flood, 40ms synthetic tap, off-thread game load, asset/file allowlist, pause/resume timers, clean destroy, per-game hint), ArtProvider not exported + executor, updater sha256 pin, radio screen callback instead of polling. PIN unchanged. New Dancing logo (our 3 characters, picture-only).
 - 291: Back goes one step inside both games (launcher forwards Back as Escape; root screen exits via #cemba-exit), Menu = special; 3ark 7ouwem v16 (hands as drawn, no added/stretched hand), Dancing v10 + root-exit.
 - 290: Dancing rhythm v10 TV-remote replacement (Instinct; starts in old Android WebView, D-pad/OK passed in Android 6 emulator; physical box test owed) + 3ark 7ouwem v14 from 289; rhythm v9 kept recoverable.
 - 289: 3ark 7ouwem v14 — one moving hand (no stick/double hands), special on remote (Down+OK or double-OK, not Back), HP/SPECIAL bars in TV-safe area with arena bar and on-screen controls; v13 kept recoverable.

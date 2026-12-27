@@ -1727,9 +1727,9 @@ public class MainActivity extends Activity {
             if (pu.length() > 0 && (updateDialog == null || !updateDialog.isShowing())) {
                 if ("downloading".equals(up.getString("update_state", "")) && UpdateService.running) {
                     showUpdateProgress("Cemba Home update", "Downloading update...");
-                    pollUpdate(pu, up.getString("update_pending_name", ""));
+                    pollUpdate(pu, up.getString("update_pending_name", ""), up.getString("update_pending_sha", ""));
                 } else if (!"done".equals(up.getString("update_state", ""))) {
-                    showUpdateRetry(pu, up.getString("update_pending_name", ""), "interrupted");
+                    showUpdateRetry(pu, up.getString("update_pending_name", ""), "interrupted", up.getString("update_pending_sha", ""));
                 }
             }
         } catch (Throwable t) {}
@@ -1938,7 +1938,7 @@ public class MainActivity extends Activity {
                     updateCancelled = true;
                     UpdateService.cancel(MainActivity.this);
                     getSharedPreferences("ui", MODE_PRIVATE).edit()
-                        .remove("update_pending_url").remove("update_pending_name")
+                        .remove("update_pending_url").remove("update_pending_name").remove("update_pending_sha")
                         .putString("update_state", "").apply();
                 }
             }).create();
@@ -1982,7 +1982,7 @@ public class MainActivity extends Activity {
                 if (vc instanceof Number) rc = ((Number) vc).intValue();
                 else if (vc != null) rc = Integer.parseInt(String.valueOf(vc).trim());
                 if (rc > 0 && (best == null || rc > (Integer) best[0]))
-                    best = new Object[]{ rc, str(m.get("versionName")), str(m.get("apkUrl")), str(m.get("notes")) };
+                    best = new Object[]{ rc, str(m.get("versionName")), str(m.get("apkUrl")), str(m.get("notes")), str(m.get("sha256")) };
                 if (best != null && (Integer) best[0] > installedVersionCode()) return best;
             } catch (Exception e) { /* next mirror */ }
         }
@@ -2005,10 +2005,10 @@ public class MainActivity extends Activity {
                     final int att = attempt;
                     if (v != null) {
                         final int rc = (Integer) v[0];
-                        final String rn = (String) v[1], au = (String) v[2], nt = (String) v[3];
+                        final String rn = (String) v[1], au = (String) v[2], nt = (String) v[3], sh = (String) v[4];
                         if (rc > installedVersionCode() && au.length() > 0) {
                             runOnUiThread(new Runnable() { @Override public void run() {
-                                closeUpdateProgress(); showUpdateDialog(rn, au, nt);
+                                closeUpdateProgress(); showUpdateDialog(rn, au, nt, sh);
                             }});
                             return;
                         }
@@ -2037,7 +2037,7 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    void showUpdateDialog(final String remoteName, final String apkUrl, String notes) {
+    void showUpdateDialog(final String remoteName, final String apkUrl, String notes, final String sha256) {
         String msg = "Version " + remoteName + " is available";
         if (notes != null && notes.length() > 0) msg += "\n\n" + notes;
         msg += "\n\nDownload and install it now?";
@@ -2046,7 +2046,7 @@ public class MainActivity extends Activity {
             .setMessage(msg)
             .setPositiveButton("Download & install", new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface d, int w) {
-                    downloadAndInstall(apkUrl, remoteName);
+                    downloadAndInstall(apkUrl, remoteName, sha256);
                 }
             })
             .setNegativeButton("Later", null)
@@ -2059,16 +2059,20 @@ public class MainActivity extends Activity {
     // progress popup; the service opens the installer itself.
     android.os.Handler updatePoll;
     void downloadAndInstall(final String apkUrl, final String remoteName) {
+        downloadAndInstall(apkUrl, remoteName, "");
+    }
+    void downloadAndInstall(final String apkUrl, final String remoteName, final String sha256) {
         updateCancelled = false;
         getSharedPreferences("ui", MODE_PRIVATE).edit()
             .putString("update_pending_url", apkUrl)
             .putString("update_pending_name", remoteName)
+            .putString("update_pending_sha", sha256 == null ? "" : sha256)
             .putString("update_state", "downloading").putInt("update_pct", 0).putString("update_err", "").apply();
         showUpdateProgress("Cemba Home update", "Downloading update " + remoteName + "...");
-        UpdateService.start(this, apkUrl, remoteName);
-        pollUpdate(apkUrl, remoteName);
+        UpdateService.start(this, apkUrl, remoteName, sha256);
+        pollUpdate(apkUrl, remoteName, sha256);
     }
-    void pollUpdate(final String apkUrl, final String remoteName) {
+    void pollUpdate(final String apkUrl, final String remoteName, final String sha256) {
         if (updatePoll == null) updatePoll = new android.os.Handler();
         updatePoll.removeCallbacksAndMessages(null);
         updatePoll.postDelayed(new Runnable() {
@@ -2080,13 +2084,13 @@ public class MainActivity extends Activity {
                 String err = p.getString("update_err", "");
                 if ("done".equals(state)) {
                     closeUpdateProgress();
-                    p.edit().remove("update_pending_url").remove("update_pending_name")
+                    p.edit().remove("update_pending_url").remove("update_pending_name").remove("update_pending_sha")
                         .putString("update_state", "").apply();
                     return;
                 }
                 if ("error".equals(state)) {
                     closeUpdateProgress();
-                    showUpdateRetry(apkUrl, remoteName, err);
+                    showUpdateRetry(apkUrl, remoteName, err, sha256);
                     return;
                 }
                 showUpdateProgress("Cemba Home update",
@@ -2099,7 +2103,7 @@ public class MainActivity extends Activity {
 
     // 264: download stopped -- stay on screen with Retry (resumes
     // from the partial file) or Cancel. Never silently home.
-    void showUpdateRetry(final String apkUrl, final String remoteName, String err) {
+    void showUpdateRetry(final String apkUrl, final String remoteName, String err, final String sha256) {
         long have = new java.io.File(getFilesDir(), "update.part").length();
         String msg = "Download stopped" + (err != null && err.length() > 0 ? " (" + err + ")" : "")
             + (have > 0 ? "\n\n" + (have / 1048576) + " MB already downloaded - Retry continues from there." : "")
@@ -2108,12 +2112,12 @@ public class MainActivity extends Activity {
             .setTitle("Cemba Home update")
             .setMessage(msg)
             .setPositiveButton("Retry", new DialogInterface.OnClickListener() {
-                @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(apkUrl, remoteName); }
+                @Override public void onClick(DialogInterface d, int w) { downloadAndInstall(apkUrl, remoteName, sha256); }
             })
             .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface d, int w) {
                     getSharedPreferences("ui", MODE_PRIVATE).edit()
-                        .remove("update_pending_url").remove("update_pending_name")
+                        .remove("update_pending_url").remove("update_pending_name").remove("update_pending_sha")
                         .putString("update_state", "").putString("update_err", "").apply();
                 }
             })
