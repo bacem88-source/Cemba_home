@@ -634,6 +634,9 @@ public class LogicTest {
            Logic.webFallback("https://www.youtube.com/@x/live", "https://official.example/"),
            "https://official.example/");
         eq("resolver no web fallback", Logic.webFallback("http://a/1.m3u8", null), null);
+        eq("300 attessia no yt fallback", Logic.noYoutubeFallback("Attessia TV"), true);
+        eq("300 hiwar no yt fallback", Logic.noYoutubeFallback("El Hiwar Ettounsi"), true);
+        eq("300 other keeps yt", Logic.noYoutubeFallback("Hannibal TV"), false);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
