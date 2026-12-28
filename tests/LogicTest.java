@@ -620,6 +620,20 @@ public class LogicTest {
                .contains("lat=43.45160&lon=-80.49250"), true);
         eq("City search URL encodes the name",
            Logic.geocodeSearchUrl("Kitchener").contains("name=Kitchener"), true);
+        // 299 resolver: cached first, dedupe, web page out of stream queue
+        String[] q = Logic.streamQueue("http://a/2.m3u8", "http://a/1.m3u8",
+            "http://a/2.m3u8\nhttps://www.youtube.com/@x/live\nhttp://a/3.m3u8");
+        eq("resolver queue length", q.length, 3);
+        eq("resolver cached first", q[0], "http://a/2.m3u8");
+        eq("resolver primary second", q[1], "http://a/1.m3u8");
+        eq("resolver alt last", q[2], "http://a/3.m3u8");
+        eq("resolver web fallback from alt",
+           Logic.webFallback("https://www.youtube.com/@x/live", null),
+           "https://www.youtube.com/@x/live");
+        eq("resolver official wins",
+           Logic.webFallback("https://www.youtube.com/@x/live", "https://official.example/"),
+           "https://official.example/");
+        eq("resolver no web fallback", Logic.webFallback("http://a/1.m3u8", null), null);
         System.out.println("----");
         System.out.println(pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
