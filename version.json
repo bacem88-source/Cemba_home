@@ -1,7 +1,7 @@
 {
-  "versionCode": 299,
-  "versionName": "1.2",
-  "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "sha256": "f2b37fe7161ae38528f06f7d398f46f239cefc961e2a3bf914ddf42bde8c3759",
-  "notes": "299: full Live TV resolver (cached link, primary, alts, 7s timeout, official WebView last)."
+ "versionCode": 300,
+ "versionName": "1.2",
+ "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
+ "sha256": "3a5c735ec325056660e73348a632e51f831b5fd4357e08900a7752096fc637ac",
+ "notes": "300: YouTube channels end of Live TV list stable; Attessia/El Hiwar no YouTube fallback, unavailable+Retry instead of Cookies screen."
 }
