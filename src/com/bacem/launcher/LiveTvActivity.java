@@ -78,7 +78,6 @@ public class LiveTvActivity extends Activity {
         // above; official site page is the extra door. Attessia official
         // live is its YouTube channel page.
         new Ch("El Hiwar Ettounsi - Official", "Tunisia - official player - ads", "https://www.elhiwarettounsi.com/", 0xFF6A1B9A, R.drawable.lg_hiwar, "HE", 6),
-        new Ch("Attessia TV - Official", "Tunisia - official player - ads", "https://www.youtube.com/@AttessiaTVOfficial/live", 0xFFAD1457, R.drawable.lg_attessia, "9", 6),
         new Ch("Star Tunis", "Tunisia - general - live", "https://watch.viloud.tv/wx2ZF0Y0", 0xFFAD1457, R.drawable.lg_star_tunis, "ST", 6),
         new Ch("Nessma", "Maghreb - live", "https://www.youtube.com/@NessmaTV/live", 0xFFC62828, R.drawable.lg_nessma, "N", 0),
         new Ch("Nessma Sport", "Sport - live", "https://www.youtube.com/@NessmaSport/live", 0xFFEF6C00, R.drawable.lc_nessmasport, "NS", 0),
@@ -1206,6 +1205,14 @@ public class LiveTvActivity extends Activity {
         else if (cat == LY_CAT) { addAll(L("TV_LY", TV_LY)); }
         else if (cat == KIDS_ALL_CAT) { addAll(L("KIDS_MOVIES", KIDS_MOVIES)); addAll(L("KIDS_SERIES", KIDS_SERIES)); addAll(L("KIDS_LIVE", KIDS_LIVE)); }
         else { addAll(L("KIDS_LIVE", KIDS_LIVE)); }
+        // 300: YouTube channels move to end of list, stable order
+        // (direct streams first, relative order preserved).
+        {
+            java.util.List<Ch> direct = new java.util.ArrayList<Ch>();
+            java.util.List<Ch> yt = new java.util.ArrayList<Ch>();
+            for (Ch c : shown) (c.kind == 0 && Logic.isYoutube(c.url) ? yt : direct).add(c);
+            shown.clear(); shown.addAll(direct); shown.addAll(yt);
+        }
         // v3.69: search filter -- when a query is set, keep only channels
         // whose name contains it (case-insensitive), across the category.
         if (searchQuery != null && searchQuery.length() > 0) {
@@ -1913,3 +1920,4 @@ public class LiveTvActivity extends Activity {
         return false;
     }
 }
+
