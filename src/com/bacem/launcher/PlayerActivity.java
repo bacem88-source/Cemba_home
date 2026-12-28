@@ -67,6 +67,7 @@ public class PlayerActivity extends Activity {
     int queueIdx = -1;
     String curUrl = null;
     String webUrl = null;
+    boolean unavailable = false; // 300: Retry screen, no white Cookies page
     Handler loadHandler = new Handler(Looper.getMainLooper());
     Runnable loadTimeout = new Runnable() {
         @Override public void run() {
@@ -101,14 +102,20 @@ public class PlayerActivity extends Activity {
         // from the primary again.
         if (playName != null) getSharedPreferences("resolver", MODE_PRIVATE)
             .edit().remove(playName).apply();
-        if (webUrl != null) {
+        if (webUrl != null && !(Logic.noYoutubeFallback(playName) && Logic.isYoutube(webUrl))) {
             toast("Opening official player\u2026");
             android.content.Intent i = new android.content.Intent(this, WebViewActivity.class);
             i.putExtra("url", webUrl);
             i.putExtra("name", playName);
             startActivity(i);
         } else {
-            toast("Stream unavailable right now");
+            // 300: temporarily unavailable + Retry (OK retries, Back exits)
+            unavailable = true;
+            if (vv != null) vv.stopPlayback();
+            status.setText((playName != null ? playName : "Live")
+                + "\nTemporarily unavailable\n\nPress OK to Retry");
+            status.setVisibility(View.VISIBLE);
+            return;
         }
         finish();
     }
@@ -219,6 +226,7 @@ public class PlayerActivity extends Activity {
             ? getSharedPreferences("resolver", MODE_PRIVATE).getString(name, null) : null;
         queue = Logic.streamQueue(cached, url, altUrl);
         webUrl = Logic.webFallback(altUrl, getIntent().getStringExtra("web"));
+        if (Logic.noYoutubeFallback(name) && Logic.isYoutube(webUrl)) webUrl = null;
         if (queue.length == 0) { giveUp(); return; }
         queueIdx = 0;
         playUrl(queue[0]);
@@ -295,6 +303,11 @@ public class PlayerActivity extends Activity {
                 // the screen (Back/Home) keeps it playing.
                 RadioService.command(this, RadioService.ACTION_TOGGLE, null);
                 syncRadioUi();
+                return true;
+            }
+            if (unavailable) {
+                unavailable = false; queueIdx = 0;
+                if (queue.length > 0) playUrl(queue[0]);
                 return true;
             }
             if (vv.isPlaying()) {
