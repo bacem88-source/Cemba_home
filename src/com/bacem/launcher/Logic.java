@@ -40,6 +40,18 @@ public class Logic {
     }
     // Official WebView fallback: explicit official entry wins, else a
     // web-page alt (e.g. Attessia/Hannibal YouTube live) is last resort.
+    // 300: Attessia + El Hiwar get NO YouTube fallback (white Cookies
+    // screen on box); other channels keep theirs.
+    public static boolean noYoutubeFallback(String name) {
+        if (name == null) return false;
+        String n = name.toLowerCase(java.util.Locale.US);
+        return n.contains("attessia") || n.contains("attassia") || n.contains("hiwar");
+    }
+    public static boolean isYoutube(String u) {
+        if (u == null) return false;
+        String l = u.toLowerCase(java.util.Locale.US);
+        return l.contains("youtube.com/") || l.contains("youtu.be/");
+    }
     public static String webFallback(String altNewline, String official) {
         if (official != null && official.trim().length() > 0) return official.trim();
         if (altNewline != null) for (String u : altNewline.split("\n"))
