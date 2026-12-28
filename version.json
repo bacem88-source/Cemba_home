@@ -1,7 +1,7 @@
 {
-  "versionCode": 298,
+  "versionCode": 299,
   "versionName": "1.2",
   "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
-  "sha256": "1159bc9c329c814a81a9ce547486fbaa6ede1c66ed482b929366a6b40d6bb1c4",
-  "notes": "298: official-player entries beside working ones for El Hiwar Ettounsi + Attessia TV (WebView, ads); beIN Sports Xtra alts + Espanol."
+  "sha256": "f2b37fe7161ae38528f06f7d398f46f239cefc961e2a3bf914ddf42bde8c3759",
+  "notes": "299: full Live TV resolver (cached link, primary, alts, 7s timeout, official WebView last)."
 }
