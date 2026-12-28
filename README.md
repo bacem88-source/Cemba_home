@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 299)**
+Current version: **1.2 (code 300)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 300: Live TV YouTube channels move to end of list (stable order, direct first); Attessia + El Hiwar no YouTube fallback, white Cookies screen replaced by Temporarily unavailable + Retry (OK retries). Working channels untouched, OK interception preserved.
 - 299: full Live TV resolver -- tries cached working link, primary, then alts (7s fast timeout each, auto next on error/stall), official WebView player last; working link cached per channel. Style unchanged, OK interception preserved.
 - 298: official-player entries beside the working ones (both together) for El Hiwar Ettounsi (official site, WebView, ads; direct omxx entry kept) and Attessia TV (official YouTube live page, WebView, ads); beIN Sports Xtra English fallback links + beIN Sports Xtra en Español in Sport.
 - 297: 24 new verified free channels in right categories (Jawhara FM TV, 2M Maroc, TV2 Algeria, Nile/Jordan Drama, Rotana Classic, Zee Aflam, Watan, Lana, LBC, Al-Manar, Prime Syria, Jordan TV/Comedy/Kitchen/Songs, One TV Lebanon, Rotana Clip, Falastini, Al Ghad, Palestine Al Yawm, Aghapy, Coptic, Charity) + Carthage+ YouTube candidate; Watania 1/2 fallback links. Style unchanged.
