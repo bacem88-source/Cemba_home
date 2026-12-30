@@ -1,7 +1,7 @@
 {
- "versionCode": 300,
+ "versionCode": 301,
  "versionName": "1.2",
  "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
- "sha256": "3a5c735ec325056660e73348a632e51f831b5fd4357e08900a7752096fc637ac",
- "notes": "300: YouTube channels end of Live TV list stable; Attessia/El Hiwar no YouTube fallback, unavailable+Retry instead of Cookies screen."
+ "sha256": "3bc038e4dbda919b7e62bba03b11ef9b77d2b8dd1a5aa3bd13a3ccef4db98421",
+ "notes": "301: both games TV-lite (fighting 1.4MB, dancing 422KB); Misk player pending sprite."
 }
