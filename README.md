@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 302)**
+Current version: **1.2 (code 303)**
 
 ## Install
 
@@ -45,6 +45,8 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- 303: Misk hands move in both TV-lite games (Cemb@ layers, approved preview): fighting punch arm is a separate thrust layer (scale/rotate/offset around pivot, idle hand sway), dancing arms alternate 26/0 and 0/-26 with the beat. Same Misk sprite, TV-lite sizes.
 
 - 302: Misk player in both TV-lite games (11th fighter in عرك حوم, 4th dancer; gold bow, pink glasses, diaper sprite from Bacem preview, checker background cut to transparent).
 - 301: both games TV-lite (Antigravity v19 fighting 7.3MB->1.4MB, dancing 751KB->422KB) for TV/Android box; Misk player pending sprite (not in files/Pachat replies yet).
