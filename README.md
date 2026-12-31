@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 301)**
+Current version: **1.2 (code 302)**
 
 ## Install
 
@@ -46,6 +46,7 @@ built-in player.
 
 ## Version history
 
+- 302: Misk player in both TV-lite games (11th fighter in عرك حوم, 4th dancer; gold bow, pink glasses, diaper sprite from Bacem preview, checker background cut to transparent).
 - 301: both games TV-lite (Antigravity v19 fighting 7.3MB->1.4MB, dancing 751KB->422KB) for TV/Android box; Misk player pending sprite (not in files/Pachat replies yet).
 
 - 300: Live TV YouTube channels move to end of list (stable order, direct first); Attessia + El Hiwar no YouTube fallback, white Cookies screen replaced by Temporarily unavailable + Retry (OK retries). Working channels untouched, OK interception preserved.
