@@ -4,7 +4,7 @@ An Android TV launcher made for the living-room TV box. One home for live
 TV, radio, movies, apps and the kids — built to work with a remote, not a
 touchscreen.
 
-Current version: **1.2 (code 303)**
+Current version: **1.2 (code 304)**
 
 ## Install
 
@@ -45,6 +45,8 @@ YouTube channels open in TizenTube Cobalt; free streams play in the
 built-in player.
 
 ## Version history
+
+- 304: Misk voice in both TV-lite games (Instinct seq720, 6 files embedded MP3 64k: fighting win/sleep lines, hit + special cues; dancing line, combo cue, sleep line) + synth fight-music loop in عرك حوم (dancing keeps its synth backing track). TV-lite kept.
 
 - 303: Misk hands move in both TV-lite games (Cemb@ layers, approved preview): fighting punch arm is a separate thrust layer (scale/rotate/offset around pivot, idle hand sway), dancing arms alternate 26/0 and 0/-26 with the beat. Same Misk sprite, TV-lite sizes.
 

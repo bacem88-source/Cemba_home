@@ -1,7 +1,7 @@
 {
- "versionCode": 303,
+ "versionCode": 304,
  "versionName": "1.2",
  "apkUrl": "https://github.com/bacem88-source/Cemba_home/releases/download/v1.2/CembaHome.apk",
- "sha256": "1ce87dcd282bc6895c40b972cdbfd868591da18443a070f096000e399c953f2c",
- "notes": "303: Misk hands move both TV-lite games (fighting punch thrust layer, dancing arms alternating beat)."
+ "sha256": "6a3519eb62686e5b6f8e4fedb6a4d101ae7970b2626e55dc28345574fe64f2da",
+ "notes": "304: Misk voice in both games (Instinct 6 files: win/sleep/hit/special fighting, dance line/cue/sleep dancing) + fight music synth loop; dancing synth backing kept."
 }
